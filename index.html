@@ -1,0 +1,333 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>泳和字幕内容重复清理 v0.8.0</title>
+  </head>
+  <body>
+    <!-- TOP TOOLBAR -->
+    <div id="topbar">
+      <span class="mode-bar" id="modeBar">
+        <button type="button" id="modeSimple" class="mode-btn" data-mode="simple" data-i18n="mode.simple" data-i18n-title="mode.simple.title" title="简单模式：折叠设置区、预览设置与特定字符/串管理区">简单</button>
+        <button type="button" id="modeNormal" class="mode-btn" data-mode="normal" data-i18n="mode.normal" data-i18n-title="mode.normal.title" title="普通模式：展开设置区与预览设置，折叠高级设置与特定字符/串管理区">普通</button>
+        <button type="button" id="modeAdvanced" class="mode-btn" data-mode="advanced" data-i18n="mode.advanced" data-i18n-title="mode.advanced.title" title="高级模式：展开全部设置（含高级设置）、预览设置与特定字符/串管理区">高级</button>
+      </span>
+      <button class="primary" id="btnScan" accesskey="S" data-i18n="action.scan" data-i18n-title="action.scan.title" title="扫描文件并分析重复，显示详细清理预览 (Alt+S)">扫描并分析</button>
+      <button id="btnPause" data-i18n="action.pause" data-i18n-title="action.pause.title" title="暂停当前批量操作" disabled style="display: none">暂停</button>
+      <button id="btnAnalyze" style="display: none" data-i18n="action.analyze" data-i18n-title="action.analyze.title" title="分析重复并预览">分析重复并预览</button>
+      <button id="btnSaveCopy" data-i18n="action.saveCopy" data-i18n-title="action.saveCopy" title="批量另存副本">批量另存副本</button>
+      <button id="btnOverwrite" data-i18n="action.overwrite" data-i18n-title="action.overwrite" title="批量覆盖原文件">批量覆盖原文件</button>
+      <span class="spacer"></span>
+      <label class="top-font" data-i18n-title="set.fontSize.title" title="预览与列表字体大小；也可 Ctrl+滚轮 或 Ctrl + / - 微调（100%~200%）">
+        <span data-i18n="set.fontSize">界面字体大小</span>
+        <select id="selFontSize" data-i18n-title="set.fontSize.title" title="预览与列表字体大小；也可 Ctrl+滚轮 或 Ctrl + / - 微调（100%~200%）">
+          <option value="1">100%</option>
+          <option value="1.2">120%</option>
+          <option value="1.5">150%</option>
+          <option value="1.8">180%</option>
+          <option value="2">200%</option>
+        </select>
+      </label>
+      <button id="btnHelp" class="top-help" data-i18n="action.help" data-i18n-title="action.help.title" title="查看帮助说明">帮助</button>
+      <select id="selLang" data-i18n-title="lang.btn.title" title="切换界面语言">
+        <option value="zh-CN">简体中文</option>
+        <option value="zh-HK">繁體中文（香港）</option>
+        <option value="zh-TW">繁體中文（台灣）</option>
+        <option value="en-US">English</option>
+        <option value="fr-FR">Français</option>
+        <option value="es-ES">Español</option>
+        <option value="pt-BR">Português</option>
+        <option value="ru-RU">Русский</option>
+        <option value="el-GR">Ελληνικά</option>
+        <option value="de-DE">Deutsch</option>
+        <option value="it-IT">Italiano</option>
+        <option value="ja-JP">日本語</option>
+        <option value="ko-KR">한국어</option>
+        <option value="ar-SA">العربية</option>
+        <option value="th-TH">ไทย</option>
+      </select>
+      <button id="btnTheme" data-i18n-title="theme.toggle.title" title="切换深色 / 浅色主题">深色</button>
+    </div>
+
+    <!-- SETTINGS BAR -->
+    <div id="settingsbar">
+      <!-- 设置项按功能分组 -->
+      <span class="set-group">
+        <label><input type="checkbox" id="chkExact" checked /> <span data-i18n="set.exact">精确匹配</span></label>
+        <label><input type="checkbox" id="chkTimeOverlap" checked /> <span data-i18n="set.timeOverlap">时间重叠检测</span></label>
+        <label><input type="checkbox" id="chkConsecutive" checked /> <span data-i18n="set.consecutive">连续重复</span></label>
+        <label data-i18n-title="set.charRepeat.title" title="压缩单条字幕行内连续重复片段（如&quot;你好你好你好&quot;→&quot;你好你好&quot;）"><input type="checkbox" id="chkCharRepeat" checked /> <span data-i18n="set.charRepeat">行内重复压缩</span></label>
+        <label data-i18n-title="set.keep.title" title="行内连续重复片段的保留次数：保留2次(连续&gt;2次压缩为2)、保留1次(连续&gt;1次压缩为1)、不压缩">
+          <span data-i18n="set.keep">保留</span>
+          <select id="selKeepRepeats" style="width: 70px">
+            <option value="2" data-i18n="set.keep2">2次</option>
+            <option value="1" data-i18n="set.keep1">1次</option>
+            <option value="0" data-i18n="set.keep0">不压缩</option>
+          </select>
+        </label>
+        <label data-i18n-title="set.removeSymbols.title" title="处理前先移除特定字符串列表中的符号"><input type="checkbox" id="chkRemoveSymbols" checked /> <span data-i18n="set.removeSymbols">删除特定字符/串</span></label>
+      </span>
+      <!-- 高级设置（低频项折叠，首次启动默认收起；按钮固定留在设置栏原位，展开内容独占下一行） -->
+      <span class="set-group" id="advGroup">
+        <button id="btnAdvToggle" class="adv-toggle" data-i18n-title="adv.toggle" title="展开/收起高级设置">▶ 高级设置</button>
+      </span>
+      <span class="set-group" id="advSettings" style="display: none">
+          <label data-i18n-title="set.diffStrategy.title" title="预览差异高亮粒度：字符级(逐字)/词级(按空格与标点分词)/行级(整行)">
+            <span data-i18n="adv.diffStrategy">差异粒度</span>
+            <select id="selDiffStrategy" data-i18n-title="set.diffStrategy.title" title="预览差异高亮粒度：字符级(逐字)/词级(按空格与标点分词)/行级(整行)">
+              <option value="char" data-i18n="diff.char">字符级</option>
+              <option value="token" data-i18n="diff.token">词级</option>
+              <option value="line" data-i18n="diff.line">行级</option>
+            </select>
+          </label>
+          <label data-i18n-title="set.transcode.title" title="批量写入时的目标编码：保持原编码，或统一转码为指定编码（优先级高于高级设置中的BOM开关）">
+            <span data-i18n="adv.transcode">转码</span>
+            <select id="selTargetEnc" style="width: 110px">
+              <option value="" data-i18n="adv.keepOrigEnc">保持原编码</option>
+              <option value="utf8nobom" data-i18n="adv.utf8NoBom">UTF-8 无BOM</option>
+              <option value="utf8bom" data-i18n="adv.utf8Bom">UTF-8 带BOM</option>
+            </select>
+          </label>
+          <label data-i18n-title="set.concurrency.title" title="分析阶段同时处理的文件数（1~8，越大越快但越占资源）"><span data-i18n="adv.concurrency">并发</span> <input type="number" id="numConcurrency" min="1" max="8" step="1" value="3" style="width: 46px" /> <span data-i18n="adv.concurrencyUnit">个</span></label>
+          <label data-i18n-title="set.limit.title" title="0=分析全部；大于0时只分析前N个文件，适用于上千文件的超大目录"><span data-i18n="adv.analyzeLimit">分析上限</span> <input type="number" id="numAnalyzeLimit" min="0" step="100" value="0" style="width: 64px" /> <span data-i18n="adv.analyzeLimitUnit">个</span></label>
+          <label data-i18n-title="set.keepBOM.title" title="写入文件时保留原文件的BOM（字节顺序标记），关闭则以无BOM的UTF-8写出"><input type="checkbox" id="chkKeepBOM" checked /> <span data-i18n="adv.keepBOM">写入时保留原BOM</span></label>
+          <label data-i18n-title="set.forceUtf8.title" title="勾选后所有输出文件统一以 UTF-8（无BOM）编码写出，忽略原文件编码"><input type="checkbox" id="chkForceUtf8" checked /> <span data-i18n="adv.forceUtf8">输出统一UTF-8无BOM</span></label>
+          <label data-i18n-title="set.appendSpaces.title" title="检测重复时在每个字幕行末尾追加两个空格，检测完毕后写入文件时自动清除所有行尾空格"><input type="checkbox" id="chkAppendSpaces" checked /> <span data-i18n="adv.appendSpaces">检测时行尾补空格</span></label>
+          <button id="btnClearConfig" class="danger" data-i18n="adv.clearConfig">恢复默认设置</button>
+          <button id="btnCleanBak" data-i18n="adv.cleanBak" data-i18n-title="set.cleanBak.title" title="删除各扫描目录下的 .fmg_bak 备份文件夹（覆盖操作产生的原文件备份）">清理字幕备份</button>
+          <span class="set-group">
+            <label><input type="checkbox" id="chkRecursive" checked /> <span data-i18n="adv.recursive">包括多层子目录</span></label>
+          </span>
+          <span class="set-group">
+            <button id="btnSaveConfig" data-i18n="adv.saveConfig">保存配置</button>
+            <button id="btnExportConfig" data-i18n="adv.exportConfig">导出配置</button>
+            <button id="btnImportConfig" data-i18n="adv.importConfig">导入配置</button>
+            <button id="btnRestoreConfig" data-i18n="adv.restoreConfig" data-i18n-title="set.restoreConfig.title" title="从自动备份恢复上一版配置（每次保存前自动备份，保留最近5份）">恢复配置</button>
+          </span>
+      </span>
+    </div>
+
+    <!-- MAIN BODY -->
+    <div id="mainbody">
+      <!-- LEFT: DIR LIST -->
+      <div id="leftpanel">
+        <div class="panel-header-bar">
+          <span data-i18n="dir.title">📁 目录列表</span>
+          <span style="margin-left: auto; display: flex; gap: 4px">
+            <button id="btnBrowseDir" data-i18n="dir.add">+ 添加</button>
+            <button id="btnClearDirs" data-i18n="dir.clear">清空</button>
+          </span>
+        </div>
+        <div class="tag-container" id="dirTagContainer">
+          <div class="empty-hint" style="font-size: 11px; padding: 10px; text-align: center" data-i18n="dir.empty">点击"添加"按钮或拖拽文件夹到此区域</div>
+        </div>
+
+        <!-- 特定字符/串管理面板 -->
+        <div class="sym-panel" id="symPanel">
+          <div class="sym-resizer" id="symResizer"></div>
+          <div class="sym-header" id="symToggle">
+            <span data-i18n="sym.title">⚙ 特定字符/串管理</span>
+            <span style="margin-left: auto; display: flex; gap: 4px">
+              <button id="btnSymAdd">+</button>
+              <span id="symToggleIcon" style="color: #888; font-size: 10px">▼</span>
+            </span>
+          </div>
+          <div class="sym-body" id="symBody">
+            <div class="sym-toolbar">
+              <span data-i18n="sym.tip">处理前先移除这些符号</span>
+              <span class="sym-count" id="symCount"></span>
+              <span style="margin-left: auto; display: flex; gap: 3px">
+                <button id="btnSymBlocks" data-i18n="sym.blocks" data-i18n-title="sym.blocks.title" title="按 Unicode 区块批量添加符号（箭头、几何图形、杂项符号等）">区块</button>
+                <button id="btnSymImport" data-i18n="sym.import" data-i18n-title="sym.import.title" title="从文本文件导入符号（每行一个，自动去重合并）">导入</button>
+                <button id="btnSymExport" data-i18n="sym.export" data-i18n-title="sym.export.title" title="导出符号列表到文本文件（每行一个符号）">导出</button>
+                <button id="btnSymReset" data-i18n="sym.reset" data-i18n-title="sym.reset.title" title="清空所有特定字符/串">清空</button>
+              </span>
+            </div>
+            <div class="sym-list" id="symList"></div>
+            <div class="sym-add-row">
+              <input type="text" id="symInput" data-i18n-placeholder="sym.placeholder" placeholder="输入符号后点 +" maxlength="10" />
+              <button id="btnSymAddConfirm">+</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="splitLeft" class="vsplitter" data-i18n-title="split.left.title" title="拖动调整左栏宽度"></div>
+
+      <!-- MIDDLE: FILE LIST -->
+      <div id="middlepanel">
+        <div class="middle-toolbar">
+          <span data-i18n="list.title">📋 文件列表</span>
+          <span style="margin-left: auto; display: flex; gap: 4px">
+            <button id="btnGroupDir" class="grp-toggle" data-i18n="list.groupDir" data-i18n-title="list.groupDir.title" title="按目录分组显示文件">📁 按目录</button>
+            <button id="btnGroupStatus" class="grp-toggle" data-i18n="list.groupStatus" data-i18n-title="list.groupStatus.title" title="按状态分组显示文件（待分析/有重复/正常/异常/已处理）">🏷️ 按状态</button>
+            <button id="btnRefreshList" data-i18n="list.refresh" data-i18n-title="list.refresh.title" title="手动刷新文件列表">🔄 刷新</button>
+            <button id="btnSelectAll" data-i18n="list.selectAll">全选</button>
+            <button id="btnSelectOriginal" data-i18n="list.selectOriginal">选原始</button>
+            <button id="btnSelectCopy" data-i18n="list.selectCopy">选副本</button>
+            <button id="btnInvertSelect" data-i18n="list.invert">反选</button>
+            <button id="btnClearSelect" data-i18n="list.clearSelect">清除</button>
+          </span>
+        </div>
+        <div class="fl-filterbar">
+          <input type="text" id="flSearch" data-i18n-placeholder="list.searchPlaceholder" data-i18n-title="list.search.title" placeholder="🔍 搜索文件名或路径…" title="实时过滤文件名/路径" />
+          <button id="btnFlModified" class="fl-btn" data-i18n="list.onlyModified" data-i18n-title="list.onlyModified.title" title="仅显示有修改（含重复内容）的文件">仅修改</button>
+          <button id="btnFlError" class="fl-btn" data-i18n="list.onlyError" data-i18n-title="list.onlyError.title" title="仅显示状态为异常的文件">仅异常</button>
+          <button id="btnFlCopy" class="fl-btn" data-i18n="list.onlyCopy" data-i18n-title="list.onlyCopy.title" title="仅显示副本文件">仅副本</button>
+          <button id="btnFlClear" class="fl-btn" data-i18n="list.filterClear" data-i18n-title="list.filterClear.title" title="清除筛选与搜索">✕ 清除</button>
+          <span class="fl-fmts" id="flFmtFilters" data-i18n-title="list.fmt.title" title="按字幕文件格式筛选（取消勾选可隐藏对应格式）">
+            <label class="fl-fmt"><input type="checkbox" data-fmt="srt" checked /> SRT</label>
+            <label class="fl-fmt"><input type="checkbox" data-fmt="ass" checked /> ASS</label>
+            <label class="fl-fmt"><input type="checkbox" data-fmt="ssa" checked /> SSA</label>
+            <label class="fl-fmt"><input type="checkbox" data-fmt="vtt" checked /> VTT</label>
+            <label class="fl-fmt"><input type="checkbox" data-fmt="lrc" checked /> LRC</label>
+          </span>
+        </div>
+        <div class="fl-colheader" id="flColHeader">
+          <div class="fl-colheader-inner" id="flColHeaderInner">
+            <span class="chk"></span><span class="col-resizer" data-key="chk"></span>
+            <span class="fstatus col-sort" data-key="status" data-label="状态" data-i18n="col.status">状态</span><span class="col-resizer" data-key="status"></span>
+            <span class="fname col-sort" data-key="name" data-label="文件名" data-i18n="col.name">文件名</span><span class="col-resizer" data-key="name"></span>
+            <span class="fdir col-sort" data-key="dir" data-label="目录" data-i18n="col.dir">目录</span><span class="col-resizer" data-key="dir"></span>
+            <span class="fsize col-sort" data-key="size" data-label="大小" data-i18n="col.size">大小</span><span class="col-resizer" data-key="size"></span>
+            <span class="fmtime col-sort" data-key="mtime" data-label="修改时间" data-i18n="col.mtime">修改时间</span><span class="col-resizer" data-key="mtime"></span>
+          </div>
+        </div>
+        <div class="vlist-container" id="fileVList">
+          <div class="empty-hint" style="padding: 40px; text-align: center; font-size: 13px" data-i18n="list.emptyInitial">请先添加目录并点击"扫描文件"</div>
+        </div>
+      </div>
+
+      <div id="splitRight" class="vsplitter" data-i18n-title="split.right.title" title="拖动调整右栏宽度"></div>
+
+      <!-- RIGHT: PREVIEW -->
+      <div id="rightpanel">
+        <div class="middle-toolbar">
+          <span id="pvSetGroup">
+            <button id="btnPvSetToggle" class="adv-toggle" data-i18n-title="pv.settings" title="展开/收起预览设置（渲染ASS样式 / 仅显示差异 / 同步滚动）">▶ 预览设置</button>
+            <span id="pvSettings" style="display: none">
+              <label class="tb-chk" data-i18n-title="pv.renderAss" title="预览 ASS/SSA 字幕时，将 {\b1}{\i1}{\u1}{\c&H...&}{\fs..} 等覆盖标签渲染为粗体/斜体/下划线/颜色/字号；关闭则显示纯文本"><input type="checkbox" id="chkRenderASS" checked /> <span data-i18n="pv.renderAss">渲染 ASS 样式</span></label>
+              <label class="tb-chk" data-i18n-title="pv.diffOnly" title="过滤未修改的字幕，仅显示有差异的条目"><input type="checkbox" id="chkDiffOnly" checked /> <span data-i18n="pv.diffOnly">仅显示差异</span></label>
+              <label class="tb-chk" data-i18n-title="pv.syncScroll" title="预览对比窗口两侧同步滚动，按字幕序号对齐"><input type="checkbox" id="chkSyncScroll" checked /> <span data-i18n="pv.syncScroll">同步滚动</span></label>
+            </span>
+          </span>
+          <span data-i18n="pv.title">👁 预览对比</span>
+          <span id="previewSummary" style="margin-left: 8px; color: #9a9; font-size: 11px; font-weight: normal"></span>
+          <span style="margin-left: auto; display: flex; gap: 4px; align-items: center">
+            <input type="text" id="pvSearch" data-i18n-placeholder="pv.searchPlaceholder" data-i18n-title="pv.searchPlaceholder" placeholder="搜索预览…" style="width: 110px; padding: 2px 6px; background: #2a2a2a; border: 1px solid #444; color: #e0e0e0; border-radius: 3px; font-size: 11px" title="在原始/处理后预览中全局搜索并高亮；Enter=下一个，Shift+Enter=上一个，Esc=清除" />
+            <span id="pvSearchCount" style="color: #9a9; font-size: 11px; font-weight: normal; min-width: 46px"></span>
+            <button id="btnDiffPrev" data-i18n="pv.diffPrev" data-i18n-title="pv.diffPrev" title="滚动定位到上一个差异条目">▲ 上一个差异</button>
+            <button id="btnDiffNext" data-i18n="pv.diffNext" data-i18n-title="pv.diffNext" title="滚动定位到下一个差异条目">▼ 下一个差异</button>
+            <button id="btnRefreshPreview" data-i18n="pv.refresh">刷新</button>
+          </span>
+        </div>
+        <div class="preview-split">
+          <div class="preview-pane">
+            <div class="pane-title"><span data-i18n="pv.pane.orig">📄 原始文件</span><button class="pane-btn" id="btnCopySelOriginal" data-i18n="pv.copySel" data-i18n-title="pv.copySel" title="复制预览中已选中的文字（未选中则复制整框）">📋 复制选中</button></div>
+            <div class="pane-body" id="previewOriginal">
+              <div class="empty-hint" style="text-align: center; padding: 20px" data-i18n="pv.pickFile">选择文件后显示预览</div>
+            </div>
+          </div>
+          <div class="preview-pane">
+            <div class="pane-title"><span data-i18n="pv.pane.proc">✨ 处理后预览</span><button class="pane-btn" id="btnCopySelProcessed" data-i18n="pv.copySel" data-i18n-title="pv.copySel" title="复制预览中已选中的文字（未选中则复制整框）">📋 复制选中</button></div>
+            <div class="pane-body" id="previewProcessed">
+              <div class="empty-hint" style="text-align: center; padding: 20px" data-i18n="pv.pickFile">选择文件后显示预览</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- BOTTOM STATUS BAR -->
+    <div id="bottombar">
+      <span class="stat" id="statScanned" data-i18n="stat.scanned">已扫描: 0</span>
+      <span class="stat" id="statModified" data-i18n="stat.modified">已修改: 0</span>
+      <span class="stat" id="statError" data-i18n="stat.error">异常: 0</span>
+      <span class="stat" id="statSelected" data-i18n="stat.selected">选中: 0</span>
+      <span class="toast" id="toastMsg"></span>
+    </div>
+
+    <!-- LOG PANEL (默认折叠) -->
+    <div id="logpanel" class="collapsed">
+      <div class="log-header" id="logToggle">
+        <span data-i18n="log.title">📋 运行日志</span>
+        <span style="margin-left: 8px; font-size: 10px; color: #888" id="logSelCount"></span>
+        <span style="margin-left: auto; display: flex; gap: 4px">
+          <button id="btnCopyLog" data-i18n="log.copy" data-i18n-title="log.copy" title="复制选中日志(无选中则复制全部)">复制</button>
+          <button id="btnCopyLogAll" data-i18n="log.copyAll" data-i18n-title="log.copyAll" title="强制复制全部日志">全复制</button>
+          <button id="btnClearLog" data-i18n="log.clear">清空</button>
+          <button id="btnExportLog" data-i18n="log.export">导出</button>
+          <span style="margin-left: 6px; color: #888" id="logToggleIcon" data-i18n="log.expand">▶ 展开</span>
+        </span>
+      </div>
+      <div class="log-body" id="logBody"></div>
+    </div>
+
+    <!-- CONTEXT MENU -->
+    <div id="ctxmenu"></div>
+
+    <!-- MODAL -->
+    <div id="modalOverlay">
+      <div class="modal-center">
+        <div class="modal">
+          <div class="modal-header" id="modalTitle" data-i18n="modal.defaultTitle">提示</div>
+          <div class="modal-body" id="modalBody"></div>
+          <div class="modal-footer" id="modalFooter"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- HELP MODAL -->
+    <div id="helpOverlay">
+      <div class="modal-center">
+        <div class="modal" id="helpModal">
+          <div class="modal-header">
+            <span class="modal-title" data-i18n="help.title">📖 泳和字幕内容重复清理 - 帮助</span>
+            <button id="btnHelpDetail" class="help-detail-btn" data-i18n="help.detailBtn" data-i18n-title="help.detailBtn" title="查看每一项规则、按钮、选项与软件信息的详细说明">详细说明信息</button>
+          </div>
+          <div class="help-searchbar">
+            <span class="help-search-icon">🔍</span>
+            <input type="text" id="helpSearch" data-i18n-placeholder="help.searchPlaceholder" placeholder="搜索帮助：同时检索「普通说明」与「详细说明」两个空间的全部内容…" />
+            <span class="help-search-count" id="helpSearchCount"></span>
+            <button class="help-search-clear" id="helpSearchClear" data-i18n-title="help.close" title="清除搜索">✕</button>
+          </div>
+          <div class="modal-body" id="helpBody"></div>
+          <div class="modal-footer" id="helpFooter"></div>
+          <div class="help-resizer" id="helpResizer">◢</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PROGRESS -->
+    <div id="progressContainer">
+      <div class="prog-head">
+        <div class="prog-title" id="progTitle" data-i18n="progress.processing">处理中...</div>
+        <button id="btnStop" class="prog-stop" data-i18n="action.stop" title="停止当前操作" disabled style="display: none">停止</button>
+      </div>
+      <div class="prog-bar-bg"><div class="prog-bar-fill" id="progFill"></div></div>
+      <div class="prog-info" id="progInfo">0 / 0</div>
+      <div class="prog-eta" id="progEta"></div>
+    </div>
+
+    <!-- 批量操作实时详情面板 -->
+    <div id="batchDetailPanel">
+      <div class="batch-hdr">
+        <span id="bpTitle" data-i18n="batch.title">批量操作</span>
+        <span class="bp-count" id="bpCount"></span>
+        <button class="bp-close" id="bpClose" data-i18n-title="batch.closeBtn" title="关闭详情面板">✕</button>
+      </div>
+      <div class="batch-files" id="batchFiles"></div>
+      <div class="batch-sum" id="batchSum">
+        <span class="bs-item"><span data-i18n="batch.ok">成功</span> <b id="bpOk" style="color: #6a9955">0</b></span>
+        <span class="bs-item"><span data-i18n="batch.fail">失败</span> <b id="bpFail" style="color: #ff6b6b">0</b></span>
+        <span class="bs-item"><span data-i18n="batch.skip">跳过</span> <b id="bpSkip" style="color: #888">0</b></span>
+      </div>
+    </div>
+
+    <!-- DRAG & DROP OVERLAY -->
+    <div id="dropOverlay"><div class="drop-overlay-inner" data-i18n="dir.dropHint">松开以添加目录</div></div>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

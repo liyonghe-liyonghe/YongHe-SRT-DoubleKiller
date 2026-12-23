@@ -1,0 +1,39 @@
+[package]
+name = "yonghe-srt-doublekiller"
+version = "0.8.0"
+description = "泳和字幕内容重复清理（YongHe-SRT-DoubleKiller） · Tauri v2 版"
+authors = ["YongHe"]
+edition = "2021"
+
+[lib]
+name = "srt_cleaner_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+tauri-plugin-dialog = "2"
+tauri-plugin-opener = "2"
+tauri-plugin-clipboard-manager = "2"
+tauri-plugin-single-instance = "2"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+encoding_rs = "0.8"
+chardetng = "0.1"
+walkdir = "2"
+rayon = "1"
+trash = "5"
+notify = "6"
+regex = "1"
+parking_lot = "0.12"
+chrono = "0.4"
+rand = "0.8"
+
+[profile.release]
+opt-level = "s"
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true

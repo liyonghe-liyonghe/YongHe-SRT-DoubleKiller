@@ -1,0 +1,207 @@
+/* 补充样式：基础布局沿用 generated/legacy_base.css，颜色/组件主题由 theme.ts 双 style 块注入 */
+html,
+body {
+  width: 100%;
+  height: 100%;
+}
+
+#dropOverlay {
+  background: rgba(0, 0, 0, 0.35);
+}
+
+/* 预览分块虚拟滚动占位块 */
+.pv-block {
+  width: 100%;
+}
+
+/* 帮助搜索当前命中轮廓 */
+#helpOverlay .modal-body mark.help-hl.help-cur {
+  outline: 2px solid currentColor;
+  outline-offset: 1px;
+}
+
+/* 帮助「开源组件致谢」表格 */
+#helpOverlay .modal-body .help-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 6px 0 4px;
+  font-size: 11.5px;
+  line-height: 1.55;
+}
+#helpOverlay .modal-body .help-table th,
+#helpOverlay .modal-body .help-table td {
+  border: 1px solid #4a4a4a;
+  padding: 6px 9px;
+  text-align: start;
+  vertical-align: top;
+  word-break: break-word;
+}
+#helpOverlay .modal-body .help-table th {
+  background: #2c2c2c;
+  color: #b8b8b8;
+  font-weight: 600;
+}
+#helpOverlay .modal-body .help-table td {
+  background: #363636;
+  color: #d0d0d0;
+}
+#helpOverlay .modal-body .help-table td:first-child {
+  color: #4ec9b0;
+  font-weight: 600;
+}
+body.theme-light #helpOverlay .modal-body .help-table th,
+body.theme-light #helpOverlay .modal-body .help-table td {
+  border-color: #D9D2C4;
+}
+body.theme-light #helpOverlay .modal-body .help-table th {
+  background: #E6DFCE;
+  color: #5a5548;
+}
+body.theme-light #helpOverlay .modal-body .help-table td {
+  background: #FBF8F0;
+  color: #3A3730;
+}
+body.theme-light #helpOverlay .modal-body .help-table td:first-child {
+  color: #2E7D6B;
+}
+
+/* 模态框输入框（重命名） */
+#modalBody input[type="text"] {
+  box-sizing: border-box;
+  border-radius: 3px;
+}
+
+/* 语言选择器（顶栏 15 种语言下拉框） */
+#selLang {
+  min-width: 88px;
+  max-width: 150px;
+  font-weight: 600;
+  padding: 3px 6px;
+}
+
+/* 顶栏「界面字体大小」设置 */
+.top-font {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+/* 高级设置展开区独占下一行，避免展开时把「高级设置」按钮挤到单独一行 */
+#settingsbar #advSettings {
+  flex: 1 1 100%;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+/* 运行中进度窗口内的停止按钮 */
+.prog-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 6px;
+}
+.prog-head .prog-title {
+  flex: 1;
+  margin-bottom: 0;
+}
+.prog-stop {
+  padding: 2px 12px;
+  font-size: 11px;
+  flex-shrink: 0;
+}
+
+/* 列头文字不换行 */
+.fl-colheader span {
+  white-space: nowrap;
+}
+
+/* 主区域与底部日志栏的纵向衔接：折叠日志 22px + 状态栏 24px；展开日志 146px + 24px */
+#mainbody {
+  bottom: 46px;
+}
+#mainbody.log-open {
+  bottom: 170px;
+}
+
+/* 大小列与修改时间列之间留白 */
+.vlist-item .fsize,
+.fl-colheader .fsize {
+  padding-right: 8px;
+  box-sizing: border-box;
+}
+.vlist-item .fmtime,
+.fl-colheader .fmtime {
+  padding-right: 4px;
+  box-sizing: border-box;
+}
+
+/* 列头横向滚动：外框裁剪，内层随列表横向滚动同步位移（宽列不再被截断） */
+.fl-colheader {
+  display: block;
+  padding: 0;
+  overflow: hidden;
+}
+.fl-colheader-inner {
+  display: flex;
+  align-items: center;
+  padding: 4px 8px;
+  box-sizing: border-box;
+  will-change: transform;
+}
+/* 列宽拖拽条零宽度占位，热区向两侧覆盖，避免表头比数据行多占宽度造成错位 */
+.fl-colheader .col-resizer {
+  position: relative;
+  flex: 0 0 0;
+  width: 0;
+  min-width: 0;
+  align-self: stretch;
+}
+.fl-colheader .col-resizer::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -2px;
+  width: 5px;
+  cursor: col-resize;
+  background: transparent;
+}
+.fl-colheader .col-resizer:hover::after {
+  background: rgba(128, 128, 128, 0.45);
+}
+/* 末列分隔线热区向内（左）扩展：列头内容横向溢出被裁剪时仍可抓取拖动 */
+.fl-colheader .col-resizer:last-child::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  right: 0;
+  width: 12px;
+  cursor: col-resize;
+}
+#fileVList {
+  overflow-x: auto;
+}
+
+/* 行内各列默认省略；开启自动换行列由列宽样式覆盖为折行 */
+.vlist-item .fstatus,
+.vlist-item .fname,
+.vlist-item .fdir,
+.vlist-item .fsize,
+.vlist-item .fmtime {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* 特定字符/串添加行：输入框可收缩，确保右侧 + 按钮完整显示不被面板裁剪 */
+.sym-add-row input[type="text"] {
+  min-width: 0;
+}
+.sym-add-row button {
+  flex-shrink: 0;
+}
+

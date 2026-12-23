@@ -1,0 +1,156 @@
+{
+  "DEFAULT_CONFIG": {
+    "schemaVersion": "1.1.1",
+    "exact": true,
+    "timeOverlap": true,
+    "consecutive": true,
+    "charRepeat": true,
+    "symbolsEnabled": true,
+    "appendSpaces": true,
+    "syncScroll": true,
+    "showDiffOnly": true,
+    "keepBOM": true,
+    "forceUtf8NoBom": true,
+    "keepRepeats": 2,
+    "targetEncoding": "",
+    "advCollapsed": true,
+    "pvSetCollapsed": true,
+    "uiMode": "normal",
+    "groupStrategy": "dir",
+    "analysisConcurrency": 3,
+    "analyzeLimit": 0,
+    "uiScale": 1,
+    "colWidths": {},
+    "theme": "dark",
+    "diffStrategy": "char",
+    "renderASS": true
+  },
+  "UNICODE_BLOCKS": [
+    {
+      "name": "箭头 (Arrows)",
+      "from": 8592,
+      "to": 8703
+    },
+    {
+      "name": "数学运算符 (Math)",
+      "from": 8704,
+      "to": 8959
+    },
+    {
+      "name": "制表符 (Box Drawing)",
+      "from": 9472,
+      "to": 9599
+    },
+    {
+      "name": "方块元素 (Block Elements)",
+      "from": 9600,
+      "to": 9631
+    },
+    {
+      "name": "几何图形 (Geometric)",
+      "from": 9632,
+      "to": 9727
+    },
+    {
+      "name": "杂项符号 (Misc Symbols)",
+      "from": 9728,
+      "to": 9983
+    },
+    {
+      "name": "装饰符号 (Dingbats)",
+      "from": 9984,
+      "to": 10175
+    },
+    {
+      "name": "CJK 符号和标点",
+      "from": 12288,
+      "to": 12351
+    }
+  ],
+  "I18N": {
+    "lang": "zh-CN",
+    "dict": {
+      "zh-CN": {
+        "pv.settings": "预览设置",
+        "pv.title": "👁 预览对比",
+        "pv.renderAss": "渲染 ASS 样式",
+        "pv.diffOnly": "仅显示差异",
+        "pv.syncScroll": "同步滚动",
+        "pv.refresh": "刷新",
+        "pv.diffPrev": "▲ 上一个差异",
+        "pv.diffNext": "▼ 下一个差异",
+        "adv.toggle": "高级设置",
+        "theme.light": "☀ 浅色",
+        "theme.dark": "🌙 深色",
+        "theme.switched": "主题已切换为：{name}",
+        "theme.toast": "主题：{name}",
+        "theme.name.light": "浅色",
+        "theme.name.dark": "深色",
+        "cfg.saved": "配置已保存（含 {n} 个符号）",
+        "cfg.savedToast": "配置已保存",
+        "cfg.saveFail": "保存失败: {msg}",
+        "cfg.saveFailToast": "保存失败",
+        "common.on": "开启",
+        "common.off": "关闭",
+        "log.assRender": "ASS 样式渲染: {state}",
+        "stat.scanned": "已扫描: {n}",
+        "stat.modified": "已修改: {n}",
+        "stat.error": "异常: {n}",
+        "stat.selected": "选中: {n}",
+        "log.analyzeComplete": "分析完成: {mod} 个有重复, {err} 个异常",
+        "log.analyzePending": "（{n} 个未分析，受分析上限限制）",
+        "log.analyzeToast": "分析完成: {n} 个需处理",
+        "log.cacheHit": "指纹缓存命中 {n} 个文件，已跳过读取与解析（指纹缓存当前 {cached} 份）",
+        "log.summary": "摘要: 共 {total} 条字幕，变更 {changed} 条，时间重叠重复 {overlap} 处，连续重复 {consec} 处",
+        "log.longLineSkip": "有 {n} 行超长(>{max}字符)已跳过行内重复检测",
+        "drop.added": "已添加 {n} 个目录",
+        "drop.skipped": " ({n} 跳过)",
+        "drop.errors": " [{n} 错误]",
+        "drop.done": "拖拽完成: {msg}",
+        "drop.notRecognized": "拖拽未识别 - 请使用'+添加'按钮",
+        "drop.noValidPath": "拖拽未识别到有效路径"
+      },
+      "en-US": {
+        "pv.settings": "Preview Settings",
+        "pv.title": "👁 Preview & Compare",
+        "pv.renderAss": "Render ASS styles",
+        "pv.diffOnly": "Diff only",
+        "pv.syncScroll": "Sync scroll",
+        "pv.refresh": "Refresh",
+        "pv.diffPrev": "▲ Prev diff",
+        "pv.diffNext": "▼ Next diff",
+        "adv.toggle": "Advanced Settings",
+        "theme.light": "☀ Light",
+        "theme.dark": "🌙 Dark",
+        "theme.switched": "Theme switched to: {name}",
+        "theme.toast": "Theme: {name}",
+        "theme.name.light": "Light",
+        "theme.name.dark": "Dark",
+        "cfg.saved": "Config saved ({n} symbols)",
+        "cfg.savedToast": "Config saved",
+        "cfg.saveFail": "Save failed: {msg}",
+        "cfg.saveFailToast": "Save failed",
+        "common.on": "ON",
+        "common.off": "OFF",
+        "log.assRender": "ASS style rendering: {state}",
+        "stat.scanned": "Scanned: {n}",
+        "stat.modified": "Modified: {n}",
+        "stat.error": "Errors: {n}",
+        "stat.selected": "Selected: {n}",
+        "log.analyzeComplete": "Analysis complete: {mod} with duplicates, {err} errors",
+        "log.analyzePending": " ({n} not analyzed, limited by analysis cap)",
+        "log.analyzeToast": "Analysis complete: {n} to process",
+        "log.cacheHit": "Fingerprint cache hit for {n} files, read/parse skipped ({cached} cached)",
+        "log.summary": "Summary: {total} entries, {changed} changed, {overlap} time-overlap duplicates, {consec} consecutive duplicates",
+        "log.longLineSkip": "{n} overlong lines (>{max} chars) skipped in-line repeat detection",
+        "drop.added": "Added {n} directories",
+        "drop.skipped": " ({n} skipped)",
+        "drop.errors": " [{n} errors]",
+        "drop.done": "Drop finished: {msg}",
+        "drop.notRecognized": "Drop not recognized - use the '+Add' button",
+        "drop.noValidPath": "No valid path recognized from drop"
+      }
+    },
+    "fallback": "zh-CN"
+  }
+}
