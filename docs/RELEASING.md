@@ -33,8 +33,10 @@ node scripts/bump_version.mjs --check      # 再次确认
 - [ ] `CHANGELOG.md` 与 `CHANGELOG.zh.md` 同步新增 `<x.y.z>` 版本节（新增/修复/更新/验证）
 - [ ] `cargo fmt --all -- --check` 通过
 - [ ] `cargo clippy --workspace --all-targets -- -D warnings` 通过
-- [ ] `cargo test --workspace` 全绿（当前 ≥ 80 项）
-- [ ] `npm ci && npm run build` 通过
+- [ ] `cargo test --workspace` 全绿（当前 89 项：core 66 / CLI 集成 14 / src-tauri 9）
+- [ ] `npm ci && npm run build` 通过；`npm run test:unit`（vitest 20 项）通过
+- [ ] Windows E2E：`node e2e/cdp/build_config.mjs` → `npx tauri build --debug --no-bundle --config e2e/cdp/.tauri.e2e.gen.json` → 启动应用 → `node e2e/cdp/run_e2e.mjs` → `E2E-CDP: PASS（7 步）`
+- [ ] 覆盖率（`cargo llvm-cov --workspace --summary-only`）：核心模块行覆盖 ≥85%（当前 `srtkiller-core` 94%+）；全 Rust 行覆盖 ≥70%（当前 48% 左右，Tauri 命令/服务层与 CLI 子进程仍是主要缺口，见 v0.13.0 覆盖报告）
 - [ ] `node scripts/check_locales.mjs` → `LOCALE-CHECK: PASS（15 语缺键 0）`
 - [ ] `python bench/run_benchmark.py --gate` → `BENCH-GATE: PASS`
 - [ ] `python bench/tune_presets.py --gate` → `PRESET-TUNING: PASS`（内置预设与网格搜索一致）
@@ -58,8 +60,8 @@ node scripts/bump_version.mjs --check      # 再次确认
 ## 4. CI 流水线（`.github/workflows/ci.yml`）
 
 - 触发：`push` / `pull_request`；矩阵：`windows-latest`、`ubuntu-22.04`。
-- 步骤：Node 22 + Rust stable 缓存 → Ubuntu 安装 WebKitGTK 依赖 → `cargo fmt --check` → `cargo clippy --workspace --all-targets -- -D warnings` → `cargo test --workspace` → 构建 CLI → `npm ci && npm run build` → `node scripts/check_locales.mjs` → `node scripts/bump_version.mjs --check` → benchmark/preset/golden 三道闸门 → `cargo llvm-cov` 覆盖率工件上传（核心模块行覆盖目标 ≥ 85%、全 Rust ≥ 70%）。
-- Windows 追加作业：构建 debug 可执行文件并以 `WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS=--remote-debugging-port=9222` 启动，运行 `e2e/cdp/run_e2e.mjs`（流程：启动 → 目录预置/添加 → 扫描 → 预览 → 批量另存 → 撤销/重做 → 帮助 → 自检）。
+- 步骤：Node 22 + Rust stable 缓存 → Ubuntu 安装 WebKitGTK 依赖 → `cargo fmt --check` → `cargo clippy --workspace --all-targets -- -D warnings` → `cargo test --workspace` → 构建 CLI → `npm ci && npm run build` → `npm run test:unit`（vitest）→ `node scripts/check_locales.mjs` → `node scripts/bump_version.mjs --check` → benchmark/preset/golden 三道闸门 → `cargo llvm-cov` 覆盖率工件上传（核心模块行覆盖目标 ≥ 85%、全 Rust ≥ 70%）。
+- Windows 追加作业：`node e2e/cdp/build_config.mjs` 生成带 `additionalBrowserArgs=--remote-debugging-port=9222` 的配置覆盖 → `npx tauri build --debug --no-bundle --config e2e/cdp/.tauri.e2e.gen.json` → 预置 `config.json` 与样本目录 → 启动应用 → `node e2e/cdp/run_e2e.mjs`（启动 → 目录就绪 → 扫描分析 → 批量另存 → 删除/撤销/重做 → 帮助 → 内置自检）。实测：本机 Windows 桌面会话 `E2E-CDP: PASS（7 步）`。
 - 社区预设校验：`.github/workflows/preset-validate.yml`（PR 修改 `presets/**/*.srtpreset.json` 时逐个 `srtkiller presets validate`）。
 
 ## 5. 交接与 bus factor 措施

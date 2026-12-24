@@ -44,3 +44,28 @@ impl EventSink for RecordSink {
             .push((event.to_string(), payload));
     }
 }
+
+#[cfg(test)]
+mod stage4_tests {
+    use super::*;
+    use serde_json::json;
+
+    #[test]
+    fn silent_sink_is_noop_and_record_sink_collects() {
+        let silent = SilentSink;
+        silent.emit("x://event", json!({"a": 1}));
+        silent.progress(1, 2, 3);
+        let rec = RecordSink::new();
+        rec.emit("e1", json!({"n": 1}));
+        rec.emit("e2", json!({"ok": true}));
+        let events = rec.take();
+        assert_eq!(events.len(), 2);
+        assert_eq!(events[0].0, "e1");
+        assert_eq!(events[1].1["ok"], true);
+        assert!(rec.take().is_empty());
+        // SilentSink 的默认/克隆可用于多线程共享
+        let s2 = SilentSink;
+        let handle = std::thread::spawn(move || s2.progress(0, 0, 0));
+        handle.join().unwrap();
+    }
+}

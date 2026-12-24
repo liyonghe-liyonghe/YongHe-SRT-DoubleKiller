@@ -59,3 +59,38 @@ pub mod codes {
     pub const WATCH: &str = "E_WATCH";
     pub const IPC: &str = "E_IPC";
 }
+
+#[cfg(test)]
+mod stage4_tests {
+    use super::*;
+
+    #[test]
+    fn constructors_display_and_serde_roundtrip() {
+        let a = AppError::recoverable(codes::READ_FAIL, "读取失败");
+        assert!(a.recoverable);
+        assert_eq!(a.code, "E_READ");
+        assert_eq!(format!("{}", a), "[E_READ] 读取失败");
+        let b = AppError::fatal(codes::WRITE_FAIL, "写入失败");
+        assert!(!b.recoverable);
+        let v = serde_json::to_value(&b).unwrap();
+        assert_eq!(v["code"], "E_WRITE");
+        let back: AppError = serde_json::from_value(v).unwrap();
+        assert_eq!(back.message, "写入失败");
+        let io_err = std::io::Error::new(std::io::ErrorKind::NotFound, "missing");
+        let from_io: AppError = io_err.into();
+        assert_eq!(from_io.code, "E_IO");
+        assert!(!from_io.recoverable);
+        let json_err = serde_json::from_str::<serde_json::Value>("{bad").unwrap_err();
+        let from_json: AppError = json_err.into();
+        assert_eq!(from_json.code, "E_JSON");
+        let err: Box<dyn std::error::Error> = Box::new(AppError::fatal("E_X", "x"));
+        assert!(err.to_string().contains("E_X"));
+        assert_eq!(codes::PARSE_FALLBACK, "E_PARSE_FB");
+        assert_eq!(codes::PARSE_EMPTY, "E_PARSE_EMPTY");
+        assert_eq!(codes::BACKUP_FAIL, "E_BACKUP");
+        assert_eq!(codes::DELETE_FAIL, "E_DELETE");
+        assert_eq!(codes::ENCODING_LOW, "E_ENC_LOW");
+        assert_eq!(codes::WATCH, "E_WATCH");
+        assert_eq!(codes::IPC, "E_IPC");
+    }
+}

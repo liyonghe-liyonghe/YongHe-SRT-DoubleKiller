@@ -60,6 +60,9 @@ jobs:
           npm ci
           npm run build
 
+      - name: Frontend unit tests (vitest)
+        run: npm run test:unit
+
       - name: Locale missing-key check (15 languages)
         run: node scripts/check_locales.mjs
 
@@ -112,11 +115,12 @@ jobs:
         with:
           workspaces: ". -> target"
 
-      - name: Build frontend + app binary (debug)
+      - name: Build frontend + app binary (debug, E2E CDP config override)
+        shell: bash
         run: |
           npm ci
-          npm run build
-          cargo build -p yonghe-srt-doublekiller --bin yonghe-srt-doublekiller
+          node e2e/cdp/build_config.mjs
+          npx tauri build --debug --no-bundle --config e2e/cdp/.tauri.e2e.gen.json
 
       - name: Prepare E2E fixtures
         shell: pwsh

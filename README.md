@@ -84,7 +84,7 @@ cd src-tauri
 cargo test
 ```
 
-There are currently 87 `#[test]` cases (`crates/srtkiller-core` 65, `crates/srtkiller-cli` integration 14, `src-tauri` 8; run with `cargo test --workspace`). Frontend type check and build: `npm run build` (`tsc --noEmit && vite build`). Local equivalent CI: `python scripts/ci_local.py` (includes `cargo fmt --check`, `cargo clippy --workspace --all-targets -- -D warnings`, 15-language missing-key check, benchmark/preset/golden gates, `scripts/bump_version.mjs --check`); CI pipeline: `.github/workflows/ci.yml`; E2E walkthrough: `e2e/cdp/`; architecture/releasing/contributing docs: `docs/ARCHITECTURE.md`, `docs/RELEASING.md`, `CONTRIBUTING.md`.
+There are currently 89 `#[test]` cases (`crates/srtkiller-core` 66, `crates/srtkiller-cli` integration 14, `src-tauri` 9; run with `cargo test --workspace`) plus 20 frontend vitest unit tests (`npm run test:unit`). Frontend type check and build: `npm run build` (`tsc --noEmit && vite build`). Local equivalent CI: `python scripts/ci_local.py` (includes `cargo fmt --check`, `cargo clippy --workspace --all-targets -- -D warnings`, 15-language missing-key check, benchmark/preset/golden gates, `scripts/bump_version.mjs --check`); CI pipeline: `.github/workflows/ci.yml`; E2E walkthrough: `e2e/cdp/`; architecture/releasing/contributing docs: `docs/ARCHITECTURE.md`, `docs/RELEASING.md`, `CONTRIBUTING.md`.
 
 ## Benchmark
 

@@ -40,9 +40,10 @@ def main():
     offline = "--offline" in sys.argv[1:]
     cargo_flags = ["--offline"] if offline else []
 
-    # 1) 前端构建（Windows 下 npm 为 .cmd 包装）
+    # 1) 前端构建与单元测试（Windows 下 npm 为 .cmd 包装）
     npm_cmd = "npm.cmd" if os.name == "nt" else "npm"
     run("npm run build", [npm_cmd, "run", "build"])
+    run("frontend unit tests (vitest)", [npm_cmd, "run", "test:unit"])
 
     # 2) 全量测试（Windows 下偶发链接文件锁，重试同一步）
     last_err = None

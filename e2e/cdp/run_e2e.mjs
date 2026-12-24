@@ -1,15 +1,17 @@
 #!/usr/bin/env node
-// Windows WebView2 CDP 端到端走查（阶段四入库；零外部依赖，Node 22 内置 WebSocket）。
+// Windows WebView2 CDP 端到端走查（阶段四实跑版；零外部依赖，Node 22 内置 WebSocket）。
 //
 // 前置（由 CI 或本地脚本完成）：
-//   1) 构建并启动应用，且设置环境变量 WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS=--remote-debugging-port=9222
-//   2) 通过 app_config_dir/config.json 预置至少一个含字幕样本的目录（dirs 字段），或由人工在界面添加；
-//      环境变量 E2E_EXPECT_DIR 可指定应出现的目录名片段；E2E_VERSION 可指定期望版本号（默认读 package.json）。
-//   3) 等待 http://127.0.0.1:<CDP_PORT>/json/list 出现页面目标。
+//   1) 构建带远程调试参数的 debug 应用：
+//        node e2e/cdp/build_config.mjs
+//        npx tauri build --debug --no-bundle --config e2e/cdp/.tauri.e2e.gen.json
+//   2) 预置 app_config_dir/config.json 的 dirs（至少一个含字幕样本的目录），或由人工界面添加；
+//      环境变量 E2E_EXPECT_DIR 可指定目录标签应包含的片段；E2E_VERSION 默认读 package.json。
+//   3) 启动应用并等待 http://127.0.0.1:<CDP_PORT>/json/list 出现页面目标。
 //
-// 流程：启动确认 → 目录就绪 → 扫描并分析 → 选中全部 → 批量另存副本 → 撤销/重做快捷健健康检查
-//       → 帮助中心（含场景预设内容）→ 内置自检（Ctrl+Shift+T）。
-// 用法：node e2e/cdp/run_e2e.mjs     （或设 CDP_PORT / E2E_EXPECT_DIR / E2E_VERSION）
+// 流程：启动确认 → 目录就绪 → 扫描并分析 → 全选 → 批量另存副本（确认模态框 + 详情面板）
+//       → 删除并撤销/重做（Ctrl+Z / Ctrl+Y，借助真实文件操作与隐藏回收目录）
+//       → 帮助中心（含场景预设内容）→ 内置自检（Ctrl+Shift+T，断言失败数 = 0）。
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -126,6 +128,9 @@ class Cdp {
   }
 }
 
+const keyEvent = (key, opts = {}) =>
+  `window.dispatchEvent(new KeyboardEvent('keydown', Object.assign({ key: ${JSON.stringify(key)}, bubbles: true }, ${JSON.stringify(opts)})))`;
+
 async function main() {
   const steps = [];
   const mark = (name, detail = "") => {
@@ -144,7 +149,7 @@ async function main() {
     }
     mark("启动", title);
 
-    // 2) 目录就绪（由预置 config.json dirs 或人工添加；原生对话框不可 CDP 自动化）
+    // 2) 目录就绪
     const dirText = await cdp.waitFor(
       `(() => { const t = (document.querySelector('#dirTagContainer')?.textContent || '').trim(); return t.length > 0 ? t : false; })()`,
       "目录标签出现（需预置 config.json dirs）",
@@ -162,13 +167,14 @@ async function main() {
       "扫描完成（statScanned > 0）",
       60000,
     );
-    await sleep(800);
+    await sleep(900);
     const stats = await cdp.eval(
-      `({scanned: document.querySelector('#statScanned')?.textContent || '', modified: document.querySelector('#statModified')?.textContent || '', error: document.querySelector('#statError')?.textContent || ''})`,
+      `({scanned: document.querySelector('#statScanned')?.textContent || '', modified: document.querySelector('#statModified')?.textContent || '', error: document.querySelector('#statError')?.textContent || '', rows: Array.from(document.querySelectorAll('#fileVList .vlist-item')).filter((e) => e.style.display !== 'none' && e.getAttribute('data-fidx')).length})`,
     );
+    if (stats.rows < 1) throw new Error(`文件列表无可见行：${JSON.stringify(stats)}`);
     mark("扫描分析", JSON.stringify(stats));
 
-    // 4) 选中全部并批量另存副本
+    // 4) 全选 → 批量另存副本（确认模态框 → 详情面板完成）
     await cdp.eval(`document.querySelector('#btnSelectAll').click()`);
     await cdp.waitFor(
       `(() => { const s = (document.querySelector('#statSelected')?.textContent || '').replace(/[^0-9]/g, ''); return s && parseInt(s, 10) > 0; })()`,
@@ -176,53 +182,113 @@ async function main() {
       10000,
     );
     await cdp.eval(`document.querySelector('#btnSaveCopy').click()`);
+    await cdp.waitFor(`document.querySelector('#modalOverlay')?.classList.contains('active') === true`, "批量确认模态框", 10000);
+    await cdp.eval(`document.querySelector('#modalFooter button.primary').click()`);
+    // batch://done 后会先隐藏详情面板，再弹出结果模态框（batch.resultOk/resultFail/resultSkip）
     await cdp.waitFor(
-      `(() => { const p = document.querySelector('#batchDetailPanel'); const sum = (document.querySelector('#batchSum')?.textContent || '').trim(); return (p && p.offsetParent !== null && sum.length > 0) || (document.querySelector('#toastMsg')?.textContent || '').includes('完成'); })()`,
-      "批量另存完成面板",
+      `(() => {
+        const ov = document.querySelector('#modalOverlay');
+        if (!ov || !ov.classList.contains('active')) return false;
+        const t = document.querySelector('#modalTitle')?.textContent || '';
+        const b = document.querySelector('#modalBody')?.textContent || '';
+        return /结果|Results/.test(t) && /(成功|Succeeded)/.test(b);
+      })()`,
+      "批量另存结果模态框",
       60000,
     );
-    await sleep(500);
     const batch = await cdp.eval(
-      `({sum: document.querySelector('#batchSum')?.textContent || '', ok: document.querySelector('#bpOk')?.textContent || '', fail: document.querySelector('#bpFail')?.textContent || ''})`,
+      `({title: document.querySelector('#modalTitle')?.textContent || '', body: (document.querySelector('#modalBody')?.textContent || '').replace(/\\s+/g, ' ').trim(), buttons: Array.from(document.querySelectorAll('#modalFooter button')).map((b) => b.textContent)})`,
     );
-    await cdp.eval(`document.querySelector('#bpClose')?.click()`);
-    mark("批量另存", JSON.stringify(batch));
+    await cdp.eval(`document.querySelector('#modalFooter button').click()`);
+    await cdp.waitFor(`document.querySelector('#modalOverlay')?.classList.contains('active') !== true`, "关闭批量结果模态框", 8000);
+    const okMatch = /成功[：:]\s*(\d+)|Succeeded[：:]\s*(\d+)/.exec(batch.body);
+    const failMatch = /失败[：:]\s*(\d+)|Failed[：:]\s*(\d+)/.exec(batch.body);
+    const okCount = okMatch ? parseInt(okMatch[1] ?? okMatch[2], 10) : 0;
+    const failCount = failMatch ? parseInt(failMatch[1] ?? failMatch[2], 10) : 0;
+    if (okCount < 1 || failCount !== 0) throw new Error(`批量另存结果异常：${JSON.stringify(batch)}`);
+    mark("批量另存", `成功=${okCount} 失败=${failCount}`);
 
-    // 5) 撤销/重做快捷键健康检查（批量另存不产生撤销栈；验证快捷键路径不报错、不崩溃）
-    await cdp.eval(`window.dispatchEvent(new KeyboardEvent('keydown', { key: 'z', ctrlKey: true, bubbles: true }));
-                    window.dispatchEvent(new KeyboardEvent('keydown', { key: 'y', ctrlKey: true, bubbles: true }));`);
-    await sleep(400);
-    const alive = await cdp.eval(`!!document.querySelector('#btnScan')`);
-    if (!alive) throw new Error("撤销/重做快捷键后界面不可用");
-    mark("撤销/重做快捷键", "Ctrl+Z / Ctrl+Y 无异常");
+    // 5) 刷新列表 → 全选 → Delete 删除 → 撤销(Ctrl+Z) → 重做(Ctrl+Y) → 撤销恢复
+    await cdp.eval(`document.querySelector('#btnRefreshList')?.click()`);
+    await cdp.waitFor(`document.querySelectorAll('#fileVList .vlist-item').length > 0`, "刷新后文件列表非空", 15000);
+    await sleep(500);
+    await cdp.eval(`document.querySelector('#btnSelectAll').click()`);
+    await cdp.waitFor(
+      `(() => { const s = (document.querySelector('#statSelected')?.textContent || '').replace(/[^0-9]/g, ''); return s && parseInt(s, 10) > 0; })()`,
+      "删除前全选",
+      10000,
+    );
+    const visibleNamesExpr = `Array.from(document.querySelectorAll('#fileVList .vlist-item')).filter((e) => e.style.display !== 'none' && e.getAttribute('data-fidx')).map((e) => e.textContent || '').join('|')`;
+    const beforeDelete = await cdp.eval(`${visibleNamesExpr}.includes('demo')`);
+    if (!beforeDelete) throw new Error("删除前列表未见样本文件名 demo");
+    const visibleCountExpr = `Array.from(document.querySelectorAll('#fileVList .vlist-item')).filter((e) => e.style.display !== 'none' && e.getAttribute('data-fidx')).length`;
+    await cdp.eval(
+      `(() => { const el = document.querySelector('#fileVList'); el.focus(); el.dispatchEvent(new KeyboardEvent('keydown', { key: 'Delete', bubbles: true })); })()`,
+    );
+    await cdp.waitFor(`document.querySelector('#modalOverlay')?.classList.contains('active') === true`, "删除确认模态框", 10000);
+    await cdp.eval(`document.querySelector('#modalFooter button.danger').click()`);
+    await cdp.waitFor(
+      `(() => { const ov = document.querySelector('#modalOverlay'); const hidden = !ov || !ov.classList.contains('active'); return hidden && (${visibleCountExpr}) === 0; })()`,
+      "删除完成（可见行 0）",
+      20000,
+    );
+    await sleep(700);
+    await cdp.eval(keyEvent("z", { ctrlKey: true }));
+    await cdp.waitFor(`(${visibleNamesExpr}).includes('demo')`, "撤销后文件恢复", 20000);
+    const toastAfterUndo = await cdp.eval(`(document.querySelector('#toastMsg')?.textContent || '').trim()`);
+    await sleep(500);
+    await cdp.eval(keyEvent("y", { ctrlKey: true }));
+    await sleep(600);
+    // 文件监听刷新与 doRedo 内部刷新可能竞态，这里显式刷新一次以同步列表状态
+    await cdp.eval(`document.querySelector('#btnRefreshList')?.click()`);
+    let redoOk = false;
+    try {
+      await cdp.waitFor(`(() => { const ov = document.querySelector('#modalOverlay'); const hidden = !ov || !ov.classList.contains('active'); return hidden && (${visibleCountExpr}) === 0; })()`, "重做后再次删除生效", 12000);
+      redoOk = true;
+    } catch {
+      redoOk = false;
+    }
+    const toastAfterRedo = await cdp.eval(`(document.querySelector('#toastMsg')?.textContent || '').trim()`);
+    const namesAfterRedo = await cdp.eval(`(${visibleNamesExpr})`);
+    if (!redoOk) {
+      throw new Error(`重做未生效：toastUndo=${toastAfterUndo} toastRedo=${toastAfterRedo} names=${namesAfterRedo}`);
+    }
+    await sleep(500);
+    await cdp.eval(keyEvent("z", { ctrlKey: true }));
+    await sleep(700);
+    await cdp.eval(`document.querySelector('#btnRefreshList')?.click()`);
+    await cdp.waitFor(`(${visibleNamesExpr}).includes('demo')`, "再次撤销恢复现场", 20000);
+    mark("撤销/重做", "删除 → Ctrl+Z 恢复 → Ctrl+Y 重删 → Ctrl+Z 恢复");
 
     // 6) 帮助中心（15 语含“场景预设/Scene presets”内容）
     await cdp.eval(`document.querySelector('#btnHelp').click()`);
     await cdp.waitFor(
-      `(() => { const ov = document.querySelector('#helpOverlay'); const body = document.querySelector('#helpBody')?.textContent || ''; return ov && ov.offsetParent !== null && body.length > 200; })()`,
+      `(() => { const ov = document.querySelector('#helpOverlay'); const body = document.querySelector('#helpBody')?.textContent || ''; return ov && ov.classList.contains('active') && body.length > 200; })()`,
       "帮助中心打开",
       10000,
     );
     const helpHasPreset = await cdp.eval(
-      `(() => { const b = document.querySelector('#helpBody')?.textContent || ''; return b.includes('场景预设') || b.includes('Scene presets') || b.includes('preset'); })()`,
+      `(() => { const b = document.querySelector('#helpBody')?.textContent || ''; return b.includes('场景预设') || b.includes('Scene presets'); })()`,
     );
     if (!helpHasPreset) throw new Error("帮助中心缺少场景预设内容");
-    await cdp.eval(`window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))`);
-    await sleep(300);
+    await cdp.eval(keyEvent("Escape"));
+    await cdp.waitFor(`document.querySelector('#helpOverlay')?.classList.contains('active') !== true`, "帮助中心关闭", 8000);
     mark("帮助中心", "含场景预设说明");
 
-    // 7) 内置自检（Ctrl+Shift+T）
-    await cdp.eval(`window.dispatchEvent(new KeyboardEvent('keydown', { key: 'T', ctrlKey: true, shiftKey: true, bubbles: true }))`);
-    await cdp.waitFor(
-      `(() => { const ov = document.querySelector('#modalOverlay'); return ov && ov.offsetParent !== null; })()`,
-      "自检结果弹窗",
+    // 7) 内置自检（Ctrl+Shift+T）：等待 toast 汇总并断言失败数 = 0
+    await cdp.eval(keyEvent("T", { ctrlKey: true, shiftKey: true }));
+    const summary = await cdp.waitFor(
+      `(() => { const t = (document.querySelector('#toastMsg')?.textContent || '').trim(); return /(自检完成|Self-test finished)/.test(t) ? t : false; })()`,
+      "内置自检汇总 toast",
       30000,
     );
-    const selftestText = await cdp.eval(`(document.querySelector('#modalTitle')?.textContent || '') + ' ' + (document.querySelector('#modalBody')?.textContent || '')`);
-    if (/FAIL|失败/.test(selftestText) && !/0\s*失败|通过/.test(selftestText)) {
-      throw new Error(`内置自检存在失败项：${String(selftestText).slice(0, 600)}`);
-    }
-    mark("内置自检", String(selftestText).replace(/\s+/g, " ").slice(0, 120));
+    const mZh = /失败\s*(\d+)/.exec(summary);
+    const mEn = /(\d+)\s*failed/.exec(summary);
+    const failed = mZh ? parseInt(mZh[1], 10) : mEn ? parseInt(mEn[1], 10) : -1;
+    if (failed !== 0) throw new Error(`内置自检存在失败项或无法解析：${summary}`);
+    const logTail = await cdp.eval(`(document.querySelector('#logBody')?.textContent || '').slice(-400)`);
+    if (logTail.includes("[FAIL]")) throw new Error(`内置自检日志出现 [FAIL]：${logTail.slice(-200)}`);
+    mark("内置自检", summary);
 
     console.log(`E2E-CDP: PASS（${steps.length} 步）`);
     process.exit(0);

@@ -1,7 +1,7 @@
 {
   "check": "cli-golden-equivalence",
   "version": "0.13.0",
-  "date": "2026-12-24 05:44:47",
+  "date": "2026-12-24 06:13:28",
   "corpus_files": 81,
   "compared": 81,
   "mismatch_count": 0,

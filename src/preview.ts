@@ -1,6 +1,7 @@
 // 预览对比（右栏）：双侧 diff 着色、审阅 ✓/✗、健康边框、同步滚动、差异导航、预览搜索、
 // 大文件分块虚拟渲染（可见条目 ≥300 启用，每块 40 条）
 import { api, errMessage, type DiffOp, type PreviewEntry, type PreviewLine, type PreviewModel } from "./api";
+import { reviewToggleAction } from "./logic";
 import { escapeAss, escapeHtml, isAssFormat, renderASSLineRanges } from "./ass_render";
 import { copyText } from "./clipboard";
 import { t } from "./i18n";
@@ -399,8 +400,8 @@ async function handleReviewClick(subIdx: number, act: string): Promise<void> {
   if (!model || idx < 0) return;
   const entry = model.entries[subIdx];
   if (!entry) return;
-  const cur = entry.review;
-  const action = cur === act ? "toggle-off" : act;
+  const cur = entry.review || "";
+  const action = reviewToggleAction(cur, act as "approve" | "reject");
   try {
     const next = await api.reviewSet(idx, subIdx, action);
     const po = pane("previewOriginal");

@@ -84,7 +84,7 @@ cd src-tauri
 cargo test
 ```
 
-现查 `#[test]` 用例 87 项（`crates/srtkiller-core` 65、`crates/srtkiller-cli` 集成 14、`src-tauri` 8；`cargo test --workspace` 运行）。前端类型检查与构建：`npm run build`（`tsc --noEmit && vite build`）。本地等价 CI：`python scripts/ci_local.py`（含 `cargo fmt --check`、`cargo clippy --workspace --all-targets -- -D warnings`、15 语缺键检查、benchmark/预设/黄金闸门、`scripts/bump_version.mjs --check`）；CI 流水线见 `.github/workflows/ci.yml`，E2E 走查见 `e2e/cdp/`，架构/发布/贡献文档见 `docs/ARCHITECTURE.md`、`docs/RELEASING.md`、`CONTRIBUTING.md`。
+现查 `#[test]` 用例 89 项（`crates/srtkiller-core` 66、`crates/srtkiller-cli` 集成 14、`src-tauri` 9；`cargo test --workspace` 运行）+ 前端 vitest 单测 20 项（`npm run test:unit`）。前端类型检查与构建：`npm run build`（`tsc --noEmit && vite build`）。本地等价 CI：`python scripts/ci_local.py`（含 `cargo fmt --check`、`cargo clippy --workspace --all-targets -- -D warnings`、15 语缺键检查、benchmark/预设/黄金闸门、`scripts/bump_version.mjs --check`）；CI 流水线见 `.github/workflows/ci.yml`，E2E 走查见 `e2e/cdp/`，架构/发布/贡献文档见 `docs/ARCHITECTURE.md`、`docs/RELEASING.md`、`CONTRIBUTING.md`。
 
 ## 效果基准（Benchmark）
 

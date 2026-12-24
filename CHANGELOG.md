@@ -8,7 +8,7 @@ Notable changes to YongHe-SRT-DoubleKiller (泳和字幕内容重复清理). Ver
 
 ### Added (engineering)
 
-- Test expansion: `cargo test --workspace` grows from 47 to **87 tests** (`srtkiller-core` 65, `srtkiller-cli` integration 14, `src-tauri` 8); new core boundary tests (parsers multi-format/time/bad blocks, duplicate budgets/keep semantics/multi-active overlaps, process symbols/guards/trailing whitespace/long lines/review/multi-format, encoding UTF-16/GBK/BOM/unknown fallback, diff char/token/line/limit, health sequence/timeline/empty, rules mapping & flat serialization, pipeline atomic write/idempotent backup/50MB cap/parallel order/encoding policy/scan roots/error codes) and CLI integration tests (encoding policies, `--jobs` parallel equivalence, `--quiet` output, recursive directory flag, CSV comma-path quoting, misc exit codes).
+- Test expansion: `cargo test --workspace` grows from 47 to **89 tests** (`srtkiller-core` 66, `srtkiller-cli` integration 14, `src-tauri` 9); new core boundary tests (parsers multi-format/time/bad blocks, duplicate budgets/keep semantics/multi-active overlaps, process symbols/guards/trailing whitespace/long lines/review/multi-format, encoding UTF-16/GBK/BOM/unknown fallback, diff char/token/line/limit, health sequence/timeline/empty, rules mapping & flat serialization, pipeline atomic write/idempotent backup/50MB cap/parallel order/encoding policy/scan roots/error codes) and CLI integration tests (encoding policies, `--jobs` parallel equivalence, `--quiet` output, recursive directory flag, CSV comma-path quoting, misc exit codes).
 - CI pipeline `.github/workflows/ci.yml`: Windows + Ubuntu-22.04 matrix (Node 22/Rust stable caches, WebKitGTK deps, `cargo fmt --check`, `cargo clippy --workspace --all-targets -- -D warnings`, `cargo test --workspace`, CLI build, `npm ci && npm run build`, 15-language missing-key check, version consistency check, benchmark/preset/golden gates, `cargo llvm-cov` coverage artifact upload); Windows adds an `e2e-windows` job (launch with WebView2 remote debugging and run the CDP E2E script).
 - Single-entry version bump `scripts/bump_version.mjs`: `<x.y.z>` updates 16 version positions in one shot (package/package-lock, three Cargo.toml files, three Cargo.lock members, tauri.conf.json version & title, index.html title, frontend/backend `APP_VERSION`, Help Center 15 languages × 2, both READMEs) with in-memory staging before writing; `--check` verifies all positions (`BUMP-VERSION-CHECK: PASS`).
 - GUI E2E checked in: `e2e/cdp/run_e2e.mjs` (zero external deps, Node 22 built-in WebSocket) and `e2e/cdp/README.md`, covering startup → directories ready → scan/analyze → select all → batch save copy → undo/redo shortcut health check → Help Center (with scene presets) → built-in self-test (Ctrl+Shift+T).
@@ -18,16 +18,29 @@ Notable changes to YongHe-SRT-DoubleKiller (泳和字幕内容重复清理). Ver
 ### Quality and gates
 
 - Format & static checks: `cargo fmt --all -- --check` passes; `cargo clippy --workspace --all-targets -- -D warnings` passes (legacy style-only lints explicitly allowed in root `Cargo.toml` `[workspace.lints.clippy]`; real-defect lints remain denied).
-- Tests: `cargo test --workspace` 87 tests all green; `npm run build` passes; `node scripts/check_locales.mjs` → `LOCALE-CHECK: PASS`.
+- Tests: `cargo test --workspace` 89 tests all green; `npm run build` passes; `npm run test:unit` (20 vitest tests) passes; `node scripts/check_locales.mjs` → `LOCALE-CHECK: PASS`.
 - Gates and regression: `BENCH-GATE: PASS`, `PRESET-TUNING: PASS`, `PRESET-ASSERTIONS: PASS`, `CLI-GOLDEN: PASS` (81 files), `CLI-INDEP: PASS` (41 crates, no tauri/webkit/gtk), `LOCAL-CI: PASS` (Windows).
 - Bump script self-test: `node scripts/bump_version.mjs 0.12.0→0.13.0` succeeded and `--check` PASS (16 positions consistent).
 - Benchmark gate degradation drill: temporarily tampered `bench/corpus/expected/asr-repeat__asr-repeat-01.json` expected changed set (kept 5 entries) → `run_benchmark.py --gate` exited 1 with `BENCH-GATE: FAIL` (P=0.9808 / R=0.9988 / F1=0.9897; asr-repeat failed the Recall threshold); after restoring the file it returned `BENCH-GATE: PASS`.
-- Not completed: actual GitHub Actions runs on both platforms and branch protection (no repo credentials/remote CI environment); coverage numbers (cargo-llvm-cov not installed locally; CI step configured); Windows E2E execution (script checked in, no desktop interactive session locally); frontend vitest unit tests not introduced (frontend logic currently covered by build, E2E and CLI/core tests); Linux local CI and `ldd` not executed locally.
+- Not completed: actual GitHub Actions runs on both platforms and branch protection (no repo credentials/remote CI environment); overall all-Rust line coverage target of 70% not met (measured 44.50%; core crate 93.28% meets its 85% target — gaps listed in the addendum below); Linux local CI and `ldd` not executed locally.
 
 ### Changed
 
 - Version bumped to `0.13.0` via `scripts/bump_version.mjs` across all positions; folder `SRT字幕重复清理工具-tauri-V0.13.0` (derived from V0.12.0); V0.12.0 and older folders stay frozen.
-- Both READMEs' Testing sections updated to 87 tests and now link local CI / CI pipeline / E2E / architecture and releasing docs.
+- Both READMEs' Testing sections updated to 89 Rust tests + 20 vitest tests and now link local CI / CI pipeline / E2E / architecture and releasing docs.
+
+### Redo addendum (v0.13.0 round 2: tools installed and closed-loop verification)
+
+- **Tools installed**: `rustup component add llvm-tools-preview` (via rsproxy mirror), `cargo install cargo-llvm-cov --locked` (0.9.4), `npm install -D vitest` (4.1.12; `test:unit` script added; lockfile resolved URLs normalized back to `registry.npmjs.org`).
+- **Measured coverage** (`cargo llvm-cov --workspace --summary-only`; report saved at `bench/results/coverage-v0.13.0-20261224.txt`):
+  - Core crate `srtkiller-core`: **93.28% line coverage** (regions 94.70% / functions 93.62%) → meets the ≥85% target;
+  - All Rust (including the src-tauri shell and CLI): **44.50% line coverage** (regions 48.70% / functions 50.48%) → **does not meet the 70% target**; the main gaps are the Tauri command/service layer (analyze/batch/scan/preview/undo/watch/selftest/commands have no runtime tests) and CLI subprocess coverage not being merged. Follow-up requires Tauri runtime/mock tests and subprocess coverage merging (no file-exclusion tricks).
+- **Frontend vitest unit tests (20)**: added `src/logic.ts` (`reviewToggleAction` wired into `preview.ts`, `filterRows`, `summarize`) with `src/__tests__/logic.test.ts` (12 tests) and `src/__tests__/presets.test.ts` (8 tests: validation / diff / export round-trip); `ci_local.py` and `ci.yml` both run `npm run test:unit`.
+- **Windows E2E executed for real and a genuine defect fixed**: `E2E-CDP: PASS (7 steps)` (startup → directories ready → scan/analyze → batch save copy succeeded=1 failed=0 → delete / Ctrl+Z / Ctrl+Y / Ctrl+Z → Help with scene presets → built-in self-test 24 passed / 0 failed).
+  - Added `e2e/cdp/build_config.mjs`: derives a temporary override config with only `additionalBrowserArgs=--remote-debugging-port=9222` from `tauri.conf.json`, built via `npx tauri build --debug --no-bundle --config e2e/cdp/.tauri.e2e.gen.json`, leaving the shipped config untouched; `ci.yml` `e2e-windows` job and `e2e/cdp/README.md` updated accordingly.
+  - **Fixed `redo_last` defect** (`src-tauri/src/services/undo.rs`): the old redo-delete path called `trash::delete` (OS recycle bin) while pushing back undo items still pointing at the stale, nonexistent `.fmg_trash_hidden` path, so a second undo after redo failed with `os error 2`; redo now goes through `soft_delete_core` and rebuilds fresh `trash_path` entries, verified by E2E step 5.
+- **New module tests**: `crates/srtkiller-core/src/events.rs` (SilentSink/RecordSink, +1) and `src-tauri/src/error.rs` (constructors/Display/JSON round-trip/From conversions/error-code constants, +1); Rust tests 87 → **89** (core 66 / CLI integration 14 / src-tauri 9).
+- **Still external**: actual GitHub Actions runs on both platforms and branch protection (local equivalent `ci_local.py` and `ci.yml` provided); Linux local CI and `ldd` not executed on this machine.
 
 ## v0.12.0 — 2026-12-24
 
