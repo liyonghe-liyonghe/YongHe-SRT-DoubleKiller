@@ -1,0 +1,326 @@
+{
+  "file": "synthetic/bilingual-merge/bilingual-merge-08.ssa",
+  "category": "bilingual-merge",
+  "format": "ssa",
+  "encoding": "UTF-8",
+  "encoding_in_expected": "UTF-8",
+  "encoding_out_expected": "UTF-8",
+  "line_endings": "LF",
+  "source": "synthetic",
+  "deterministic": true,
+  "entries": 44,
+  "expected_entries": [
+    "快看，可以可以！ / I found an old photograph in the drawer.",
+    "没想到，走吧走吧！ / The train arrives at seven in the morning.",
+    "快看，没事的没事的！ / The letter was folded neatly on the desk.",
+    "她小声说：过来过来！ / Everything looked calm after the storm.",
+    "突然，等一下等一下！ / I left my umbrella by the door.",
+    "你听，过来过来！ / The soup smells wonderful tonight.",
+    "然后呢，救命救命！ / The quick brown fox jumps over the lazy dog.",
+    "他说：别动别动！ / Please confirm the time of the meeting.",
+    "这时候，没事的没事的！ / They agreed to meet again next week.",
+    "他说：加油加油！ / We watched the sunset from the rooftop.",
+    "突然，对不起对不起！ / Music drifted softly from the open window.",
+    "她小声说：对不起对不起！ / He fixed the broken chair with glue.",
+    "钥匙在门垫下面。 / Then, waitwait! Can you hear me?",
+    "灯下的影子被拉得很长。 / Then, looklook.",
+    "这条小路通向湖边。 / Look, gogo.",
+    "这部电影的配乐让人印象深刻。 / Suddenly, looklook, please.",
+    "请记得关闭身后的灯。 / Suddenly, comecome.",
+    "街角的咖啡店换了新招牌。 / Look, runrun! Can you hear me?",
+    "会议将在下午三点开始。 / Look, listenlisten!",
+    "他擦掉黑板上的字迹。 / She whispered: comecome! Run now.",
+    "杯子里的水已经见底了。 / She left the lights on in the hallway.",
+    "杯子里的水已经见底了。 / She left the lights on in the hallway.",
+    "船慢慢离开了码头。 / Nobody answered the door at first.",
+    "船慢慢离开了码头。 / Nobody answered the door at first.",
+    "夜空里挂着一轮圆月。 / The children played in the garden all day.",
+    "夜空里挂着一轮圆月。 / The children played in the garden all day.",
+    "风从山谷里吹过来。 / The story ends with a quiet promise.",
+    "风从山谷里吹过来。 / The story ends with a quiet promise.",
+    "海面上有几只海鸥在飞。 / The bridge was closed for repairs.",
+    "你去把窗户关一下。 / This recipe needs only a few simple steps.",
+    "山脚下的小镇安静而整洁。 / Keep your ticket ready for inspection.",
+    "清晨的街道还没有行人。 / The road winds through a small village.",
+    "这段路我们走过很多次。 / They walked along the river until dusk.",
+    "故事到这里告一段落。 / A gentle breeze moved through the trees.",
+    "厨房里飘来饭菜的香味。 / We should check the schedule once more.",
+    "院子里种着两棵枣树。 / Rain tapped lightly against the glass.",
+    "他把钥匙放进了口袋。 / Please remember to bring your notebook tomorrow.",
+    "远处的钟声敲了七下。 / Turn off the lamp before you leave.",
+    "请稍等片刻，马上就好。 / It was a quiet afternoon in the small town.",
+    "午后的阳光照在书页上。 / She wrote the address on the envelope.",
+    "窗外的雨下了一整夜。 / Wait here until the bus comes back.",
+    "大家围坐在火堆旁边。 / He opened the window and listened to the rain.",
+    "请把桌上的文件整理好。 / The cat slept beside the warm radiator.",
+    "他轻轻关上了房门。 / We should check the schedule once more."
+  ],
+  "changed_indices": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19
+  ],
+  "inline_repeats": [
+    {
+      "entry": 0,
+      "unit": "可以",
+      "times": 5,
+      "kept": 2,
+      "kept_text": "可以可以"
+    },
+    {
+      "entry": 1,
+      "unit": "走吧",
+      "times": 3,
+      "kept": 2,
+      "kept_text": "走吧走吧"
+    },
+    {
+      "entry": 2,
+      "unit": "没事的",
+      "times": 4,
+      "kept": 2,
+      "kept_text": "没事的没事的"
+    },
+    {
+      "entry": 3,
+      "unit": "过来",
+      "times": 4,
+      "kept": 2,
+      "kept_text": "过来过来"
+    },
+    {
+      "entry": 4,
+      "unit": "等一下",
+      "times": 6,
+      "kept": 2,
+      "kept_text": "等一下等一下"
+    },
+    {
+      "entry": 5,
+      "unit": "过来",
+      "times": 3,
+      "kept": 2,
+      "kept_text": "过来过来"
+    },
+    {
+      "entry": 6,
+      "unit": "救命",
+      "times": 5,
+      "kept": 2,
+      "kept_text": "救命救命"
+    },
+    {
+      "entry": 7,
+      "unit": "别动",
+      "times": 5,
+      "kept": 2,
+      "kept_text": "别动别动"
+    },
+    {
+      "entry": 8,
+      "unit": "没事的",
+      "times": 3,
+      "kept": 2,
+      "kept_text": "没事的没事的"
+    },
+    {
+      "entry": 9,
+      "unit": "加油",
+      "times": 3,
+      "kept": 2,
+      "kept_text": "加油加油"
+    },
+    {
+      "entry": 10,
+      "unit": "对不起",
+      "times": 4,
+      "kept": 2,
+      "kept_text": "对不起对不起"
+    },
+    {
+      "entry": 11,
+      "unit": "对不起",
+      "times": 6,
+      "kept": 2,
+      "kept_text": "对不起对不起"
+    },
+    {
+      "entry": 12,
+      "unit": "wait",
+      "times": 5,
+      "kept": 2,
+      "kept_text": "waitwait"
+    },
+    {
+      "entry": 13,
+      "unit": "look",
+      "times": 3,
+      "kept": 2,
+      "kept_text": "looklook"
+    },
+    {
+      "entry": 14,
+      "unit": "go",
+      "times": 3,
+      "kept": 2,
+      "kept_text": "gogo"
+    },
+    {
+      "entry": 15,
+      "unit": "look",
+      "times": 3,
+      "kept": 2,
+      "kept_text": "looklook"
+    },
+    {
+      "entry": 16,
+      "unit": "come",
+      "times": 3,
+      "kept": 2,
+      "kept_text": "comecome"
+    },
+    {
+      "entry": 17,
+      "unit": "run",
+      "times": 3,
+      "kept": 2,
+      "kept_text": "runrun"
+    },
+    {
+      "entry": 18,
+      "unit": "listen",
+      "times": 5,
+      "kept": 2,
+      "kept_text": "listenlisten"
+    },
+    {
+      "entry": 19,
+      "unit": "come",
+      "times": 3,
+      "kept": 2,
+      "kept_text": "comecome"
+    }
+  ],
+  "protected_fragments": [
+    {
+      "entry": 0,
+      "text": "可以可以"
+    },
+    {
+      "entry": 1,
+      "text": "走吧走吧"
+    },
+    {
+      "entry": 2,
+      "text": "没事的没事的"
+    },
+    {
+      "entry": 3,
+      "text": "过来过来"
+    },
+    {
+      "entry": 4,
+      "text": "等一下等一下"
+    },
+    {
+      "entry": 5,
+      "text": "过来过来"
+    },
+    {
+      "entry": 6,
+      "text": "救命救命"
+    },
+    {
+      "entry": 7,
+      "text": "别动别动"
+    },
+    {
+      "entry": 8,
+      "text": "没事的没事的"
+    },
+    {
+      "entry": 9,
+      "text": "加油加油"
+    },
+    {
+      "entry": 10,
+      "text": "对不起对不起"
+    },
+    {
+      "entry": 11,
+      "text": "对不起对不起"
+    },
+    {
+      "entry": 12,
+      "text": "waitwait"
+    },
+    {
+      "entry": 13,
+      "text": "looklook"
+    },
+    {
+      "entry": 14,
+      "text": "gogo"
+    },
+    {
+      "entry": 15,
+      "text": "looklook"
+    },
+    {
+      "entry": 16,
+      "text": "comecome"
+    },
+    {
+      "entry": 17,
+      "text": "runrun"
+    },
+    {
+      "entry": 18,
+      "text": "listenlisten"
+    },
+    {
+      "entry": 19,
+      "text": "comecome"
+    }
+  ],
+  "consecutive_pairs": [
+    [
+      20,
+      21
+    ],
+    [
+      22,
+      23
+    ],
+    [
+      24,
+      25
+    ],
+    [
+      26,
+      27
+    ]
+  ],
+  "overlap_pairs": [],
+  "bad_blocks_expected": 0,
+  "long_line_skips_expected": 0,
+  "notes": ""
+}

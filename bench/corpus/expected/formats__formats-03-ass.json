@@ -1,0 +1,187 @@
+{
+  "file": "synthetic/formats/formats-03-ass.ass",
+  "category": "formats",
+  "format": "ass",
+  "encoding": "UTF-8",
+  "encoding_in_expected": "UTF-8",
+  "encoding_out_expected": "UTF-8",
+  "line_endings": "LF",
+  "source": "synthetic",
+  "deterministic": true,
+  "entries": 42,
+  "expected_entries": [
+    "{\\an8}你听，走吧走吧！",
+    "{\\an8}没想到，好的好的！",
+    "{\\an8}她小声说：不要不要！",
+    "{\\an8}然后呢，等一下等一下！",
+    "{\\an8}你听，真的吗真的吗！",
+    "{\\an8}突然，过来过来！",
+    "{\\an8}快看，没事的没事的！",
+    "{\\an8}突然，没关系没关系！",
+    "{\\an8}他说：没关系没关系！",
+    "{\\an8}你听，可以可以！",
+    "Style, comma, test: A gentle breeze moved through the trees.",
+    "Style, comma, test: It was a quiet afternoon in the small town.",
+    "Style, comma, test: Please confirm the time of the meeting.",
+    "Style, comma, test: The soup smells wonderful tonight.",
+    "Style, comma, test: The road winds through a small village.",
+    "Style, comma, test: They agreed to meet again next week.",
+    "海面上有几只海鸥在飞。",
+    "他抬头望向灰蒙蒙的天空。",
+    "这部电影的配乐让人印象深刻。",
+    "桌上的台灯忽明忽暗。",
+    "她笑着摇了摇头。",
+    "会议将在下午三点开始。",
+    "我们约在周五见面。",
+    "他擦掉黑板上的字迹。",
+    "请把桌上的文件整理好。",
+    "街角的咖啡店换了新招牌。",
+    "他们沿着河岸走了很远。",
+    "她把窗帘拉开了一条缝。",
+    "她低头看了看手表。",
+    "船慢慢离开了码头。",
+    "请大家保持安静。",
+    "请记得关闭身后的灯。",
+    "清晨的街道还没有行人。",
+    "钥匙在门垫下面。",
+    "老人坐在门口晒着太阳。",
+    "远处的钟声敲了七下。",
+    "信封上写着老家的地址。",
+    "远处的山峦被云雾遮住了。",
+    "灯下的影子被拉得很长。",
+    "请把这段录音保存下来。",
+    "他决定明天一早就出发。",
+    "屋檐下挂着一串风铃。"
+  ],
+  "changed_indices": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+  ],
+  "inline_repeats": [
+    {
+      "entry": 0,
+      "unit": "走吧",
+      "times": 5,
+      "kept": 2,
+      "kept_text": "走吧走吧"
+    },
+    {
+      "entry": 1,
+      "unit": "好的",
+      "times": 4,
+      "kept": 2,
+      "kept_text": "好的好的"
+    },
+    {
+      "entry": 2,
+      "unit": "不要",
+      "times": 6,
+      "kept": 2,
+      "kept_text": "不要不要"
+    },
+    {
+      "entry": 3,
+      "unit": "等一下",
+      "times": 3,
+      "kept": 2,
+      "kept_text": "等一下等一下"
+    },
+    {
+      "entry": 4,
+      "unit": "真的吗",
+      "times": 3,
+      "kept": 2,
+      "kept_text": "真的吗真的吗"
+    },
+    {
+      "entry": 5,
+      "unit": "过来",
+      "times": 5,
+      "kept": 2,
+      "kept_text": "过来过来"
+    },
+    {
+      "entry": 6,
+      "unit": "没事的",
+      "times": 6,
+      "kept": 2,
+      "kept_text": "没事的没事的"
+    },
+    {
+      "entry": 7,
+      "unit": "没关系",
+      "times": 6,
+      "kept": 2,
+      "kept_text": "没关系没关系"
+    },
+    {
+      "entry": 8,
+      "unit": "没关系",
+      "times": 4,
+      "kept": 2,
+      "kept_text": "没关系没关系"
+    },
+    {
+      "entry": 9,
+      "unit": "可以",
+      "times": 3,
+      "kept": 2,
+      "kept_text": "可以可以"
+    }
+  ],
+  "protected_fragments": [
+    {
+      "entry": 0,
+      "text": "走吧走吧"
+    },
+    {
+      "entry": 1,
+      "text": "好的好的"
+    },
+    {
+      "entry": 2,
+      "text": "不要不要"
+    },
+    {
+      "entry": 3,
+      "text": "等一下等一下"
+    },
+    {
+      "entry": 4,
+      "text": "真的吗真的吗"
+    },
+    {
+      "entry": 5,
+      "text": "过来过来"
+    },
+    {
+      "entry": 6,
+      "text": "没事的没事的"
+    },
+    {
+      "entry": 7,
+      "text": "没关系没关系"
+    },
+    {
+      "entry": 8,
+      "text": "没关系没关系"
+    },
+    {
+      "entry": 9,
+      "text": "可以可以"
+    }
+  ],
+  "consecutive_pairs": [],
+  "overlap_pairs": [],
+  "bad_blocks_expected": 0,
+  "long_line_skips_expected": 0,
+  "notes": ""
+}

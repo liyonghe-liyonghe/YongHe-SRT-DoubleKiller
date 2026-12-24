@@ -1,0 +1,326 @@
+{
+  "file": "synthetic/bilingual-merge/bilingual-merge-04.srt",
+  "category": "bilingual-merge",
+  "format": "srt",
+  "encoding": "UTF-8",
+  "encoding_in_expected": "UTF-8",
+  "encoding_out_expected": "UTF-8",
+  "line_endings": "LF",
+  "source": "synthetic",
+  "deterministic": true,
+  "entries": 44,
+  "expected_entries": [
+    "你听，是的是的！\nI left my umbrella by the door.",
+    "这时候，走吧走吧！\nWe should check the schedule once more.",
+    "真是的，是的是的！\nWait here until the bus comes back.",
+    "真是的，好的好的！\nThe train arrives at seven in the morning.",
+    "真是的，是的是的！\nIt was a quiet afternoon in the small town.",
+    "然后呢，小心小心！\nEverything looked calm after the storm.",
+    "没想到，走吧走吧！\nShe wrote the address on the envelope.",
+    "快看，快来快来！\nThe soup smells wonderful tonight.",
+    "突然，明白明白！\nThe letter was folded neatly on the desk.",
+    "他说：是的是的！\nThe road winds through a small village.",
+    "然后呢，明白明白！\nThe bridge was closed for repairs.",
+    "突然，没关系没关系！\nA gentle breeze moved through the trees.",
+    "他轻轻关上了房门。\nShe whispered: nono.",
+    "他翻开笔记本写下一行字。\nWait, comecome! Run now.",
+    "照片里的笑容依然清晰。\nWait, comecome! Run now.",
+    "她笑着摇了摇头。\nSuddenly, stopstop! Can you hear me?",
+    "风从山谷里吹过来。\nShe whispered: gogo, please.",
+    "请大家保持安静。\nLook, stopstop, please.",
+    "他擦掉黑板上的字迹。\nSuddenly, yesyes! Can you hear me?",
+    "杯子里的水已经见底了。\nHe said: helphelp! Run now.",
+    "我们约在周五见面。\nRain tapped lightly against the glass.",
+    "我们约在周五见面。\nRain tapped lightly against the glass.",
+    "他抬头望向灰蒙蒙的天空。\nPlease remember to bring your notebook tomorrow.",
+    "他抬头望向灰蒙蒙的天空。\nPlease remember to bring your notebook tomorrow.",
+    "这条小路通向湖边。\nNobody answered the door at first.",
+    "这条小路通向湖边。\nNobody answered the door at first.",
+    "火车还有十分钟就要进站了。\nThe cat slept beside the warm radiator.",
+    "火车还有十分钟就要进站了。\nThe cat slept beside the warm radiator.",
+    "桌上的茶已经凉了。\nThe children played in the garden all day.",
+    "信封上写着老家的地址。\nI found an old photograph in the drawer.",
+    "钥匙在门垫下面。\nThey agreed to meet again next week.",
+    "钢琴声从隔壁传了过来。\nThe story ends with a quiet promise.",
+    "大家围坐在火堆旁边。\nWe watched the sunset from the rooftop.",
+    "她低头看了看手表。\nThe quick brown fox jumps over the lazy dog.",
+    "远处的钟声敲了七下。\nShe left the lights on in the hallway.",
+    "灯下的影子被拉得很长。\nThis recipe needs only a few simple steps.",
+    "他把钥匙放进了口袋。\nPlease confirm the time of the meeting.",
+    "屋檐下挂着一串风铃。\nThey walked along the river until dusk.",
+    "你去把窗户关一下。\nTurn off the lamp before you leave.",
+    "这句话我记了很多年。\nKeep your ticket ready for inspection.",
+    "他决定明天一早就出发。\nMusic drifted softly from the open window.",
+    "午后的阳光照在书页上。\nHe fixed the broken chair with glue.",
+    "老人坐在门口晒着太阳。\nHe opened the window and listened to the rain.",
+    "她把窗帘拉开了一条缝。\nThe bridge was closed for repairs."
+  ],
+  "changed_indices": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19
+  ],
+  "inline_repeats": [
+    {
+      "entry": 0,
+      "unit": "是的",
+      "times": 3,
+      "kept": 2,
+      "kept_text": "是的是的"
+    },
+    {
+      "entry": 1,
+      "unit": "走吧",
+      "times": 5,
+      "kept": 2,
+      "kept_text": "走吧走吧"
+    },
+    {
+      "entry": 2,
+      "unit": "是的",
+      "times": 4,
+      "kept": 2,
+      "kept_text": "是的是的"
+    },
+    {
+      "entry": 3,
+      "unit": "好的",
+      "times": 6,
+      "kept": 2,
+      "kept_text": "好的好的"
+    },
+    {
+      "entry": 4,
+      "unit": "是的",
+      "times": 5,
+      "kept": 2,
+      "kept_text": "是的是的"
+    },
+    {
+      "entry": 5,
+      "unit": "小心",
+      "times": 4,
+      "kept": 2,
+      "kept_text": "小心小心"
+    },
+    {
+      "entry": 6,
+      "unit": "走吧",
+      "times": 3,
+      "kept": 2,
+      "kept_text": "走吧走吧"
+    },
+    {
+      "entry": 7,
+      "unit": "快来",
+      "times": 4,
+      "kept": 2,
+      "kept_text": "快来快来"
+    },
+    {
+      "entry": 8,
+      "unit": "明白",
+      "times": 6,
+      "kept": 2,
+      "kept_text": "明白明白"
+    },
+    {
+      "entry": 9,
+      "unit": "是的",
+      "times": 3,
+      "kept": 2,
+      "kept_text": "是的是的"
+    },
+    {
+      "entry": 10,
+      "unit": "明白",
+      "times": 4,
+      "kept": 2,
+      "kept_text": "明白明白"
+    },
+    {
+      "entry": 11,
+      "unit": "没关系",
+      "times": 6,
+      "kept": 2,
+      "kept_text": "没关系没关系"
+    },
+    {
+      "entry": 12,
+      "unit": "no",
+      "times": 4,
+      "kept": 2,
+      "kept_text": "nono"
+    },
+    {
+      "entry": 13,
+      "unit": "come",
+      "times": 3,
+      "kept": 2,
+      "kept_text": "comecome"
+    },
+    {
+      "entry": 14,
+      "unit": "come",
+      "times": 4,
+      "kept": 2,
+      "kept_text": "comecome"
+    },
+    {
+      "entry": 15,
+      "unit": "stop",
+      "times": 3,
+      "kept": 2,
+      "kept_text": "stopstop"
+    },
+    {
+      "entry": 16,
+      "unit": "go",
+      "times": 4,
+      "kept": 2,
+      "kept_text": "gogo"
+    },
+    {
+      "entry": 17,
+      "unit": "stop",
+      "times": 4,
+      "kept": 2,
+      "kept_text": "stopstop"
+    },
+    {
+      "entry": 18,
+      "unit": "yes",
+      "times": 3,
+      "kept": 2,
+      "kept_text": "yesyes"
+    },
+    {
+      "entry": 19,
+      "unit": "help",
+      "times": 5,
+      "kept": 2,
+      "kept_text": "helphelp"
+    }
+  ],
+  "protected_fragments": [
+    {
+      "entry": 0,
+      "text": "是的是的"
+    },
+    {
+      "entry": 1,
+      "text": "走吧走吧"
+    },
+    {
+      "entry": 2,
+      "text": "是的是的"
+    },
+    {
+      "entry": 3,
+      "text": "好的好的"
+    },
+    {
+      "entry": 4,
+      "text": "是的是的"
+    },
+    {
+      "entry": 5,
+      "text": "小心小心"
+    },
+    {
+      "entry": 6,
+      "text": "走吧走吧"
+    },
+    {
+      "entry": 7,
+      "text": "快来快来"
+    },
+    {
+      "entry": 8,
+      "text": "明白明白"
+    },
+    {
+      "entry": 9,
+      "text": "是的是的"
+    },
+    {
+      "entry": 10,
+      "text": "明白明白"
+    },
+    {
+      "entry": 11,
+      "text": "没关系没关系"
+    },
+    {
+      "entry": 12,
+      "text": "nono"
+    },
+    {
+      "entry": 13,
+      "text": "comecome"
+    },
+    {
+      "entry": 14,
+      "text": "comecome"
+    },
+    {
+      "entry": 15,
+      "text": "stopstop"
+    },
+    {
+      "entry": 16,
+      "text": "gogo"
+    },
+    {
+      "entry": 17,
+      "text": "stopstop"
+    },
+    {
+      "entry": 18,
+      "text": "yesyes"
+    },
+    {
+      "entry": 19,
+      "text": "helphelp"
+    }
+  ],
+  "consecutive_pairs": [
+    [
+      20,
+      21
+    ],
+    [
+      22,
+      23
+    ],
+    [
+      24,
+      25
+    ],
+    [
+      26,
+      27
+    ]
+  ],
+  "overlap_pairs": [],
+  "bad_blocks_expected": 0,
+  "long_line_skips_expected": 0,
+  "notes": ""
+}

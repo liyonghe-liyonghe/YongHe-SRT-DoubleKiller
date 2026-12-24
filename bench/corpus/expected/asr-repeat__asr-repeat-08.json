@@ -1,0 +1,362 @@
+{
+  "file": "synthetic/asr-repeat/asr-repeat-08.srt",
+  "category": "asr-repeat",
+  "format": "srt",
+  "encoding": "UTF-8",
+  "encoding_in_expected": "UTF-8",
+  "encoding_out_expected": "UTF-8",
+  "line_endings": "LF",
+  "source": "synthetic",
+  "deterministic": true,
+  "entries": 48,
+  "expected_entries": [
+    "然后呢，小心小心！你听见了吗？",
+    "别急，好的好的！你听见了吗？",
+    "你听，小心小心！",
+    "别急，没关系没关系！",
+    "真是的，是的是的。",
+    "然后呢，等一下等一下。然后一切安静了。",
+    "没想到，真的吗真的吗，真是让人头疼。",
+    "他说：过来过来！你听见了吗？",
+    "这时候，明白明白！",
+    "真是的，走吧走吧，真是让人头疼。",
+    "你听，真的吗真的吗！你听见了吗？",
+    "他说：是的是的！快跑！",
+    "真是的，不要不要，真是让人头疼。",
+    "别急，不要不要，真是让人头疼。",
+    "然后呢，对不起对不起。然后一切安静了。",
+    "别急，明白明白，真是让人头疼。",
+    "突然，对不起对不起。",
+    "快看，马上马上！",
+    "真是的，小心小心！",
+    "你听，明白明白！",
+    "他说：加油加油。然后一切安静了。",
+    "她小声说：走吧走吧！你听见了吗？",
+    "他轻轻关上了房门。",
+    "大家围坐在火堆旁边。",
+    "船慢慢离开了码头。",
+    "今天天气不错，我们出去走走吧。",
+    "夜空里挂着一轮圆月。",
+    "这段路我们走过很多次。",
+    "桌上的台灯忽明忽暗。",
+    "这条小路通向湖边。",
+    "他把钥匙放进了口袋。",
+    "录音机里传来熟悉的声音。",
+    "谢谢你",
+    "谢谢你",
+    "好的",
+    "好的",
+    "马上就来",
+    "马上就来",
+    "感谢收看",
+    "感谢收看",
+    "感谢收看",
+    "感谢收看",
+    "门外的脚步声渐渐远去了。",
+    "会议将在下午三点开始。",
+    "屋檐下挂着一串风铃。",
+    "窗外的雨下了一整夜。",
+    "孩子们在院子里追逐打闹。",
+    "她把窗帘拉开了一条缝。"
+  ],
+  "changed_indices": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21
+  ],
+  "inline_repeats": [
+    {
+      "entry": 0,
+      "unit": "小心",
+      "times": 7,
+      "kept": 2,
+      "kept_text": "小心小心"
+    },
+    {
+      "entry": 1,
+      "unit": "好的",
+      "times": 7,
+      "kept": 2,
+      "kept_text": "好的好的"
+    },
+    {
+      "entry": 2,
+      "unit": "小心",
+      "times": 8,
+      "kept": 2,
+      "kept_text": "小心小心"
+    },
+    {
+      "entry": 3,
+      "unit": "没关系",
+      "times": 7,
+      "kept": 2,
+      "kept_text": "没关系没关系"
+    },
+    {
+      "entry": 4,
+      "unit": "是的",
+      "times": 8,
+      "kept": 2,
+      "kept_text": "是的是的"
+    },
+    {
+      "entry": 5,
+      "unit": "等一下",
+      "times": 8,
+      "kept": 2,
+      "kept_text": "等一下等一下"
+    },
+    {
+      "entry": 6,
+      "unit": "真的吗",
+      "times": 6,
+      "kept": 2,
+      "kept_text": "真的吗真的吗"
+    },
+    {
+      "entry": 7,
+      "unit": "过来",
+      "times": 7,
+      "kept": 2,
+      "kept_text": "过来过来"
+    },
+    {
+      "entry": 8,
+      "unit": "明白",
+      "times": 8,
+      "kept": 2,
+      "kept_text": "明白明白"
+    },
+    {
+      "entry": 9,
+      "unit": "走吧",
+      "times": 8,
+      "kept": 2,
+      "kept_text": "走吧走吧"
+    },
+    {
+      "entry": 10,
+      "unit": "真的吗",
+      "times": 8,
+      "kept": 2,
+      "kept_text": "真的吗真的吗"
+    },
+    {
+      "entry": 11,
+      "unit": "是的",
+      "times": 7,
+      "kept": 2,
+      "kept_text": "是的是的"
+    },
+    {
+      "entry": 12,
+      "unit": "不要",
+      "times": 3,
+      "kept": 2,
+      "kept_text": "不要不要"
+    },
+    {
+      "entry": 13,
+      "unit": "不要",
+      "times": 8,
+      "kept": 2,
+      "kept_text": "不要不要"
+    },
+    {
+      "entry": 14,
+      "unit": "对不起",
+      "times": 7,
+      "kept": 2,
+      "kept_text": "对不起对不起"
+    },
+    {
+      "entry": 15,
+      "unit": "明白",
+      "times": 3,
+      "kept": 2,
+      "kept_text": "明白明白"
+    },
+    {
+      "entry": 16,
+      "unit": "对不起",
+      "times": 3,
+      "kept": 2,
+      "kept_text": "对不起对不起"
+    },
+    {
+      "entry": 17,
+      "unit": "马上",
+      "times": 4,
+      "kept": 2,
+      "kept_text": "马上马上"
+    },
+    {
+      "entry": 18,
+      "unit": "小心",
+      "times": 8,
+      "kept": 2,
+      "kept_text": "小心小心"
+    },
+    {
+      "entry": 19,
+      "unit": "明白",
+      "times": 4,
+      "kept": 2,
+      "kept_text": "明白明白"
+    },
+    {
+      "entry": 20,
+      "unit": "加油",
+      "times": 4,
+      "kept": 2,
+      "kept_text": "加油加油"
+    },
+    {
+      "entry": 21,
+      "unit": "走吧",
+      "times": 4,
+      "kept": 2,
+      "kept_text": "走吧走吧"
+    }
+  ],
+  "protected_fragments": [
+    {
+      "entry": 0,
+      "text": "小心小心"
+    },
+    {
+      "entry": 1,
+      "text": "好的好的"
+    },
+    {
+      "entry": 2,
+      "text": "小心小心"
+    },
+    {
+      "entry": 3,
+      "text": "没关系没关系"
+    },
+    {
+      "entry": 4,
+      "text": "是的是的"
+    },
+    {
+      "entry": 5,
+      "text": "等一下等一下"
+    },
+    {
+      "entry": 6,
+      "text": "真的吗真的吗"
+    },
+    {
+      "entry": 7,
+      "text": "过来过来"
+    },
+    {
+      "entry": 8,
+      "text": "明白明白"
+    },
+    {
+      "entry": 9,
+      "text": "走吧走吧"
+    },
+    {
+      "entry": 10,
+      "text": "真的吗真的吗"
+    },
+    {
+      "entry": 11,
+      "text": "是的是的"
+    },
+    {
+      "entry": 12,
+      "text": "不要不要"
+    },
+    {
+      "entry": 13,
+      "text": "不要不要"
+    },
+    {
+      "entry": 14,
+      "text": "对不起对不起"
+    },
+    {
+      "entry": 15,
+      "text": "明白明白"
+    },
+    {
+      "entry": 16,
+      "text": "对不起对不起"
+    },
+    {
+      "entry": 17,
+      "text": "马上马上"
+    },
+    {
+      "entry": 18,
+      "text": "小心小心"
+    },
+    {
+      "entry": 19,
+      "text": "明白明白"
+    },
+    {
+      "entry": 20,
+      "text": "加油加油"
+    },
+    {
+      "entry": 21,
+      "text": "走吧走吧"
+    }
+  ],
+  "consecutive_pairs": [
+    [
+      32,
+      33
+    ],
+    [
+      34,
+      35
+    ],
+    [
+      36,
+      37
+    ],
+    [
+      38,
+      39
+    ],
+    [
+      39,
+      40
+    ],
+    [
+      40,
+      41
+    ]
+  ],
+  "overlap_pairs": [],
+  "bad_blocks_expected": 0,
+  "long_line_skips_expected": 0,
+  "notes": ""
+}

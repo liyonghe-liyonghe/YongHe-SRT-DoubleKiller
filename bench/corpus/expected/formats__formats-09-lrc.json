@@ -1,0 +1,187 @@
+{
+  "file": "synthetic/formats/formats-09-lrc.lrc",
+  "category": "formats",
+  "format": "lrc",
+  "encoding": "UTF-8",
+  "encoding_in_expected": "UTF-8",
+  "encoding_out_expected": "UTF-8",
+  "line_endings": "LF",
+  "source": "synthetic",
+  "deterministic": true,
+  "entries": 42,
+  "expected_entries": [
+    "你听，是的是的！",
+    "突然，别动别动！",
+    "快看，走吧走吧！",
+    "突然，明白明白！",
+    "你听，好的好的！",
+    "她小声说：过来过来！",
+    "你听，明白明白！",
+    "突然，是的是的！",
+    "快看，可以可以！",
+    "快看，不要不要！",
+    "远处的山峦被云雾遮住了。",
+    "她低头看了看手表。",
+    "他擦掉黑板上的字迹。",
+    "会议将在下午三点开始。",
+    "午后的阳光照在书页上。",
+    "他们沿着河岸走了很远。",
+    "请把桌上的文件整理好。",
+    "你去把窗户关一下。",
+    "信封上写着老家的地址。",
+    "她把窗帘拉开了一条缝。",
+    "清晨的街道还没有行人。",
+    "雨后的空气格外清新。",
+    "大家围坐在火堆旁边。",
+    "桌上的台灯忽明忽暗。",
+    "他把钥匙放进了口袋。",
+    "我们约在周五见面。",
+    "录音机里传来熟悉的声音。",
+    "他决定明天一早就出发。",
+    "请稍等片刻，马上就好。",
+    "街角的咖啡店换了新招牌。",
+    "船慢慢离开了码头。",
+    "请记得关闭身后的灯。",
+    "灯下的影子被拉得很长。",
+    "钥匙在门垫下面。",
+    "故事到这里告一段落。",
+    "山脚下的小镇安静而整洁。",
+    "夜空里挂着一轮圆月。",
+    "屋檐下挂着一串风铃。",
+    "她把信折好放进了抽屉。",
+    "请大家保持安静。",
+    "这本小说的结尾出人意料。",
+    "新买的花瓶摆在窗台上。"
+  ],
+  "changed_indices": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+  ],
+  "inline_repeats": [
+    {
+      "entry": 0,
+      "unit": "是的",
+      "times": 4,
+      "kept": 2,
+      "kept_text": "是的是的"
+    },
+    {
+      "entry": 1,
+      "unit": "别动",
+      "times": 3,
+      "kept": 2,
+      "kept_text": "别动别动"
+    },
+    {
+      "entry": 2,
+      "unit": "走吧",
+      "times": 3,
+      "kept": 2,
+      "kept_text": "走吧走吧"
+    },
+    {
+      "entry": 3,
+      "unit": "明白",
+      "times": 4,
+      "kept": 2,
+      "kept_text": "明白明白"
+    },
+    {
+      "entry": 4,
+      "unit": "好的",
+      "times": 6,
+      "kept": 2,
+      "kept_text": "好的好的"
+    },
+    {
+      "entry": 5,
+      "unit": "过来",
+      "times": 6,
+      "kept": 2,
+      "kept_text": "过来过来"
+    },
+    {
+      "entry": 6,
+      "unit": "明白",
+      "times": 5,
+      "kept": 2,
+      "kept_text": "明白明白"
+    },
+    {
+      "entry": 7,
+      "unit": "是的",
+      "times": 5,
+      "kept": 2,
+      "kept_text": "是的是的"
+    },
+    {
+      "entry": 8,
+      "unit": "可以",
+      "times": 4,
+      "kept": 2,
+      "kept_text": "可以可以"
+    },
+    {
+      "entry": 9,
+      "unit": "不要",
+      "times": 6,
+      "kept": 2,
+      "kept_text": "不要不要"
+    }
+  ],
+  "protected_fragments": [
+    {
+      "entry": 0,
+      "text": "是的是的"
+    },
+    {
+      "entry": 1,
+      "text": "别动别动"
+    },
+    {
+      "entry": 2,
+      "text": "走吧走吧"
+    },
+    {
+      "entry": 3,
+      "text": "明白明白"
+    },
+    {
+      "entry": 4,
+      "text": "好的好的"
+    },
+    {
+      "entry": 5,
+      "text": "过来过来"
+    },
+    {
+      "entry": 6,
+      "text": "明白明白"
+    },
+    {
+      "entry": 7,
+      "text": "是的是的"
+    },
+    {
+      "entry": 8,
+      "text": "可以可以"
+    },
+    {
+      "entry": 9,
+      "text": "不要不要"
+    }
+  ],
+  "consecutive_pairs": [],
+  "overlap_pairs": [],
+  "bad_blocks_expected": 0,
+  "long_line_skips_expected": 0,
+  "notes": ""
+}

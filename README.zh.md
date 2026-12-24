@@ -23,9 +23,9 @@
 
 *图 4：内置帮助中心 —— “普通说明 / 详细说明”双视图与全文搜索，逐项说明规则、按钮与选项。*
 
-- 版本：`0.9.0`
+- 版本：`0.10.0`
 - 许可：MIT（见 `LICENSE`）
-- 本次公开发布标签：`v0.9.0`
+- 本次公开发布标签：`v0.10.0`
 - 支持平台：Windows / Linux
 - 变更日志：[CHANGELOG.zh.md](CHANGELOG.zh.md)
 - GitHub 主页：https://github.com/liyonghe-liyonghe/YongHe-SRT-DoubleKiller
@@ -46,9 +46,9 @@
 
 ## 运行
 
-方式一（Windows）：下载 Release 附件中的 `YongHe-SRT-DoubleKiller_0.9.0_x64-setup.exe`（安装包）或 `yonghe-srt-doublekiller.exe`（绿色版），按需安装或直接运行（绿色版 exe 无需安装）。
+方式一（Windows）：下载 Release 附件中的 `YongHe-SRT-DoubleKiller_0.10.0_x64-setup.exe`（安装包）或 `yonghe-srt-doublekiller.exe`（绿色版），按需安装或直接运行（绿色版 exe 无需安装）。
 
-方式二（Linux）：下载 Release 附件中的 `YongHe-SRT-DoubleKiller_0.9.0_amd64.deb` 或 `YongHe-SRT-DoubleKiller_0.9.0_amd64.AppImage`；`.deb` 用 `sudo apt install ./YongHe-SRT-DoubleKiller_0.9.0_amd64.deb` 安装，`.AppImage` 赋予可执行权限后直接运行（`chmod +x YongHe-SRT-DoubleKiller_0.9.0_amd64.AppImage && ./YongHe-SRT-DoubleKiller_0.9.0_amd64.AppImage`）。Linux 版与 Windows 版同源同版本号。
+方式二（Linux）：下载 Release 附件中的 `YongHe-SRT-DoubleKiller_0.10.0_amd64.deb` 或 `YongHe-SRT-DoubleKiller_0.10.0_amd64.AppImage`；`.deb` 用 `sudo apt install ./YongHe-SRT-DoubleKiller_0.10.0_amd64.deb` 安装，`.AppImage` 赋予可执行权限后直接运行（`chmod +x YongHe-SRT-DoubleKiller_0.10.0_amd64.AppImage && ./YongHe-SRT-DoubleKiller_0.10.0_amd64.AppImage`）。Linux 版与 Windows 版同源同版本号。
 
 方式三：从源码构建后运行（见下节）。
 
@@ -85,6 +85,20 @@ cargo test
 
 现查 `#[test]` 用例 25 个（分布于 `src-tauri/src/core/` 与 `src-tauri/src/services/`）。前端类型检查与构建：`npm run build`（`tsc --noEmit && vite build`）。Rust 测试与前端构建均在 Windows 与 Linux（Ubuntu 24.04）上执行验证。
 
+## 效果基准（Benchmark）
+
+公开语料与可复现基准位于 `bench/`：`python bench/run_benchmark.py` 一键复现（加 `--gate` 按出口阈值返回退出码）。语料由固定种子脚本 `bench/generate_corpus.py` 确定性产出：合成语料 77 个文件、3,146 条目，覆盖 8 类场景、5 种格式、6 种编码 × LF / CRLF；真实素材为 2 套 CC-BY 3.0 开放电影字幕（Sintel、Tears of Steel，共 4 个文件 204 条目），逐文件许可登记见 `bench/corpus/LICENSES.md`。
+
+在合成标注集（确定性样例）上的实测结论（详见 `bench/RESULTS.md`）：
+
+- 条目级变更检出：Precision 1.0000、Recall 0.9989、F1 0.9994（`asr-repeat`、`short-drama` 均为 1.0000）；
+- 确定性样例期望文本完全一致：76/76 文件 = 100%（条目级 3,144/3,144）；
+- `clean-control` 误改条目 0/460；受保护片段被删 0.00%；
+- 连续重复与时间重叠 pair 级 Precision / Recall / F1 均为 1.0000；编码判定 12/12 命中；
+- 对照 `bench/baselines/regex_baseline.py`（常见正则脚本做法）：Precision 0.7296、Recall 1.0000、F1 0.8437、受保护片段被删 32.27%。
+
+真实素材（无人工双复核标注，不计 F1）实测改动 49/204 条，主要为英文省略号 `...` 被行内压缩为 `..`、拖音压缩与行尾空白清理，未删除条目、无乱码；记录与复现见 `docs/cases/case-bilingual-merge.md` 与 `docs/cases/case-open-movie-batch.md`。口径边界：仅考核规则可判定的重复，语义近似重复不纳入；已知漏压样例 `edge-09-known-miss` 单列且不计入闸门。
+
 ## 目录结构
 
 ```
@@ -110,7 +124,7 @@ CHANGELOG.zh.md      变更日志（中文）
 
 ### 维护说明
 
-- 双件同增同改：任一件新增或修改章节，另一件同位同步；二级节结构与顺序保持 6 节镜像（特性 / 运行 / 从源码构建 / 测试 / 目录结构 / 许可）。
+- 双件同增同改：任一件新增或修改章节，另一件同位同步；二级节结构与顺序保持 7 节镜像（特性 / 运行 / 从源码构建 / 测试 / 效果基准（Benchmark） / 目录结构 / 许可）。
 - 版本行双件同步：每次抬版，双件版本行与公开发布标签行一起改。
 - GitHub 主页链接：双件 README 与内置帮助中心（15 语正文与底部链接按钮）均指向 https://github.com/liyonghe-liyonghe/YongHe-SRT-DoubleKiller；Windows 版与 Linux 版同源同版本号。
 - 变更日志同步：每次版本变更同步更新 `CHANGELOG.md` 与 `CHANGELOG.zh.md`，版本节保持一致。

@@ -1,0 +1,4 @@
+# Benchmark corpus and results must stay byte-exact across checkouts:
+# fixtures cover LF/CRLF line endings and UTF-8/BOM/UTF-16/GB18030/GBK encodings.
+bench/corpus/** -text
+bench/results/** -text

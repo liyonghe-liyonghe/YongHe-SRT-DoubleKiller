@@ -1,0 +1,59 @@
+{
+  "file": "synthetic/edge/edge-03-reversed-time.srt",
+  "category": "edge",
+  "format": "srt",
+  "encoding": "UTF-8",
+  "encoding_in_expected": "UTF-8",
+  "encoding_out_expected": "UTF-8",
+  "line_endings": "LF",
+  "source": "synthetic",
+  "deterministic": true,
+  "entries": 10,
+  "expected_entries": [
+    "雨后的空气格外清新。",
+    "你听，快来快来！",
+    "这条小路通向湖边。",
+    "这段路我们走过很多次。",
+    "院子里种着两棵枣树。",
+    "你听，快来快来！",
+    "风从山谷里吹过来。",
+    "厨房里飘来饭菜的香味。",
+    "他决定明天一早就出发。",
+    "新买的花瓶摆在窗台上。"
+  ],
+  "changed_indices": [
+    1,
+    5
+  ],
+  "inline_repeats": [
+    {
+      "entry": 1,
+      "unit": "快来",
+      "times": 3,
+      "kept": 2,
+      "kept_text": "快来快来"
+    },
+    {
+      "entry": 5,
+      "unit": "快来",
+      "times": 3,
+      "kept": 2,
+      "kept_text": "快来快来"
+    }
+  ],
+  "protected_fragments": [
+    {
+      "entry": 1,
+      "text": "快来快来"
+    },
+    {
+      "entry": 5,
+      "text": "快来快来"
+    }
+  ],
+  "consecutive_pairs": [],
+  "overlap_pairs": [],
+  "bad_blocks_expected": 0,
+  "long_line_skips_expected": 0,
+  "notes": ""
+}

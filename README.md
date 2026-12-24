@@ -23,9 +23,9 @@ Supported platforms: Windows and Linux editions built from the same source at th
 
 *Figure 4: Built-in Help Center — dual views (Normal / Detailed) with full-text search, explaining rules, buttons, and options item by item.*
 
-- Version: `0.9.0`
+- Version: `0.10.0`
 - License: MIT (see `LICENSE`)
-- Public release tag: `v0.9.0`
+- Public release tag: `v0.10.0`
 - Supported platforms: Windows / Linux
 - Changelog: [CHANGELOG.md](CHANGELOG.md)
 - GitHub Homepage: https://github.com/liyonghe-liyonghe/YongHe-SRT-DoubleKiller
@@ -46,9 +46,9 @@ Supported platforms: Windows and Linux editions built from the same source at th
 
 ## Running
 
-Option 1 (Windows): download `YongHe-SRT-DoubleKiller_0.9.0_x64-setup.exe` (installer) or `yonghe-srt-doublekiller.exe` (portable) from the Release attachments and install or run it directly (the portable executable needs no installation).
+Option 1 (Windows): download `YongHe-SRT-DoubleKiller_0.10.0_x64-setup.exe` (installer) or `yonghe-srt-doublekiller.exe` (portable) from the Release attachments and install or run it directly (the portable executable needs no installation).
 
-Option 2 (Linux): download `YongHe-SRT-DoubleKiller_0.9.0_amd64.deb` or `YongHe-SRT-DoubleKiller_0.9.0_amd64.AppImage` from the Release attachments. Install the `.deb` with `sudo apt install ./YongHe-SRT-DoubleKiller_0.9.0_amd64.deb`, or make the `.AppImage` executable and run it directly (`chmod +x YongHe-SRT-DoubleKiller_0.9.0_amd64.AppImage && ./YongHe-SRT-DoubleKiller_0.9.0_amd64.AppImage`). The Linux build shares the same source and version number as the Windows build.
+Option 2 (Linux): download `YongHe-SRT-DoubleKiller_0.10.0_amd64.deb` or `YongHe-SRT-DoubleKiller_0.10.0_amd64.AppImage` from the Release attachments. Install the `.deb` with `sudo apt install ./YongHe-SRT-DoubleKiller_0.10.0_amd64.deb`, or make the `.AppImage` executable and run it directly (`chmod +x YongHe-SRT-DoubleKiller_0.10.0_amd64.AppImage && ./YongHe-SRT-DoubleKiller_0.10.0_amd64.AppImage`). The Linux build shares the same source and version number as the Windows build.
 
 Option 3: build from source and run (see the next section).
 
@@ -85,6 +85,20 @@ cargo test
 
 There are currently 25 `#[test]` cases (distributed across `src-tauri/src/core/` and `src-tauri/src/services/`). Frontend type check and build: `npm run build` (`tsc --noEmit && vite build`). Both the Rust tests and the frontend build are run on Windows and on Linux (Ubuntu 24.04).
 
+## Benchmark
+
+A public corpus and reproducible benchmark live in `bench/`: run `python bench/run_benchmark.py` (add `--gate` for threshold exit code). The corpus is produced deterministically by `bench/generate_corpus.py` (fixed seed): 77 synthetic files / 3,146 entries covering 8 scenario categories, 5 formats, and 6 encodings × LF / CRLF; the real subset contains 2 sets of CC-BY 3.0 open-movie subtitles (Sintel, Tears of Steel; 4 files, 204 entries) with a per-file license registry in `bench/corpus/LICENSES.md`.
+
+Measured on the synthetic annotated set (deterministic samples; details in `bench/RESULTS.md`):
+
+- Entry-level change detection: Precision 1.0000, Recall 0.9989, F1 0.9994 (`asr-repeat` and `short-drama` both 1.0000);
+- Deterministic expected-text exact match: 76/76 files = 100% (3,144/3,144 entries);
+- `clean-control` modified entries 0/460; protected fragments deleted 0.00%;
+- Consecutive-repeat and time-overlap pair Precision / Recall / F1 all 1.0000; encoding detection 12/12;
+- versus `bench/baselines/regex_baseline.py` (typical regex-script approach): Precision 0.7296, Recall 1.0000, F1 0.8437, protected fragments deleted 32.27%.
+
+The real subset (no dual human annotation, F1 excluded) changed 49/204 entries, mainly ASCII ellipsis `...` compressed to `..`, elongated interjections, and trailing-whitespace cleanup; no entries were deleted and no mojibake occurred. Behavior records and reproduction are in `docs/cases/case-bilingual-merge.md` and `docs/cases/case-open-movie-batch.md`. Scope limits: rule-decidable duplicates only (semantic near-duplicates are out of scope); the known missed-compression sample `edge-09-known-miss` is listed separately and excluded from the gate.
+
 ## Directory Structure
 
 ```
@@ -110,7 +124,7 @@ This project is MIT licensed; see `LICENSE` for details. There are 25 third-part
 
 ### Maintenance notes
 
-- Both README files change together: when either file adds or edits a section, mirror it in the other at the same position; the six level-2 sections stay mirrored in structure and order (Features / Running / Building from Source / Testing / Directory Structure / License).
+- Both README files change together: when either file adds or edits a section, mirror it in the other at the same position; the seven level-2 sections stay mirrored in structure and order (Features / Running / Building from Source / Testing / Benchmark / Directory Structure / License).
 - Version lines stay in sync: when bumping the version, update the version line and the public-release-tag line in both files together.
 - GitHub homepage link: both README files and the built-in Help Center (15-language content and the footer link button) point to https://github.com/liyonghe-liyonghe/YongHe-SRT-DoubleKiller; the Windows and Linux editions share the same source and version.
 - Changelog sync: update both `CHANGELOG.md` and `CHANGELOG.zh.md` on every version change, with matching version sections.

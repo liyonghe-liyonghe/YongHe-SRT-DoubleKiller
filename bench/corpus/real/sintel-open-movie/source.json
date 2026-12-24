@@ -1,0 +1,13 @@
+{
+  "title": "Sintel (Blender Open Movie)",
+  "license": "CC-BY 3.0",
+  "license_url": "https://creativecommons.org/licenses/by/3.0/",
+  "attribution": "Sintel © copyright Blender Foundation | durian.blender.org",
+  "source_page": "https://durian.blender.org/download/",
+  "subtitle_urls": {
+    "sintel_en.srt": "https://durian.blender.org/wp-content/content/subtitles/sintel_en.srt",
+    "sintel_de.srt": "https://durian.blender.org/wp-content/content/subtitles/sintel_de.srt"
+  },
+  "download_date": "2026-12-24",
+  "note": "Blender 开源电影 Sintel 官方下载页提供的 SRT 字幕；未作任何改写（原样入库，供 benchmark 真实素材集使用）。"
+}

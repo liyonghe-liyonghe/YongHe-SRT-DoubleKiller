@@ -1,0 +1,59 @@
+{
+  "file": "synthetic/edge/edge-08-lrc-multi.lrc",
+  "category": "edge",
+  "format": "lrc",
+  "encoding": "UTF-8",
+  "encoding_in_expected": "UTF-8",
+  "encoding_out_expected": "UTF-8",
+  "line_endings": "LF",
+  "source": "synthetic",
+  "deterministic": true,
+  "entries": 10,
+  "expected_entries": [
+    "啊啊",
+    "他说：好的好的！",
+    "桌上的台灯忽明忽暗。",
+    "",
+    "请记得关闭身后的灯。",
+    "这条小路通向湖边。",
+    "他慢慢地推开门，屋里一片安静。",
+    "故事到这里告一段落。",
+    "我在车站等了你半个小时。",
+    "这句话我记了很多年。"
+  ],
+  "changed_indices": [
+    0,
+    1
+  ],
+  "inline_repeats": [
+    {
+      "entry": 0,
+      "unit": "啊",
+      "times": 5,
+      "kept": 2,
+      "kept_text": "啊啊"
+    },
+    {
+      "entry": 1,
+      "unit": "好的",
+      "times": 4,
+      "kept": 2,
+      "kept_text": "好的好的"
+    }
+  ],
+  "protected_fragments": [
+    {
+      "entry": 0,
+      "text": "啊啊"
+    },
+    {
+      "entry": 1,
+      "text": "好的好的"
+    }
+  ],
+  "consecutive_pairs": [],
+  "overlap_pairs": [],
+  "bad_blocks_expected": 0,
+  "long_line_skips_expected": 0,
+  "notes": ""
+}

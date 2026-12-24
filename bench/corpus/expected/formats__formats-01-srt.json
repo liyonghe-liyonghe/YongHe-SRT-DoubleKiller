@@ -1,0 +1,196 @@
+{
+  "file": "synthetic/formats/formats-01-srt.srt",
+  "category": "formats",
+  "format": "srt",
+  "encoding": "UTF-8",
+  "encoding_in_expected": "UTF-8",
+  "encoding_out_expected": "UTF-8",
+  "line_endings": "LF",
+  "source": "synthetic",
+  "deterministic": true,
+  "entries": 42,
+  "expected_entries": [
+    "别急，是的是的！",
+    "她小声说：真的吗真的吗！",
+    "真是的，小心小心！",
+    "然后呢，可以可以！",
+    "这时候，救命救命！",
+    "突然，救命救命！",
+    "他说：加油加油！",
+    "突然，小心小心！",
+    "这时候，可以可以！",
+    "没想到，加油加油！",
+    "走吧",
+    "走吧",
+    "好的",
+    "好的",
+    "我在车站等了你半个小时。",
+    "这部电影的配乐让人印象深刻。",
+    "山脚下的小镇安静而整洁。",
+    "午后的阳光照在书页上。",
+    "请把桌上的文件整理好。",
+    "海面上有几只海鸥在飞。",
+    "孩子们在院子里追逐打闹。",
+    "他们沿着河岸走了很远。",
+    "夜空里挂着一轮圆月。",
+    "街角的咖啡店换了新招牌。",
+    "请把这段录音保存下来。",
+    "远处的山峦被云雾遮住了。",
+    "门外的脚步声渐渐远去了。",
+    "她低头看了看手表。",
+    "窗外的雨下了一整夜。",
+    "这本小说的结尾出人意料。",
+    "我们需要重新检查一遍计划。",
+    "这条小路通向湖边。",
+    "今天天气不错，我们出去走走吧。",
+    "钢琴声从隔壁传了过来。",
+    "远处的钟声敲了七下。",
+    "雨后的空气格外清新。",
+    "她把信折好放进了抽屉。",
+    "照片里的笑容依然清晰。",
+    "他翻开笔记本写下一行字。",
+    "这句话我记了很多年。",
+    "大家围坐在火堆旁边。",
+    "请大家保持安静。"
+  ],
+  "changed_indices": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+  ],
+  "inline_repeats": [
+    {
+      "entry": 0,
+      "unit": "是的",
+      "times": 6,
+      "kept": 2,
+      "kept_text": "是的是的"
+    },
+    {
+      "entry": 1,
+      "unit": "真的吗",
+      "times": 5,
+      "kept": 2,
+      "kept_text": "真的吗真的吗"
+    },
+    {
+      "entry": 2,
+      "unit": "小心",
+      "times": 6,
+      "kept": 2,
+      "kept_text": "小心小心"
+    },
+    {
+      "entry": 3,
+      "unit": "可以",
+      "times": 4,
+      "kept": 2,
+      "kept_text": "可以可以"
+    },
+    {
+      "entry": 4,
+      "unit": "救命",
+      "times": 6,
+      "kept": 2,
+      "kept_text": "救命救命"
+    },
+    {
+      "entry": 5,
+      "unit": "救命",
+      "times": 5,
+      "kept": 2,
+      "kept_text": "救命救命"
+    },
+    {
+      "entry": 6,
+      "unit": "加油",
+      "times": 5,
+      "kept": 2,
+      "kept_text": "加油加油"
+    },
+    {
+      "entry": 7,
+      "unit": "小心",
+      "times": 6,
+      "kept": 2,
+      "kept_text": "小心小心"
+    },
+    {
+      "entry": 8,
+      "unit": "可以",
+      "times": 6,
+      "kept": 2,
+      "kept_text": "可以可以"
+    },
+    {
+      "entry": 9,
+      "unit": "加油",
+      "times": 3,
+      "kept": 2,
+      "kept_text": "加油加油"
+    }
+  ],
+  "protected_fragments": [
+    {
+      "entry": 0,
+      "text": "是的是的"
+    },
+    {
+      "entry": 1,
+      "text": "真的吗真的吗"
+    },
+    {
+      "entry": 2,
+      "text": "小心小心"
+    },
+    {
+      "entry": 3,
+      "text": "可以可以"
+    },
+    {
+      "entry": 4,
+      "text": "救命救命"
+    },
+    {
+      "entry": 5,
+      "text": "救命救命"
+    },
+    {
+      "entry": 6,
+      "text": "加油加油"
+    },
+    {
+      "entry": 7,
+      "text": "小心小心"
+    },
+    {
+      "entry": 8,
+      "text": "可以可以"
+    },
+    {
+      "entry": 9,
+      "text": "加油加油"
+    }
+  ],
+  "consecutive_pairs": [
+    [
+      10,
+      11
+    ],
+    [
+      12,
+      13
+    ]
+  ],
+  "overlap_pairs": [],
+  "bad_blocks_expected": 0,
+  "long_line_skips_expected": 0,
+  "notes": ""
+}

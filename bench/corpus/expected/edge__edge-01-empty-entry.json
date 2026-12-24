@@ -1,0 +1,58 @@
+{
+  "file": "synthetic/edge/edge-01-empty-entry.srt",
+  "category": "edge",
+  "format": "srt",
+  "encoding": "UTF-8",
+  "encoding_in_expected": "UTF-8",
+  "encoding_out_expected": "UTF-8",
+  "line_endings": "LF",
+  "source": "synthetic",
+  "deterministic": true,
+  "entries": 9,
+  "expected_entries": [
+    "孩子们在院子里追逐打闹。",
+    "",
+    "窗外的雨下了一整夜。",
+    "他说：好的好的！",
+    "",
+    "她低头看了看手表。",
+    "快看，走吧走吧。",
+    "这条小路通向湖边。",
+    ""
+  ],
+  "changed_indices": [
+    3,
+    6
+  ],
+  "inline_repeats": [
+    {
+      "entry": 3,
+      "unit": "好的",
+      "times": 4,
+      "kept": 2,
+      "kept_text": "好的好的"
+    },
+    {
+      "entry": 6,
+      "unit": "走吧",
+      "times": 3,
+      "kept": 2,
+      "kept_text": "走吧走吧"
+    }
+  ],
+  "protected_fragments": [
+    {
+      "entry": 3,
+      "text": "好的好的"
+    },
+    {
+      "entry": 6,
+      "text": "走吧走吧"
+    }
+  ],
+  "consecutive_pairs": [],
+  "overlap_pairs": [],
+  "bad_blocks_expected": 0,
+  "long_line_skips_expected": 0,
+  "notes": ""
+}

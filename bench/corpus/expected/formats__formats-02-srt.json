@@ -1,0 +1,187 @@
+{
+  "file": "synthetic/formats/formats-02-srt.srt",
+  "category": "formats",
+  "format": "srt",
+  "encoding": "UTF-8",
+  "encoding_in_expected": "UTF-8",
+  "encoding_out_expected": "UTF-8",
+  "line_endings": "LF",
+  "source": "synthetic",
+  "deterministic": true,
+  "entries": 42,
+  "expected_entries": [
+    "快看，加油加油！",
+    "然后呢，明白明白！",
+    "你听，可以可以！",
+    "没想到，可以可以！",
+    "他说：救命救命！",
+    "真是的，可以可以！",
+    "真是的，不要不要！",
+    "她小声说：对不起对不起！",
+    "别急，等一下等一下！",
+    "没想到，可以可以！",
+    "她把窗帘拉开了一条缝。\nThe soup smells wonderful tonight.",
+    "清晨的街道还没有行人。\nEverything looked calm after the storm.",
+    "地图上的路线标得很清楚。\nThey agreed to meet again next week.",
+    "我们约在周五见面。\nThe bridge was closed for repairs.",
+    "这条小路通向湖边。\nNobody answered the door at first.",
+    "远处的钟声敲了七下。\nA gentle breeze moved through the trees.",
+    "他慢慢地推开门，屋里一片安静。\nI left my umbrella by the door.",
+    "院子里种着两棵枣树。\nThe road winds through a small village.",
+    "钢琴声从隔壁传了过来。",
+    "这部电影的配乐让人印象深刻。",
+    "他决定明天一早就出发。",
+    "我们需要重新检查一遍计划。",
+    "门外的脚步声渐渐远去了。",
+    "海面上有几只海鸥在飞。",
+    "她笑着摇了摇头。",
+    "灯下的影子被拉得很长。",
+    "她把信折好放进了抽屉。",
+    "这句话我记了很多年。",
+    "窗外的雨下了一整夜。",
+    "雨后的空气格外清新。",
+    "今天天气不错，我们出去走走吧。",
+    "他们沿着河岸走了很远。",
+    "山脚下的小镇安静而整洁。",
+    "请把这段录音保存下来。",
+    "这段路我们走过很多次。",
+    "信封上写着老家的地址。",
+    "桌上的茶已经凉了。",
+    "他把钥匙放进了口袋。",
+    "录音机里传来熟悉的声音。",
+    "故事到这里告一段落。",
+    "孩子们在院子里追逐打闹。",
+    "大家围坐在火堆旁边。"
+  ],
+  "changed_indices": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+  ],
+  "inline_repeats": [
+    {
+      "entry": 0,
+      "unit": "加油",
+      "times": 5,
+      "kept": 2,
+      "kept_text": "加油加油"
+    },
+    {
+      "entry": 1,
+      "unit": "明白",
+      "times": 6,
+      "kept": 2,
+      "kept_text": "明白明白"
+    },
+    {
+      "entry": 2,
+      "unit": "可以",
+      "times": 4,
+      "kept": 2,
+      "kept_text": "可以可以"
+    },
+    {
+      "entry": 3,
+      "unit": "可以",
+      "times": 4,
+      "kept": 2,
+      "kept_text": "可以可以"
+    },
+    {
+      "entry": 4,
+      "unit": "救命",
+      "times": 3,
+      "kept": 2,
+      "kept_text": "救命救命"
+    },
+    {
+      "entry": 5,
+      "unit": "可以",
+      "times": 5,
+      "kept": 2,
+      "kept_text": "可以可以"
+    },
+    {
+      "entry": 6,
+      "unit": "不要",
+      "times": 4,
+      "kept": 2,
+      "kept_text": "不要不要"
+    },
+    {
+      "entry": 7,
+      "unit": "对不起",
+      "times": 5,
+      "kept": 2,
+      "kept_text": "对不起对不起"
+    },
+    {
+      "entry": 8,
+      "unit": "等一下",
+      "times": 6,
+      "kept": 2,
+      "kept_text": "等一下等一下"
+    },
+    {
+      "entry": 9,
+      "unit": "可以",
+      "times": 6,
+      "kept": 2,
+      "kept_text": "可以可以"
+    }
+  ],
+  "protected_fragments": [
+    {
+      "entry": 0,
+      "text": "加油加油"
+    },
+    {
+      "entry": 1,
+      "text": "明白明白"
+    },
+    {
+      "entry": 2,
+      "text": "可以可以"
+    },
+    {
+      "entry": 3,
+      "text": "可以可以"
+    },
+    {
+      "entry": 4,
+      "text": "救命救命"
+    },
+    {
+      "entry": 5,
+      "text": "可以可以"
+    },
+    {
+      "entry": 6,
+      "text": "不要不要"
+    },
+    {
+      "entry": 7,
+      "text": "对不起对不起"
+    },
+    {
+      "entry": 8,
+      "text": "等一下等一下"
+    },
+    {
+      "entry": 9,
+      "text": "可以可以"
+    }
+  ],
+  "consecutive_pairs": [],
+  "overlap_pairs": [],
+  "bad_blocks_expected": 0,
+  "long_line_skips_expected": 0,
+  "notes": ""
+}

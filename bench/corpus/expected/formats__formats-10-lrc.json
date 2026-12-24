@@ -1,0 +1,187 @@
+{
+  "file": "synthetic/formats/formats-10-lrc.lrc",
+  "category": "formats",
+  "format": "lrc",
+  "encoding": "UTF-8",
+  "encoding_in_expected": "UTF-8",
+  "encoding_out_expected": "UTF-8",
+  "line_endings": "LF",
+  "source": "synthetic",
+  "deterministic": true,
+  "entries": 42,
+  "expected_entries": [
+    "别急，走吧走吧！",
+    "别急，没关系没关系！",
+    "真是的，明白明白！",
+    "真是的，小心小心！",
+    "快看，是的是的！",
+    "你听，好的好的！",
+    "没想到，小心小心！",
+    "你听，可以可以！",
+    "这时候，没关系没关系！",
+    "她小声说：走吧走吧！",
+    "屋檐下挂着一串风铃。",
+    "远处的山峦被云雾遮住了。",
+    "船慢慢离开了码头。",
+    "远处的钟声敲了七下。",
+    "这条小路通向湖边。",
+    "新买的花瓶摆在窗台上。",
+    "请把这段录音保存下来。",
+    "照片里的笑容依然清晰。",
+    "他决定明天一早就出发。",
+    "我在车站等了你半个小时。",
+    "街角的咖啡店换了新招牌。",
+    "我们需要重新检查一遍计划。",
+    "桌上的茶已经凉了。",
+    "请把桌上的文件整理好。",
+    "我们约在周五见面。",
+    "午后的阳光照在书页上。",
+    "这段路我们走过很多次。",
+    "窗外的雨下了一整夜。",
+    "你去把窗户关一下。",
+    "请稍等片刻，马上就好。",
+    "她把窗帘拉开了一条缝。",
+    "灯下的影子被拉得很长。",
+    "他擦掉黑板上的字迹。",
+    "这部电影的配乐让人印象深刻。",
+    "钢琴声从隔壁传了过来。",
+    "请记得关闭身后的灯。",
+    "请大家保持安静。",
+    "她把信折好放进了抽屉。",
+    "海面上有几只海鸥在飞。",
+    "今天天气不错，我们出去走走吧。",
+    "他把钥匙放进了口袋。",
+    "他翻开笔记本写下一行字。"
+  ],
+  "changed_indices": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+  ],
+  "inline_repeats": [
+    {
+      "entry": 0,
+      "unit": "走吧",
+      "times": 5,
+      "kept": 2,
+      "kept_text": "走吧走吧"
+    },
+    {
+      "entry": 1,
+      "unit": "没关系",
+      "times": 5,
+      "kept": 2,
+      "kept_text": "没关系没关系"
+    },
+    {
+      "entry": 2,
+      "unit": "明白",
+      "times": 4,
+      "kept": 2,
+      "kept_text": "明白明白"
+    },
+    {
+      "entry": 3,
+      "unit": "小心",
+      "times": 3,
+      "kept": 2,
+      "kept_text": "小心小心"
+    },
+    {
+      "entry": 4,
+      "unit": "是的",
+      "times": 4,
+      "kept": 2,
+      "kept_text": "是的是的"
+    },
+    {
+      "entry": 5,
+      "unit": "好的",
+      "times": 5,
+      "kept": 2,
+      "kept_text": "好的好的"
+    },
+    {
+      "entry": 6,
+      "unit": "小心",
+      "times": 4,
+      "kept": 2,
+      "kept_text": "小心小心"
+    },
+    {
+      "entry": 7,
+      "unit": "可以",
+      "times": 4,
+      "kept": 2,
+      "kept_text": "可以可以"
+    },
+    {
+      "entry": 8,
+      "unit": "没关系",
+      "times": 6,
+      "kept": 2,
+      "kept_text": "没关系没关系"
+    },
+    {
+      "entry": 9,
+      "unit": "走吧",
+      "times": 5,
+      "kept": 2,
+      "kept_text": "走吧走吧"
+    }
+  ],
+  "protected_fragments": [
+    {
+      "entry": 0,
+      "text": "走吧走吧"
+    },
+    {
+      "entry": 1,
+      "text": "没关系没关系"
+    },
+    {
+      "entry": 2,
+      "text": "明白明白"
+    },
+    {
+      "entry": 3,
+      "text": "小心小心"
+    },
+    {
+      "entry": 4,
+      "text": "是的是的"
+    },
+    {
+      "entry": 5,
+      "text": "好的好的"
+    },
+    {
+      "entry": 6,
+      "text": "小心小心"
+    },
+    {
+      "entry": 7,
+      "text": "可以可以"
+    },
+    {
+      "entry": 8,
+      "text": "没关系没关系"
+    },
+    {
+      "entry": 9,
+      "text": "走吧走吧"
+    }
+  ],
+  "consecutive_pairs": [],
+  "overlap_pairs": [],
+  "bad_blocks_expected": 0,
+  "long_line_skips_expected": 0,
+  "notes": ""
+}

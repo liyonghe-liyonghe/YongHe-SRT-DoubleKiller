@@ -1,0 +1,362 @@
+{
+  "file": "synthetic/asr-repeat/asr-repeat-07.srt",
+  "category": "asr-repeat",
+  "format": "srt",
+  "encoding": "UTF-8",
+  "encoding_in_expected": "UTF-8",
+  "encoding_out_expected": "UTF-8",
+  "line_endings": "LF",
+  "source": "synthetic",
+  "deterministic": true,
+  "entries": 48,
+  "expected_entries": [
+    "没想到，对不起对不起！",
+    "她小声说：好的好的！",
+    "你听，走吧走吧！",
+    "快看，明白明白！快跑！",
+    "没想到，别动别动！你听见了吗？",
+    "然后呢，不要不要，真是让人头疼。",
+    "这时候，真的吗真的吗！你听见了吗？",
+    "她小声说：真的吗真的吗！快跑！",
+    "真是的，救命救命！快跑！",
+    "别急，可以可以。然后一切安静了。",
+    "她小声说：明白明白！",
+    "真是的，马上马上，真是让人头疼。",
+    "没想到，马上马上！",
+    "他说：等一下等一下！",
+    "别急，救命救命。然后一切安静了。",
+    "她小声说：过来过来！快跑！",
+    "没想到，真的吗真的吗！",
+    "他说：好的好的！快跑！",
+    "真是的，别动别动。",
+    "快看，别动别动！",
+    "这时候，等一下等一下！快跑！",
+    "然后呢，好的好的，真是让人头疼。",
+    "海面上有几只海鸥在飞。",
+    "夜空里挂着一轮圆月。",
+    "午后的阳光照在书页上。",
+    "厨房里飘来饭菜的香味。",
+    "远处的山峦被云雾遮住了。",
+    "他慢慢地推开门，屋里一片安静。",
+    "她笑着摇了摇头。",
+    "老人坐在门口晒着太阳。",
+    "桌上的台灯忽明忽暗。",
+    "这句话我记了很多年。",
+    "没问题",
+    "没问题",
+    "走吧",
+    "走吧",
+    "我知道了",
+    "我知道了",
+    "多谢观看",
+    "多谢观看",
+    "多谢观看",
+    "多谢观看",
+    "故事到这里告一段落。",
+    "会议将在下午三点开始。",
+    "孩子们在院子里追逐打闹。",
+    "请把桌上的文件整理好。",
+    "信封上写着老家的地址。",
+    "录音机里传来熟悉的声音。"
+  ],
+  "changed_indices": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21
+  ],
+  "inline_repeats": [
+    {
+      "entry": 0,
+      "unit": "对不起",
+      "times": 7,
+      "kept": 2,
+      "kept_text": "对不起对不起"
+    },
+    {
+      "entry": 1,
+      "unit": "好的",
+      "times": 4,
+      "kept": 2,
+      "kept_text": "好的好的"
+    },
+    {
+      "entry": 2,
+      "unit": "走吧",
+      "times": 5,
+      "kept": 2,
+      "kept_text": "走吧走吧"
+    },
+    {
+      "entry": 3,
+      "unit": "明白",
+      "times": 5,
+      "kept": 2,
+      "kept_text": "明白明白"
+    },
+    {
+      "entry": 4,
+      "unit": "别动",
+      "times": 5,
+      "kept": 2,
+      "kept_text": "别动别动"
+    },
+    {
+      "entry": 5,
+      "unit": "不要",
+      "times": 6,
+      "kept": 2,
+      "kept_text": "不要不要"
+    },
+    {
+      "entry": 6,
+      "unit": "真的吗",
+      "times": 5,
+      "kept": 2,
+      "kept_text": "真的吗真的吗"
+    },
+    {
+      "entry": 7,
+      "unit": "真的吗",
+      "times": 7,
+      "kept": 2,
+      "kept_text": "真的吗真的吗"
+    },
+    {
+      "entry": 8,
+      "unit": "救命",
+      "times": 7,
+      "kept": 2,
+      "kept_text": "救命救命"
+    },
+    {
+      "entry": 9,
+      "unit": "可以",
+      "times": 3,
+      "kept": 2,
+      "kept_text": "可以可以"
+    },
+    {
+      "entry": 10,
+      "unit": "明白",
+      "times": 3,
+      "kept": 2,
+      "kept_text": "明白明白"
+    },
+    {
+      "entry": 11,
+      "unit": "马上",
+      "times": 6,
+      "kept": 2,
+      "kept_text": "马上马上"
+    },
+    {
+      "entry": 12,
+      "unit": "马上",
+      "times": 8,
+      "kept": 2,
+      "kept_text": "马上马上"
+    },
+    {
+      "entry": 13,
+      "unit": "等一下",
+      "times": 4,
+      "kept": 2,
+      "kept_text": "等一下等一下"
+    },
+    {
+      "entry": 14,
+      "unit": "救命",
+      "times": 8,
+      "kept": 2,
+      "kept_text": "救命救命"
+    },
+    {
+      "entry": 15,
+      "unit": "过来",
+      "times": 6,
+      "kept": 2,
+      "kept_text": "过来过来"
+    },
+    {
+      "entry": 16,
+      "unit": "真的吗",
+      "times": 4,
+      "kept": 2,
+      "kept_text": "真的吗真的吗"
+    },
+    {
+      "entry": 17,
+      "unit": "好的",
+      "times": 4,
+      "kept": 2,
+      "kept_text": "好的好的"
+    },
+    {
+      "entry": 18,
+      "unit": "别动",
+      "times": 4,
+      "kept": 2,
+      "kept_text": "别动别动"
+    },
+    {
+      "entry": 19,
+      "unit": "别动",
+      "times": 5,
+      "kept": 2,
+      "kept_text": "别动别动"
+    },
+    {
+      "entry": 20,
+      "unit": "等一下",
+      "times": 3,
+      "kept": 2,
+      "kept_text": "等一下等一下"
+    },
+    {
+      "entry": 21,
+      "unit": "好的",
+      "times": 3,
+      "kept": 2,
+      "kept_text": "好的好的"
+    }
+  ],
+  "protected_fragments": [
+    {
+      "entry": 0,
+      "text": "对不起对不起"
+    },
+    {
+      "entry": 1,
+      "text": "好的好的"
+    },
+    {
+      "entry": 2,
+      "text": "走吧走吧"
+    },
+    {
+      "entry": 3,
+      "text": "明白明白"
+    },
+    {
+      "entry": 4,
+      "text": "别动别动"
+    },
+    {
+      "entry": 5,
+      "text": "不要不要"
+    },
+    {
+      "entry": 6,
+      "text": "真的吗真的吗"
+    },
+    {
+      "entry": 7,
+      "text": "真的吗真的吗"
+    },
+    {
+      "entry": 8,
+      "text": "救命救命"
+    },
+    {
+      "entry": 9,
+      "text": "可以可以"
+    },
+    {
+      "entry": 10,
+      "text": "明白明白"
+    },
+    {
+      "entry": 11,
+      "text": "马上马上"
+    },
+    {
+      "entry": 12,
+      "text": "马上马上"
+    },
+    {
+      "entry": 13,
+      "text": "等一下等一下"
+    },
+    {
+      "entry": 14,
+      "text": "救命救命"
+    },
+    {
+      "entry": 15,
+      "text": "过来过来"
+    },
+    {
+      "entry": 16,
+      "text": "真的吗真的吗"
+    },
+    {
+      "entry": 17,
+      "text": "好的好的"
+    },
+    {
+      "entry": 18,
+      "text": "别动别动"
+    },
+    {
+      "entry": 19,
+      "text": "别动别动"
+    },
+    {
+      "entry": 20,
+      "text": "等一下等一下"
+    },
+    {
+      "entry": 21,
+      "text": "好的好的"
+    }
+  ],
+  "consecutive_pairs": [
+    [
+      32,
+      33
+    ],
+    [
+      34,
+      35
+    ],
+    [
+      36,
+      37
+    ],
+    [
+      38,
+      39
+    ],
+    [
+      39,
+      40
+    ],
+    [
+      40,
+      41
+    ]
+  ],
+  "overlap_pairs": [],
+  "bad_blocks_expected": 0,
+  "long_line_skips_expected": 0,
+  "notes": ""
+}

@@ -1,0 +1,13 @@
+{
+  "title": "Tears of Steel (Blender Open Movie)",
+  "license": "CC-BY 3.0",
+  "license_url": "https://creativecommons.org/licenses/by/3.0/",
+  "attribution": "Tears of Steel © copyright Blender Foundation | mango.blender.org",
+  "source_page": "https://mango.blender.org/download/",
+  "subtitle_urls": {
+    "TOS-en.srt": "https://download.blender.org/demo/movies/ToS/subtitles/TOS-en.srt",
+    "TOS-de.srt": "https://download.blender.org/demo/movies/ToS/subtitles/TOS-de.srt"
+  },
+  "download_date": "2026-12-24",
+  "note": "Blender 开源电影 Tears of Steel 官方下载页提供的 SRT 字幕；未作任何改写（原样入库，供 benchmark 真实素材集使用）。"
+}

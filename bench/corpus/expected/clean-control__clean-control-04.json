@@ -1,0 +1,253 @@
+{
+  "file": "synthetic/clean-control/clean-control-04.srt",
+  "category": "clean-control",
+  "format": "srt",
+  "encoding": "UTF-8",
+  "encoding_in_expected": "UTF-8",
+  "encoding_out_expected": "UTF-8",
+  "line_endings": "LF",
+  "source": "synthetic",
+  "deterministic": true,
+  "entries": 46,
+  "expected_entries": [
+    "Please remember to bring your notebook tomorrow.",
+    "大家围坐在火堆旁边。",
+    "远处的山峦被云雾遮住了。",
+    "The children played in the garden all day.",
+    "钢琴声从隔壁传了过来。",
+    "桌上的茶已经凉了。",
+    "地图上的路线标得很清楚。",
+    "他把钥匙放进了口袋。",
+    "照片里的笑容依然清晰。",
+    "信封上写着老家的地址。",
+    "清晨的街道还没有行人。",
+    "I found an old photograph in the drawer.",
+    "她把信折好放进了抽屉。",
+    "请把这段录音保存下来。",
+    "They agreed to meet again next week.",
+    "新买的花瓶摆在窗台上。",
+    "老人坐在门口晒着太阳。",
+    "The road winds through a small village.",
+    "他轻轻关上了房门。",
+    "He opened the window and listened to the rain.",
+    "他擦掉黑板上的字迹。",
+    "A gentle breeze moved through the trees.",
+    "风从山谷里吹过来。",
+    "雨后的空气格外清新。",
+    "街角的咖啡店换了新招牌。",
+    "The bridge was closed for repairs.",
+    "They walked along the river until dusk.",
+    "This recipe needs only a few simple steps.",
+    "这段路我们走过很多次。",
+    "钥匙在门垫下面。",
+    "She wrote the address on the envelope.",
+    "Please confirm the time of the meeting.",
+    "这句话我记了很多年。",
+    "Nobody answered the door at first.",
+    "远处的钟声敲了七下。",
+    "我们需要重新检查一遍计划。",
+    "桌上的台灯忽明忽暗。",
+    "The train arrives at seven in the morning.",
+    "请把桌上的文件整理好。",
+    "海面上有几只海鸥在飞。",
+    "他们沿着河岸走了很远。",
+    "他慢慢地推开门，屋里一片安静。",
+    "Everything looked calm after the storm.",
+    "孩子们在院子里追逐打闹。",
+    "他决定明天一早就出发。",
+    "The quick brown fox jumps over the lazy dog."
+  ],
+  "changed_indices": [],
+  "inline_repeats": [],
+  "protected_fragments": [
+    {
+      "entry": 0,
+      "text": "Please remember to bring your notebook tomorrow."
+    },
+    {
+      "entry": 1,
+      "text": "大家围坐在火堆旁边。"
+    },
+    {
+      "entry": 2,
+      "text": "远处的山峦被云雾遮住了。"
+    },
+    {
+      "entry": 3,
+      "text": "The children played in the garden all day."
+    },
+    {
+      "entry": 4,
+      "text": "钢琴声从隔壁传了过来。"
+    },
+    {
+      "entry": 5,
+      "text": "桌上的茶已经凉了。"
+    },
+    {
+      "entry": 6,
+      "text": "地图上的路线标得很清楚。"
+    },
+    {
+      "entry": 7,
+      "text": "他把钥匙放进了口袋。"
+    },
+    {
+      "entry": 8,
+      "text": "照片里的笑容依然清晰。"
+    },
+    {
+      "entry": 9,
+      "text": "信封上写着老家的地址。"
+    },
+    {
+      "entry": 10,
+      "text": "清晨的街道还没有行人。"
+    },
+    {
+      "entry": 11,
+      "text": "I found an old photograph in the drawer."
+    },
+    {
+      "entry": 12,
+      "text": "她把信折好放进了抽屉。"
+    },
+    {
+      "entry": 13,
+      "text": "请把这段录音保存下来。"
+    },
+    {
+      "entry": 14,
+      "text": "They agreed to meet again next week."
+    },
+    {
+      "entry": 15,
+      "text": "新买的花瓶摆在窗台上。"
+    },
+    {
+      "entry": 16,
+      "text": "老人坐在门口晒着太阳。"
+    },
+    {
+      "entry": 17,
+      "text": "The road winds through a small village."
+    },
+    {
+      "entry": 18,
+      "text": "他轻轻关上了房门。"
+    },
+    {
+      "entry": 19,
+      "text": "He opened the window and listened to the rain."
+    },
+    {
+      "entry": 20,
+      "text": "他擦掉黑板上的字迹。"
+    },
+    {
+      "entry": 21,
+      "text": "A gentle breeze moved through the trees."
+    },
+    {
+      "entry": 22,
+      "text": "风从山谷里吹过来。"
+    },
+    {
+      "entry": 23,
+      "text": "雨后的空气格外清新。"
+    },
+    {
+      "entry": 24,
+      "text": "街角的咖啡店换了新招牌。"
+    },
+    {
+      "entry": 25,
+      "text": "The bridge was closed for repairs."
+    },
+    {
+      "entry": 26,
+      "text": "They walked along the river until dusk."
+    },
+    {
+      "entry": 27,
+      "text": "This recipe needs only a few simple steps."
+    },
+    {
+      "entry": 28,
+      "text": "这段路我们走过很多次。"
+    },
+    {
+      "entry": 29,
+      "text": "钥匙在门垫下面。"
+    },
+    {
+      "entry": 30,
+      "text": "She wrote the address on the envelope."
+    },
+    {
+      "entry": 31,
+      "text": "Please confirm the time of the meeting."
+    },
+    {
+      "entry": 32,
+      "text": "这句话我记了很多年。"
+    },
+    {
+      "entry": 33,
+      "text": "Nobody answered the door at first."
+    },
+    {
+      "entry": 34,
+      "text": "远处的钟声敲了七下。"
+    },
+    {
+      "entry": 35,
+      "text": "我们需要重新检查一遍计划。"
+    },
+    {
+      "entry": 36,
+      "text": "桌上的台灯忽明忽暗。"
+    },
+    {
+      "entry": 37,
+      "text": "The train arrives at seven in the morning."
+    },
+    {
+      "entry": 38,
+      "text": "请把桌上的文件整理好。"
+    },
+    {
+      "entry": 39,
+      "text": "海面上有几只海鸥在飞。"
+    },
+    {
+      "entry": 40,
+      "text": "他们沿着河岸走了很远。"
+    },
+    {
+      "entry": 41,
+      "text": "他慢慢地推开门，屋里一片安静。"
+    },
+    {
+      "entry": 42,
+      "text": "Everything looked calm after the storm."
+    },
+    {
+      "entry": 43,
+      "text": "孩子们在院子里追逐打闹。"
+    },
+    {
+      "entry": 44,
+      "text": "他决定明天一早就出发。"
+    },
+    {
+      "entry": 45,
+      "text": "The quick brown fox jumps over the lazy dog."
+    }
+  ],
+  "consecutive_pairs": [],
+  "overlap_pairs": [],
+  "bad_blocks_expected": 0,
+  "long_line_skips_expected": 0,
+  "notes": ""
+}

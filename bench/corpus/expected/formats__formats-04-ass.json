@@ -1,0 +1,187 @@
+{
+  "file": "synthetic/formats/formats-04-ass.ass",
+  "category": "formats",
+  "format": "ass",
+  "encoding": "UTF-8",
+  "encoding_in_expected": "UTF-8",
+  "encoding_out_expected": "UTF-8",
+  "line_endings": "LF",
+  "source": "synthetic",
+  "deterministic": true,
+  "entries": 42,
+  "expected_entries": [
+    "{\\i1}她小声说：过来过来！",
+    "{\\i1}你听，走吧走吧！",
+    "{\\i1}突然，是的是的！",
+    "{\\i1}快看，等一下等一下！",
+    "{\\i1}别急，是的是的！",
+    "{\\i1}快看，救命救命！",
+    "{\\i1}突然，不要不要！",
+    "{\\i1}她小声说：过来过来！",
+    "{\\i1}真是的，不要不要！",
+    "{\\i1}他说：过来过来！",
+    "Style, comma, test: I found an old photograph in the drawer.",
+    "Style, comma, test: Please remember to bring your notebook tomorrow.",
+    "Style, comma, test: She left the lights on in the hallway.",
+    "Style, comma, test: They walked along the river until dusk.",
+    "Style, comma, test: Keep your ticket ready for inspection.",
+    "Style, comma, test: He fixed the broken chair with glue.",
+    "他们沿着河岸走了很远。",
+    "船慢慢离开了码头。",
+    "请大家保持安静。",
+    "窗外的雨下了一整夜。",
+    "杯子里的水已经见底了。",
+    "这本小说的结尾出人意料。",
+    "信封上写着老家的地址。",
+    "山脚下的小镇安静而整洁。",
+    "灯下的影子被拉得很长。",
+    "照片里的笑容依然清晰。",
+    "录音机里传来熟悉的声音。",
+    "她笑着摇了摇头。",
+    "他决定明天一早就出发。",
+    "桌上的茶已经凉了。",
+    "午后的阳光照在书页上。",
+    "地图上的路线标得很清楚。",
+    "风从山谷里吹过来。",
+    "今天天气不错，我们出去走走吧。",
+    "我们需要重新检查一遍计划。",
+    "他把钥匙放进了口袋。",
+    "这段路我们走过很多次。",
+    "请稍等片刻，马上就好。",
+    "这条小路通向湖边。",
+    "孩子们在院子里追逐打闹。",
+    "大家围坐在火堆旁边。",
+    "桌上的台灯忽明忽暗。"
+  ],
+  "changed_indices": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+  ],
+  "inline_repeats": [
+    {
+      "entry": 0,
+      "unit": "过来",
+      "times": 4,
+      "kept": 2,
+      "kept_text": "过来过来"
+    },
+    {
+      "entry": 1,
+      "unit": "走吧",
+      "times": 5,
+      "kept": 2,
+      "kept_text": "走吧走吧"
+    },
+    {
+      "entry": 2,
+      "unit": "是的",
+      "times": 3,
+      "kept": 2,
+      "kept_text": "是的是的"
+    },
+    {
+      "entry": 3,
+      "unit": "等一下",
+      "times": 4,
+      "kept": 2,
+      "kept_text": "等一下等一下"
+    },
+    {
+      "entry": 4,
+      "unit": "是的",
+      "times": 3,
+      "kept": 2,
+      "kept_text": "是的是的"
+    },
+    {
+      "entry": 5,
+      "unit": "救命",
+      "times": 4,
+      "kept": 2,
+      "kept_text": "救命救命"
+    },
+    {
+      "entry": 6,
+      "unit": "不要",
+      "times": 4,
+      "kept": 2,
+      "kept_text": "不要不要"
+    },
+    {
+      "entry": 7,
+      "unit": "过来",
+      "times": 4,
+      "kept": 2,
+      "kept_text": "过来过来"
+    },
+    {
+      "entry": 8,
+      "unit": "不要",
+      "times": 5,
+      "kept": 2,
+      "kept_text": "不要不要"
+    },
+    {
+      "entry": 9,
+      "unit": "过来",
+      "times": 3,
+      "kept": 2,
+      "kept_text": "过来过来"
+    }
+  ],
+  "protected_fragments": [
+    {
+      "entry": 0,
+      "text": "过来过来"
+    },
+    {
+      "entry": 1,
+      "text": "走吧走吧"
+    },
+    {
+      "entry": 2,
+      "text": "是的是的"
+    },
+    {
+      "entry": 3,
+      "text": "等一下等一下"
+    },
+    {
+      "entry": 4,
+      "text": "是的是的"
+    },
+    {
+      "entry": 5,
+      "text": "救命救命"
+    },
+    {
+      "entry": 6,
+      "text": "不要不要"
+    },
+    {
+      "entry": 7,
+      "text": "过来过来"
+    },
+    {
+      "entry": 8,
+      "text": "不要不要"
+    },
+    {
+      "entry": 9,
+      "text": "过来过来"
+    }
+  ],
+  "consecutive_pairs": [],
+  "overlap_pairs": [],
+  "bad_blocks_expected": 0,
+  "long_line_skips_expected": 0,
+  "notes": ""
+}

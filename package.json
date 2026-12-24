@@ -1,7 +1,7 @@
 {
   "name": "yonghe-srt-doublekiller-tauri",
   "private": true,
-  "version": "0.9.0",
+  "version": "0.10.0",
   "type": "module",
   "description": "泳和字幕内容重复清理（YongHe-SRT-DoubleKiller） · Tauri v2 版",
   "scripts": {

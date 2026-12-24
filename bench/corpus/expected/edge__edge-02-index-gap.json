@@ -1,0 +1,59 @@
+{
+  "file": "synthetic/edge/edge-02-index-gap.srt",
+  "category": "edge",
+  "format": "srt",
+  "encoding": "UTF-8",
+  "encoding_in_expected": "UTF-8",
+  "encoding_out_expected": "UTF-8",
+  "line_endings": "LF",
+  "source": "synthetic",
+  "deterministic": true,
+  "entries": 10,
+  "expected_entries": [
+    "我们约在周五见面。",
+    "屋檐下挂着一串风铃。",
+    "她说：马上马上！",
+    "老人坐在门口晒着太阳。",
+    "桌上的台灯忽明忽暗。",
+    "请记得关闭身后的灯。",
+    "她说：马上马上！",
+    "请把桌上的文件整理好。",
+    "火车还有十分钟就要进站了。",
+    "清晨的街道还没有行人。"
+  ],
+  "changed_indices": [
+    2,
+    6
+  ],
+  "inline_repeats": [
+    {
+      "entry": 2,
+      "unit": "马上",
+      "times": 4,
+      "kept": 2,
+      "kept_text": "马上马上"
+    },
+    {
+      "entry": 6,
+      "unit": "马上",
+      "times": 4,
+      "kept": 2,
+      "kept_text": "马上马上"
+    }
+  ],
+  "protected_fragments": [
+    {
+      "entry": 2,
+      "text": "马上马上"
+    },
+    {
+      "entry": 6,
+      "text": "马上马上"
+    }
+  ],
+  "consecutive_pairs": [],
+  "overlap_pairs": [],
+  "bad_blocks_expected": 0,
+  "long_line_skips_expected": 0,
+  "notes": ""
+}

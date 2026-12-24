@@ -1,0 +1,59 @@
+{
+  "file": "synthetic/edge/edge-07-ass-comma-text.ass",
+  "category": "edge",
+  "format": "ass",
+  "encoding": "UTF-8",
+  "encoding_in_expected": "UTF-8",
+  "encoding_out_expected": "UTF-8",
+  "line_endings": "LF",
+  "source": "synthetic",
+  "deterministic": true,
+  "entries": 10,
+  "expected_entries": [
+    "{\\an8}他说：好的好的！",
+    "Hello, world, this is a comma test",
+    "{\\i1}厨房里飘来饭菜的香味。",
+    "One, two, three, four",
+    "{\\pos(100,200)}快看，走吧走吧。",
+    "孩子们在院子里追逐打闹。",
+    "请把这段录音保存下来。",
+    "风从山谷里吹过来。",
+    "他翻开笔记本写下一行字。",
+    "桌上的台灯忽明忽暗。"
+  ],
+  "changed_indices": [
+    0,
+    4
+  ],
+  "inline_repeats": [
+    {
+      "entry": 0,
+      "unit": "好的",
+      "times": 4,
+      "kept": 2,
+      "kept_text": "好的好的"
+    },
+    {
+      "entry": 4,
+      "unit": "走吧",
+      "times": 3,
+      "kept": 2,
+      "kept_text": "走吧走吧"
+    }
+  ],
+  "protected_fragments": [
+    {
+      "entry": 0,
+      "text": "好的好的"
+    },
+    {
+      "entry": 4,
+      "text": "走吧走吧"
+    }
+  ],
+  "consecutive_pairs": [],
+  "overlap_pairs": [],
+  "bad_blocks_expected": 0,
+  "long_line_skips_expected": 0,
+  "notes": ""
+}

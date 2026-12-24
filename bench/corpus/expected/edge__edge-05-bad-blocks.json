@@ -1,0 +1,52 @@
+{
+  "file": "synthetic/edge/edge-05-bad-blocks.srt",
+  "category": "edge",
+  "format": "srt",
+  "encoding": "UTF-8",
+  "encoding_in_expected": "UTF-8",
+  "encoding_out_expected": "UTF-8",
+  "line_endings": "LF",
+  "source": "synthetic",
+  "deterministic": true,
+  "entries": 3,
+  "expected_entries": [
+    "他说：好的好的！",
+    "他决定明天一早就出发。",
+    "快看，走吧走吧。"
+  ],
+  "changed_indices": [
+    0,
+    2
+  ],
+  "inline_repeats": [
+    {
+      "entry": 0,
+      "unit": "好的",
+      "times": 4,
+      "kept": 2,
+      "kept_text": "好的好的"
+    },
+    {
+      "entry": 2,
+      "unit": "走吧",
+      "times": 3,
+      "kept": 2,
+      "kept_text": "走吧走吧"
+    }
+  ],
+  "protected_fragments": [
+    {
+      "entry": 0,
+      "text": "好的好的"
+    },
+    {
+      "entry": 2,
+      "text": "走吧走吧"
+    }
+  ],
+  "consecutive_pairs": [],
+  "overlap_pairs": [],
+  "bad_blocks_expected": 2,
+  "long_line_skips_expected": 0,
+  "notes": ""
+}

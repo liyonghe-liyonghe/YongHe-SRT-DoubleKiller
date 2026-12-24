@@ -1,0 +1,362 @@
+{
+  "file": "synthetic/asr-repeat/asr-repeat-02.srt",
+  "category": "asr-repeat",
+  "format": "srt",
+  "encoding": "UTF-8",
+  "encoding_in_expected": "UTF-8",
+  "encoding_out_expected": "UTF-8",
+  "line_endings": "LF",
+  "source": "synthetic",
+  "deterministic": true,
+  "entries": 48,
+  "expected_entries": [
+    "突然，别动别动！",
+    "这时候，没事的没事的！",
+    "他说：过来过来。然后一切安静了。",
+    "然后呢，没事的没事的，真是让人头疼。",
+    "突然，别动别动。然后一切安静了。",
+    "她小声说：别动别动！你听见了吗？",
+    "突然，不要不要！",
+    "真是的，好的好的。然后一切安静了。",
+    "你听，加油加油。然后一切安静了。",
+    "这时候，过来过来。然后一切安静了。",
+    "没想到，加油加油！你听见了吗？",
+    "你听，好的好的。",
+    "他说：别动别动，真是让人头疼。",
+    "然后呢，好的好的！快跑！",
+    "然后呢，不要不要！",
+    "突然，真的吗真的吗！你听见了吗？",
+    "他说：是的是的！快跑！",
+    "然后呢，小心小心！",
+    "没想到，可以可以！你听见了吗？",
+    "这时候，没关系没关系！你听见了吗？",
+    "然后呢，快来快来！你听见了吗？",
+    "然后呢，快来快来！快跑！",
+    "会议将在下午三点开始。",
+    "船慢慢离开了码头。",
+    "午后的阳光照在书页上。",
+    "今天天气不错，我们出去走走吧。",
+    "街角的咖啡店换了新招牌。",
+    "他擦掉黑板上的字迹。",
+    "请稍等片刻，马上就好。",
+    "桌上的茶已经凉了。",
+    "她低头看了看手表。",
+    "桌上的台灯忽明忽暗。",
+    "别担心",
+    "别担心",
+    "走吧",
+    "走吧",
+    "没问题",
+    "没问题",
+    "请订阅本频道",
+    "请订阅本频道",
+    "请订阅本频道",
+    "请订阅本频道",
+    "远处的山峦被云雾遮住了。",
+    "你去把窗户关一下。",
+    "门外的脚步声渐渐远去了。",
+    "请大家保持安静。",
+    "风从山谷里吹过来。",
+    "这本小说的结尾出人意料。"
+  ],
+  "changed_indices": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21
+  ],
+  "inline_repeats": [
+    {
+      "entry": 0,
+      "unit": "别动",
+      "times": 3,
+      "kept": 2,
+      "kept_text": "别动别动"
+    },
+    {
+      "entry": 1,
+      "unit": "没事的",
+      "times": 3,
+      "kept": 2,
+      "kept_text": "没事的没事的"
+    },
+    {
+      "entry": 2,
+      "unit": "过来",
+      "times": 6,
+      "kept": 2,
+      "kept_text": "过来过来"
+    },
+    {
+      "entry": 3,
+      "unit": "没事的",
+      "times": 6,
+      "kept": 2,
+      "kept_text": "没事的没事的"
+    },
+    {
+      "entry": 4,
+      "unit": "别动",
+      "times": 5,
+      "kept": 2,
+      "kept_text": "别动别动"
+    },
+    {
+      "entry": 5,
+      "unit": "别动",
+      "times": 4,
+      "kept": 2,
+      "kept_text": "别动别动"
+    },
+    {
+      "entry": 6,
+      "unit": "不要",
+      "times": 7,
+      "kept": 2,
+      "kept_text": "不要不要"
+    },
+    {
+      "entry": 7,
+      "unit": "好的",
+      "times": 8,
+      "kept": 2,
+      "kept_text": "好的好的"
+    },
+    {
+      "entry": 8,
+      "unit": "加油",
+      "times": 4,
+      "kept": 2,
+      "kept_text": "加油加油"
+    },
+    {
+      "entry": 9,
+      "unit": "过来",
+      "times": 7,
+      "kept": 2,
+      "kept_text": "过来过来"
+    },
+    {
+      "entry": 10,
+      "unit": "加油",
+      "times": 6,
+      "kept": 2,
+      "kept_text": "加油加油"
+    },
+    {
+      "entry": 11,
+      "unit": "好的",
+      "times": 8,
+      "kept": 2,
+      "kept_text": "好的好的"
+    },
+    {
+      "entry": 12,
+      "unit": "别动",
+      "times": 8,
+      "kept": 2,
+      "kept_text": "别动别动"
+    },
+    {
+      "entry": 13,
+      "unit": "好的",
+      "times": 3,
+      "kept": 2,
+      "kept_text": "好的好的"
+    },
+    {
+      "entry": 14,
+      "unit": "不要",
+      "times": 5,
+      "kept": 2,
+      "kept_text": "不要不要"
+    },
+    {
+      "entry": 15,
+      "unit": "真的吗",
+      "times": 3,
+      "kept": 2,
+      "kept_text": "真的吗真的吗"
+    },
+    {
+      "entry": 16,
+      "unit": "是的",
+      "times": 8,
+      "kept": 2,
+      "kept_text": "是的是的"
+    },
+    {
+      "entry": 17,
+      "unit": "小心",
+      "times": 4,
+      "kept": 2,
+      "kept_text": "小心小心"
+    },
+    {
+      "entry": 18,
+      "unit": "可以",
+      "times": 5,
+      "kept": 2,
+      "kept_text": "可以可以"
+    },
+    {
+      "entry": 19,
+      "unit": "没关系",
+      "times": 7,
+      "kept": 2,
+      "kept_text": "没关系没关系"
+    },
+    {
+      "entry": 20,
+      "unit": "快来",
+      "times": 5,
+      "kept": 2,
+      "kept_text": "快来快来"
+    },
+    {
+      "entry": 21,
+      "unit": "快来",
+      "times": 8,
+      "kept": 2,
+      "kept_text": "快来快来"
+    }
+  ],
+  "protected_fragments": [
+    {
+      "entry": 0,
+      "text": "别动别动"
+    },
+    {
+      "entry": 1,
+      "text": "没事的没事的"
+    },
+    {
+      "entry": 2,
+      "text": "过来过来"
+    },
+    {
+      "entry": 3,
+      "text": "没事的没事的"
+    },
+    {
+      "entry": 4,
+      "text": "别动别动"
+    },
+    {
+      "entry": 5,
+      "text": "别动别动"
+    },
+    {
+      "entry": 6,
+      "text": "不要不要"
+    },
+    {
+      "entry": 7,
+      "text": "好的好的"
+    },
+    {
+      "entry": 8,
+      "text": "加油加油"
+    },
+    {
+      "entry": 9,
+      "text": "过来过来"
+    },
+    {
+      "entry": 10,
+      "text": "加油加油"
+    },
+    {
+      "entry": 11,
+      "text": "好的好的"
+    },
+    {
+      "entry": 12,
+      "text": "别动别动"
+    },
+    {
+      "entry": 13,
+      "text": "好的好的"
+    },
+    {
+      "entry": 14,
+      "text": "不要不要"
+    },
+    {
+      "entry": 15,
+      "text": "真的吗真的吗"
+    },
+    {
+      "entry": 16,
+      "text": "是的是的"
+    },
+    {
+      "entry": 17,
+      "text": "小心小心"
+    },
+    {
+      "entry": 18,
+      "text": "可以可以"
+    },
+    {
+      "entry": 19,
+      "text": "没关系没关系"
+    },
+    {
+      "entry": 20,
+      "text": "快来快来"
+    },
+    {
+      "entry": 21,
+      "text": "快来快来"
+    }
+  ],
+  "consecutive_pairs": [
+    [
+      32,
+      33
+    ],
+    [
+      34,
+      35
+    ],
+    [
+      36,
+      37
+    ],
+    [
+      38,
+      39
+    ],
+    [
+      39,
+      40
+    ],
+    [
+      40,
+      41
+    ]
+  ],
+  "overlap_pairs": [],
+  "bad_blocks_expected": 0,
+  "long_line_skips_expected": 0,
+  "notes": ""
+}

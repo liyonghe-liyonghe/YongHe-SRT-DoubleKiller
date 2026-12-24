@@ -1,0 +1,187 @@
+{
+  "file": "synthetic/formats/formats-07-vtt.vtt",
+  "category": "formats",
+  "format": "vtt",
+  "encoding": "UTF-8",
+  "encoding_in_expected": "UTF-8",
+  "encoding_out_expected": "UTF-8",
+  "line_endings": "LF",
+  "source": "synthetic",
+  "deterministic": true,
+  "entries": 42,
+  "expected_entries": [
+    "突然，小心小心！",
+    "然后呢，对不起对不起！",
+    "这时候，没关系没关系！",
+    "然后呢，明白明白！",
+    "你听，等一下等一下！",
+    "没想到，可以可以！",
+    "她小声说：对不起对不起！",
+    "你听，没事的没事的！",
+    "没想到，等一下等一下！",
+    "你听，小心小心！",
+    "钥匙在门垫下面。",
+    "他擦掉黑板上的字迹。",
+    "他慢慢地推开门，屋里一片安静。",
+    "风从山谷里吹过来。",
+    "他们沿着河岸走了很远。",
+    "大家围坐在火堆旁边。",
+    "这句话我记了很多年。",
+    "她低头看了看手表。",
+    "他轻轻关上了房门。",
+    "夜空里挂着一轮圆月。",
+    "海面上有几只海鸥在飞。",
+    "火车还有十分钟就要进站了。",
+    "远处的山峦被云雾遮住了。",
+    "院子里种着两棵枣树。",
+    "门外的脚步声渐渐远去了。",
+    "她笑着摇了摇头。",
+    "桌上的台灯忽明忽暗。",
+    "远处的钟声敲了七下。",
+    "厨房里飘来饭菜的香味。",
+    "老人坐在门口晒着太阳。",
+    "桌上的茶已经凉了。",
+    "午后的阳光照在书页上。",
+    "会议将在下午三点开始。",
+    "雨后的空气格外清新。",
+    "这条小路通向湖边。",
+    "我们约在周五见面。",
+    "我在车站等了你半个小时。",
+    "清晨的街道还没有行人。",
+    "我们需要重新检查一遍计划。",
+    "屋檐下挂着一串风铃。",
+    "窗外的雨下了一整夜。",
+    "街角的咖啡店换了新招牌。"
+  ],
+  "changed_indices": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+  ],
+  "inline_repeats": [
+    {
+      "entry": 0,
+      "unit": "小心",
+      "times": 6,
+      "kept": 2,
+      "kept_text": "小心小心"
+    },
+    {
+      "entry": 1,
+      "unit": "对不起",
+      "times": 6,
+      "kept": 2,
+      "kept_text": "对不起对不起"
+    },
+    {
+      "entry": 2,
+      "unit": "没关系",
+      "times": 5,
+      "kept": 2,
+      "kept_text": "没关系没关系"
+    },
+    {
+      "entry": 3,
+      "unit": "明白",
+      "times": 6,
+      "kept": 2,
+      "kept_text": "明白明白"
+    },
+    {
+      "entry": 4,
+      "unit": "等一下",
+      "times": 6,
+      "kept": 2,
+      "kept_text": "等一下等一下"
+    },
+    {
+      "entry": 5,
+      "unit": "可以",
+      "times": 4,
+      "kept": 2,
+      "kept_text": "可以可以"
+    },
+    {
+      "entry": 6,
+      "unit": "对不起",
+      "times": 4,
+      "kept": 2,
+      "kept_text": "对不起对不起"
+    },
+    {
+      "entry": 7,
+      "unit": "没事的",
+      "times": 6,
+      "kept": 2,
+      "kept_text": "没事的没事的"
+    },
+    {
+      "entry": 8,
+      "unit": "等一下",
+      "times": 4,
+      "kept": 2,
+      "kept_text": "等一下等一下"
+    },
+    {
+      "entry": 9,
+      "unit": "小心",
+      "times": 4,
+      "kept": 2,
+      "kept_text": "小心小心"
+    }
+  ],
+  "protected_fragments": [
+    {
+      "entry": 0,
+      "text": "小心小心"
+    },
+    {
+      "entry": 1,
+      "text": "对不起对不起"
+    },
+    {
+      "entry": 2,
+      "text": "没关系没关系"
+    },
+    {
+      "entry": 3,
+      "text": "明白明白"
+    },
+    {
+      "entry": 4,
+      "text": "等一下等一下"
+    },
+    {
+      "entry": 5,
+      "text": "可以可以"
+    },
+    {
+      "entry": 6,
+      "text": "对不起对不起"
+    },
+    {
+      "entry": 7,
+      "text": "没事的没事的"
+    },
+    {
+      "entry": 8,
+      "text": "等一下等一下"
+    },
+    {
+      "entry": 9,
+      "text": "小心小心"
+    }
+  ],
+  "consecutive_pairs": [],
+  "overlap_pairs": [],
+  "bad_blocks_expected": 0,
+  "long_line_skips_expected": 0,
+  "notes": ""
+}

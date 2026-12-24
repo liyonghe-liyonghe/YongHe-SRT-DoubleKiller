@@ -1,0 +1,253 @@
+{
+  "file": "synthetic/clean-control/clean-control-08.vtt",
+  "category": "clean-control",
+  "format": "vtt",
+  "encoding": "UTF-8",
+  "encoding_in_expected": "UTF-8",
+  "encoding_out_expected": "UTF-8",
+  "line_endings": "LF",
+  "source": "synthetic",
+  "deterministic": true,
+  "entries": 46,
+  "expected_entries": [
+    "屋檐下挂着一串风铃。",
+    "This recipe needs only a few simple steps.",
+    "They agreed to meet again next week.",
+    "这本小说的结尾出人意料。",
+    "请记得关闭身后的灯。",
+    "Please confirm the time of the meeting.",
+    "街角的咖啡店换了新招牌。",
+    "风从山谷里吹过来。",
+    "请把桌上的文件整理好。",
+    "海面上有几只海鸥在飞。",
+    "请稍等片刻，马上就好。",
+    "钢琴声从隔壁传了过来。",
+    "They walked along the river until dusk.",
+    "The soup smells wonderful tonight.",
+    "船慢慢离开了码头。",
+    "我们需要重新检查一遍计划。",
+    "远处的山峦被云雾遮住了。",
+    "录音机里传来熟悉的声音。",
+    "他决定明天一早就出发。",
+    "她把信折好放进了抽屉。",
+    "他翻开笔记本写下一行字。",
+    "A gentle breeze moved through the trees.",
+    "灯下的影子被拉得很长。",
+    "The cat slept beside the warm radiator.",
+    "他们沿着河岸走了很远。",
+    "The train arrives at seven in the morning.",
+    "The bridge was closed for repairs.",
+    "He opened the window and listened to the rain.",
+    "老人坐在门口晒着太阳。",
+    "It was a quiet afternoon in the small town.",
+    "钥匙在门垫下面。",
+    "这句话我记了很多年。",
+    "请大家保持安静。",
+    "孩子们在院子里追逐打闹。",
+    "She left the lights on in the hallway.",
+    "桌上的台灯忽明忽暗。",
+    "He fixed the broken chair with glue.",
+    "他抬头望向灰蒙蒙的天空。",
+    "Turn off the lamp before you leave.",
+    "Nobody answered the door at first.",
+    "清晨的街道还没有行人。",
+    "会议将在下午三点开始。",
+    "Keep your ticket ready for inspection.",
+    "We watched the sunset from the rooftop.",
+    "杯子里的水已经见底了。",
+    "厨房里飘来饭菜的香味。"
+  ],
+  "changed_indices": [],
+  "inline_repeats": [],
+  "protected_fragments": [
+    {
+      "entry": 0,
+      "text": "屋檐下挂着一串风铃。"
+    },
+    {
+      "entry": 1,
+      "text": "This recipe needs only a few simple steps."
+    },
+    {
+      "entry": 2,
+      "text": "They agreed to meet again next week."
+    },
+    {
+      "entry": 3,
+      "text": "这本小说的结尾出人意料。"
+    },
+    {
+      "entry": 4,
+      "text": "请记得关闭身后的灯。"
+    },
+    {
+      "entry": 5,
+      "text": "Please confirm the time of the meeting."
+    },
+    {
+      "entry": 6,
+      "text": "街角的咖啡店换了新招牌。"
+    },
+    {
+      "entry": 7,
+      "text": "风从山谷里吹过来。"
+    },
+    {
+      "entry": 8,
+      "text": "请把桌上的文件整理好。"
+    },
+    {
+      "entry": 9,
+      "text": "海面上有几只海鸥在飞。"
+    },
+    {
+      "entry": 10,
+      "text": "请稍等片刻，马上就好。"
+    },
+    {
+      "entry": 11,
+      "text": "钢琴声从隔壁传了过来。"
+    },
+    {
+      "entry": 12,
+      "text": "They walked along the river until dusk."
+    },
+    {
+      "entry": 13,
+      "text": "The soup smells wonderful tonight."
+    },
+    {
+      "entry": 14,
+      "text": "船慢慢离开了码头。"
+    },
+    {
+      "entry": 15,
+      "text": "我们需要重新检查一遍计划。"
+    },
+    {
+      "entry": 16,
+      "text": "远处的山峦被云雾遮住了。"
+    },
+    {
+      "entry": 17,
+      "text": "录音机里传来熟悉的声音。"
+    },
+    {
+      "entry": 18,
+      "text": "他决定明天一早就出发。"
+    },
+    {
+      "entry": 19,
+      "text": "她把信折好放进了抽屉。"
+    },
+    {
+      "entry": 20,
+      "text": "他翻开笔记本写下一行字。"
+    },
+    {
+      "entry": 21,
+      "text": "A gentle breeze moved through the trees."
+    },
+    {
+      "entry": 22,
+      "text": "灯下的影子被拉得很长。"
+    },
+    {
+      "entry": 23,
+      "text": "The cat slept beside the warm radiator."
+    },
+    {
+      "entry": 24,
+      "text": "他们沿着河岸走了很远。"
+    },
+    {
+      "entry": 25,
+      "text": "The train arrives at seven in the morning."
+    },
+    {
+      "entry": 26,
+      "text": "The bridge was closed for repairs."
+    },
+    {
+      "entry": 27,
+      "text": "He opened the window and listened to the rain."
+    },
+    {
+      "entry": 28,
+      "text": "老人坐在门口晒着太阳。"
+    },
+    {
+      "entry": 29,
+      "text": "It was a quiet afternoon in the small town."
+    },
+    {
+      "entry": 30,
+      "text": "钥匙在门垫下面。"
+    },
+    {
+      "entry": 31,
+      "text": "这句话我记了很多年。"
+    },
+    {
+      "entry": 32,
+      "text": "请大家保持安静。"
+    },
+    {
+      "entry": 33,
+      "text": "孩子们在院子里追逐打闹。"
+    },
+    {
+      "entry": 34,
+      "text": "She left the lights on in the hallway."
+    },
+    {
+      "entry": 35,
+      "text": "桌上的台灯忽明忽暗。"
+    },
+    {
+      "entry": 36,
+      "text": "He fixed the broken chair with glue."
+    },
+    {
+      "entry": 37,
+      "text": "他抬头望向灰蒙蒙的天空。"
+    },
+    {
+      "entry": 38,
+      "text": "Turn off the lamp before you leave."
+    },
+    {
+      "entry": 39,
+      "text": "Nobody answered the door at first."
+    },
+    {
+      "entry": 40,
+      "text": "清晨的街道还没有行人。"
+    },
+    {
+      "entry": 41,
+      "text": "会议将在下午三点开始。"
+    },
+    {
+      "entry": 42,
+      "text": "Keep your ticket ready for inspection."
+    },
+    {
+      "entry": 43,
+      "text": "We watched the sunset from the rooftop."
+    },
+    {
+      "entry": 44,
+      "text": "杯子里的水已经见底了。"
+    },
+    {
+      "entry": 45,
+      "text": "厨房里飘来饭菜的香味。"
+    }
+  ],
+  "consecutive_pairs": [],
+  "overlap_pairs": [],
+  "bad_blocks_expected": 0,
+  "long_line_skips_expected": 0,
+  "notes": ""
+}

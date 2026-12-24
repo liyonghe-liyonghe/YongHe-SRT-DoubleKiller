@@ -1,0 +1,253 @@
+{
+  "file": "synthetic/clean-control/clean-control-10.lrc",
+  "category": "clean-control",
+  "format": "lrc",
+  "encoding": "UTF-8",
+  "encoding_in_expected": "UTF-8",
+  "encoding_out_expected": "UTF-8",
+  "line_endings": "LF",
+  "source": "synthetic",
+  "deterministic": true,
+  "entries": 46,
+  "expected_entries": [
+    "门外的脚步声渐渐远去了。",
+    "请记得关闭身后的灯。",
+    "地图上的路线标得很清楚。",
+    "他把钥匙放进了口袋。",
+    "灯下的影子被拉得很长。",
+    "窗外的雨下了一整夜。",
+    "他擦掉黑板上的字迹。",
+    "The children played in the garden all day.",
+    "They agreed to meet again next week.",
+    "她把信折好放进了抽屉。",
+    "这条小路通向湖边。",
+    "I found an old photograph in the drawer.",
+    "He fixed the broken chair with glue.",
+    "风从山谷里吹过来。",
+    "钥匙在门垫下面。",
+    "We should check the schedule once more.",
+    "请把桌上的文件整理好。",
+    "他决定明天一早就出发。",
+    "清晨的街道还没有行人。",
+    "这段路我们走过很多次。",
+    "A gentle breeze moved through the trees.",
+    "今天天气不错，我们出去走走吧。",
+    "杯子里的水已经见底了。",
+    "他抬头望向灰蒙蒙的天空。",
+    "船慢慢离开了码头。",
+    "院子里种着两棵枣树。",
+    "海面上有几只海鸥在飞。",
+    "她笑着摇了摇头。",
+    "街角的咖啡店换了新招牌。",
+    "大家围坐在火堆旁边。",
+    "我们需要重新检查一遍计划。",
+    "Nobody answered the door at first.",
+    "屋檐下挂着一串风铃。",
+    "Turn off the lamp before you leave.",
+    "He opened the window and listened to the rain.",
+    "夜空里挂着一轮圆月。",
+    "她把窗帘拉开了一条缝。",
+    "会议将在下午三点开始。",
+    "他慢慢地推开门，屋里一片安静。",
+    "Everything looked calm after the storm.",
+    "It was a quiet afternoon in the small town.",
+    "Wait here until the bus comes back.",
+    "Please confirm the time of the meeting.",
+    "The quick brown fox jumps over the lazy dog.",
+    "我在车站等了你半个小时。",
+    "录音机里传来熟悉的声音。"
+  ],
+  "changed_indices": [],
+  "inline_repeats": [],
+  "protected_fragments": [
+    {
+      "entry": 0,
+      "text": "门外的脚步声渐渐远去了。"
+    },
+    {
+      "entry": 1,
+      "text": "请记得关闭身后的灯。"
+    },
+    {
+      "entry": 2,
+      "text": "地图上的路线标得很清楚。"
+    },
+    {
+      "entry": 3,
+      "text": "他把钥匙放进了口袋。"
+    },
+    {
+      "entry": 4,
+      "text": "灯下的影子被拉得很长。"
+    },
+    {
+      "entry": 5,
+      "text": "窗外的雨下了一整夜。"
+    },
+    {
+      "entry": 6,
+      "text": "他擦掉黑板上的字迹。"
+    },
+    {
+      "entry": 7,
+      "text": "The children played in the garden all day."
+    },
+    {
+      "entry": 8,
+      "text": "They agreed to meet again next week."
+    },
+    {
+      "entry": 9,
+      "text": "她把信折好放进了抽屉。"
+    },
+    {
+      "entry": 10,
+      "text": "这条小路通向湖边。"
+    },
+    {
+      "entry": 11,
+      "text": "I found an old photograph in the drawer."
+    },
+    {
+      "entry": 12,
+      "text": "He fixed the broken chair with glue."
+    },
+    {
+      "entry": 13,
+      "text": "风从山谷里吹过来。"
+    },
+    {
+      "entry": 14,
+      "text": "钥匙在门垫下面。"
+    },
+    {
+      "entry": 15,
+      "text": "We should check the schedule once more."
+    },
+    {
+      "entry": 16,
+      "text": "请把桌上的文件整理好。"
+    },
+    {
+      "entry": 17,
+      "text": "他决定明天一早就出发。"
+    },
+    {
+      "entry": 18,
+      "text": "清晨的街道还没有行人。"
+    },
+    {
+      "entry": 19,
+      "text": "这段路我们走过很多次。"
+    },
+    {
+      "entry": 20,
+      "text": "A gentle breeze moved through the trees."
+    },
+    {
+      "entry": 21,
+      "text": "今天天气不错，我们出去走走吧。"
+    },
+    {
+      "entry": 22,
+      "text": "杯子里的水已经见底了。"
+    },
+    {
+      "entry": 23,
+      "text": "他抬头望向灰蒙蒙的天空。"
+    },
+    {
+      "entry": 24,
+      "text": "船慢慢离开了码头。"
+    },
+    {
+      "entry": 25,
+      "text": "院子里种着两棵枣树。"
+    },
+    {
+      "entry": 26,
+      "text": "海面上有几只海鸥在飞。"
+    },
+    {
+      "entry": 27,
+      "text": "她笑着摇了摇头。"
+    },
+    {
+      "entry": 28,
+      "text": "街角的咖啡店换了新招牌。"
+    },
+    {
+      "entry": 29,
+      "text": "大家围坐在火堆旁边。"
+    },
+    {
+      "entry": 30,
+      "text": "我们需要重新检查一遍计划。"
+    },
+    {
+      "entry": 31,
+      "text": "Nobody answered the door at first."
+    },
+    {
+      "entry": 32,
+      "text": "屋檐下挂着一串风铃。"
+    },
+    {
+      "entry": 33,
+      "text": "Turn off the lamp before you leave."
+    },
+    {
+      "entry": 34,
+      "text": "He opened the window and listened to the rain."
+    },
+    {
+      "entry": 35,
+      "text": "夜空里挂着一轮圆月。"
+    },
+    {
+      "entry": 36,
+      "text": "她把窗帘拉开了一条缝。"
+    },
+    {
+      "entry": 37,
+      "text": "会议将在下午三点开始。"
+    },
+    {
+      "entry": 38,
+      "text": "他慢慢地推开门，屋里一片安静。"
+    },
+    {
+      "entry": 39,
+      "text": "Everything looked calm after the storm."
+    },
+    {
+      "entry": 40,
+      "text": "It was a quiet afternoon in the small town."
+    },
+    {
+      "entry": 41,
+      "text": "Wait here until the bus comes back."
+    },
+    {
+      "entry": 42,
+      "text": "Please confirm the time of the meeting."
+    },
+    {
+      "entry": 43,
+      "text": "The quick brown fox jumps over the lazy dog."
+    },
+    {
+      "entry": 44,
+      "text": "我在车站等了你半个小时。"
+    },
+    {
+      "entry": 45,
+      "text": "录音机里传来熟悉的声音。"
+    }
+  ],
+  "consecutive_pairs": [],
+  "overlap_pairs": [],
+  "bad_blocks_expected": 0,
+  "long_line_skips_expected": 0,
+  "notes": ""
+}

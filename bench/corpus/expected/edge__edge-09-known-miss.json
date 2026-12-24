@@ -1,0 +1,39 @@
+{
+  "file": "synthetic/edge/edge-09-known-miss.srt",
+  "category": "edge",
+  "format": "srt",
+  "encoding": "UTF-8",
+  "encoding_in_expected": "UTF-8",
+  "encoding_out_expected": "UTF-8",
+  "line_endings": "LF",
+  "source": "synthetic",
+  "deterministic": false,
+  "entries": 2,
+  "expected_entries": [
+    "Look, okok! Can you hear me?",
+    "钢琴声从隔壁传了过来。"
+  ],
+  "changed_indices": [
+    0
+  ],
+  "inline_repeats": [
+    {
+      "entry": 0,
+      "unit": "ok",
+      "times": 3,
+      "kept": 2,
+      "kept_text": "okok"
+    }
+  ],
+  "protected_fragments": [
+    {
+      "entry": 0,
+      "text": "okok"
+    }
+  ],
+  "consecutive_pairs": [],
+  "overlap_pairs": [],
+  "bad_blocks_expected": 0,
+  "long_line_skips_expected": 0,
+  "notes": "已知漏压：前缀 Look 内含 ok 子串时，行内重复 okokok 未被压缩（记录为实现缺陷，不计入确定性闸门）"
+}

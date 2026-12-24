@@ -4,6 +4,33 @@
 
 本文件记录泳和字幕内容重复清理（YongHe-SRT-DoubleKiller）的显著变更；版本号与程序版本一致。
 
+## v0.10.0 — 2026-12-24
+
+### 新增
+
+- 阶段一公开语料与基准工具 `bench/`：`bench/generate_corpus.py`（固定种子 20261224）确定性生成 77 个合成文件、3,146 条目（8 类场景、5 种格式、6 种编码 × LF/CRLF）及逐文件期望标注；`bench/run_benchmark.py` 一键复现并产出 `bench/results/v0.10.0-<日期>.json` 与 `bench/RESULTS.md`（`--gate` 按出口阈值返回退出码）。
+- 无头清理入口 `src-tauri/examples/headless_clean.rs`：复用 `core::encoding`、`core::process`、`core::duplicate` 与 GUI 默认 `Config`，仅做最小命令行参数解析（`--out-dir` / `--recursive` / `--json` / `--format`），供 benchmark 与阶段二正式 CLI 回归对照。
+- 真实素材集：2 套 CC-BY 3.0 开放电影字幕（Sintel、Tears of Steel，共 4 个文件 204 条目），逐文件许可登记见 `bench/corpus/LICENSES.md`，每套附 `source.json`（来源页面、署名、许可链接）。
+- 对照基线：`bench/baselines/regex_baseline.py`（常见正则脚本做法：行内重复保留 1 份 + 连续重复行删除 + 整条精确重复删除）与 `bench/baselines/subtitle_edit_baseline.md`（Subtitle Edit 能力核对与标准操作流程；本机下载端点不可达，人工计时待补录）。
+- 真实场景案例：`docs/cases/case-bilingual-merge.md`（Sintel 德英合并双语 26 条）与 `docs/cases/case-open-movie-batch.md`（2 套 4 文件批量清理）。
+- 双语 README 新增「效果基准（Benchmark）」小节（两件镜像结构更新为 7 节）。
+
+### 质量基准结论（合成标注集）
+
+- 条目级变更检出 Precision 1.0000 / Recall 0.9989 / F1 0.9994（`asr-repeat`、`short-drama` 均 1.0000）；确定性样例期望文本完全一致 76/76 文件（100%）；`clean-control` 误改 0/460；受保护片段被删 0.00%；连续重复与时间重叠 pair 级 P/R/F1 均 1.0000；编码判定 12/12；`python bench/run_benchmark.py --gate` 输出 `BENCH-GATE: PASS`。
+- 真实素材暴露行为：204 条中 49 条被改动，主要为英文省略号 `...` → `..`（31 条）、拖音/拟声词压缩（8 条，含 1 条兼含省略号）、行尾空白清理（10 条）；未删除条目、无乱码；记入案例文档与 `bench/RESULTS.md` 局限，供阶段三预设设计处理。
+- 已知缺陷单列：`edge-09-known-miss`（前缀含与重复单元同名子串时 `okokok` 漏压）标注 `deterministic=false`，不计入确定性闸门，留待后续先补失败用例再最小修复。
+
+### 更新
+
+- 版本号全量抬升至 `0.10.0`（`package.json`、`package-lock.json`、`Cargo.toml`、`Cargo.lock`、`tauri.conf.json`、`index.html`、前后端版本常量、帮助中心 15 语、双语 README）；目录为 `SRT字幕重复清理工具-tauri-V0.10.0`（由 V0.9.0 目录派生，排除可重建产物），V0.9.0 及更早版本目录冻结。
+- 默认清理语义不变（未改动 `core/` 处理逻辑与既有 Tauri 命令）。
+
+### 验证
+
+- Windows：`npm run build`（tsc + vite）通过；`cargo test` 25/25 通过；`python bench/run_benchmark.py --gate` → `BENCH-GATE: PASS`。
+- 未完成项：GitHub push / 远端标签与 Release 附件打包（本机无仓库写入凭据，且未执行双平台打包）；Subtitle Edit 人工计时待补录。
+
 ## v0.9.0 — 2026-12-24
 
 ### 新增
