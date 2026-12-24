@@ -821,15 +821,19 @@ async function doScan(): Promise<void> {
   }
   if (g.taskRunning) return;
   g.taskKind = "scan";
+  // 先进入运行态再 await：若任务极快完成，idle 事件可能先于 IPC 返回，避免返回后把 taskRunning 再次置 true 卡死按钮
+  g.taskRunning = true;
+  g.taskPaused = false;
   showProgress(t("progress.scanning"));
   etaStart();
   updateTaskButtons();
   try {
     const id = await api.scanStart();
-    g.taskId = id;
-    g.taskRunning = true;
+    if (g.taskRunning) g.taskId = id;
     updateTaskButtons();
   } catch (e) {
+    g.taskRunning = false;
+    g.taskId = 0;
     hideProgress();
     etaStop();
     g.taskKind = "";
@@ -845,16 +849,19 @@ async function doAnalyze(): Promise<void> {
     return;
   }
   g.taskKind = "analyze";
+  g.taskRunning = true;
+  g.taskPaused = false;
   showProgress(t("progress.analyzing"));
   etaStart();
   updateTaskButtons();
   try {
     const cfg = g.cfg!;
     const id = await api.analyzeStart(cfg.analysis_concurrency, cfg.analyze_limit);
-    g.taskId = id;
-    g.taskRunning = true;
+    if (g.taskRunning) g.taskId = id;
     updateTaskButtons();
   } catch (e) {
+    g.taskRunning = false;
+    g.taskId = 0;
     hideProgress();
     etaStop();
     g.taskKind = "";
@@ -934,6 +941,8 @@ function confirmBatch(op: "copy" | "overwrite"): void {
 async function startBatch(op: "copy" | "overwrite", sel: number[]): Promise<void> {
   g.taskKind = "batch";
   g.silentBatch = false;
+  g.taskRunning = true;
+  g.taskPaused = false;
   const title = op === "copy" ? t("action.saveCopy") : t("action.overwrite");
   showProgress(op === "copy" ? t("progress.batchCopy") : t("progress.batchOverwrite"));
   showBatchDetailPanel(title, sel.length);
@@ -941,10 +950,11 @@ async function startBatch(op: "copy" | "overwrite", sel: number[]): Promise<void
   updateTaskButtons();
   try {
     const id = op === "copy" ? await api.batchSaveCopy(sel) : await api.batchOverwrite(sel);
-    g.taskId = id;
-    g.taskRunning = true;
+    if (g.taskRunning) g.taskId = id;
     updateTaskButtons();
   } catch (e) {
+    g.taskRunning = false;
+    g.taskId = 0;
     hideProgress();
     hideBatchDetailPanel();
     etaStop();
@@ -1039,6 +1049,8 @@ function showRecoveryModal(snap: SnapshotView): void {
 
 async function doResumeBatch(): Promise<void> {
   g.taskKind = "batch";
+  g.taskRunning = true;
+  g.taskPaused = false;
   const isOverwrite = g.snapshot?.op === "批量覆盖原文件" || g.snapshot?.op === "overwrite";
   const title = isOverwrite ? t("action.overwrite") : t("action.saveCopy");
   const total = g.snapshot?.total || 0;
@@ -1048,10 +1060,11 @@ async function doResumeBatch(): Promise<void> {
   updateTaskButtons();
   try {
     const id = await api.batchResume();
-    g.taskId = id;
-    g.taskRunning = true;
+    if (g.taskRunning) g.taskId = id;
     updateTaskButtons();
   } catch (e) {
+    g.taskRunning = false;
+    g.taskId = 0;
     hideProgress();
     hideBatchDetailPanel();
     etaStop();
@@ -1869,16 +1882,19 @@ async function init(): Promise<void> {
       void (async () => {
         g.taskKind = "batch";
         g.silentBatch = true;
+        g.taskRunning = true;
+        g.taskPaused = false;
         etaStart();
         showProgress(t("progress.batchCopy"));
         updateTaskButtons();
         try {
           const id = await api.batchSaveCopy([fidx]);
-          g.taskId = id;
-          g.taskRunning = true;
+          if (g.taskRunning) g.taskId = id;
           updateTaskButtons();
         } catch (e) {
           g.silentBatch = false;
+          g.taskRunning = false;
+          g.taskId = 0;
           hideProgress();
           etaStop();
           g.taskKind = "";
@@ -1899,16 +1915,19 @@ async function init(): Promise<void> {
       void (async () => {
         g.taskKind = "batch";
         g.silentBatch = true;
+        g.taskRunning = true;
+        g.taskPaused = false;
         etaStart();
         showProgress(t("progress.batchCopy"));
         updateTaskButtons();
         try {
           const id = await api.batchSaveCopy(list);
-          g.taskId = id;
-          g.taskRunning = true;
+          if (g.taskRunning) g.taskId = id;
           updateTaskButtons();
         } catch (e) {
           g.silentBatch = false;
+          g.taskRunning = false;
+          g.taskId = 0;
           hideProgress();
           etaStop();
           g.taskKind = "";

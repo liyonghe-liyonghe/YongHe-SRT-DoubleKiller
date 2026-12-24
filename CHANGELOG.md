@@ -19,6 +19,10 @@ Notable changes to YongHe-SRT-DoubleKiller (泳和字幕内容重复清理). Ver
 - **External channels (not done in this phase per decision)**: winget / AUR / Flathub accounts are not registered, manifests are not submitted, and no co-maintainer is designated; `docs/RELEASING.md` records only the prerequisites (account requirements, manifest types, SHA256 references, silent parameters, package names and AppID `com.srtcleaner.tauri`).
 - **README screenshots refreshed (8 items)**: all four Chinese screenshots (`程序主页.png`, `批量处理.png`, `浅色主题与ASS样式渲染.png`, `帮助中心.png`) and four English screenshots (`main-window.png`, `batch-processing.png`, `light-theme-ass-rendering.png`, `help-center.png`) in `README-resource/` were recaptured from the current v0.14.0 UI: `v0.14.0` title bar, matching zh/en interfaces, GitHub Homepage button in the Help Center footer, light theme with ASS style rendering, and no cross-language reuse.
 
+### Fixed (found during release validation)
+
+- **Frontend task-state race** (`src/main.ts`): when scan/analyze/batch tasks finish very quickly, the `task://state` `idle` event can arrive before the start IPC call returns; the old code then unconditionally set `taskRunning = true` after the await, permanently disabling "Scan & Analyze", "Save Copies", "Overwrite Originals" and "Refresh" (reproduced by CI E2E on the single-file fixture). The code now enters the running state before the `await`, binds `taskId` only if the task is still running when the call returns, and resets the state on failures; `e2e/cdp/run_e2e.mjs` also waits explicitly for the batch-save and refresh buttons to become enabled.
+
 ### Verification
 
 - Zero regression: `cargo fmt --all -- --check`, `cargo clippy --workspace --all-targets -- -D warnings`, `cargo test --workspace` (95 tests), `npm run build`, `npm run test:unit` (20 tests), `LOCALE-CHECK`, `BUMP-VERSION-CHECK`, `BENCH-GATE`, `PRESET-TUNING`, `PRESET-ASSERTIONS`, `CLI-GOLDEN`, and `LOCAL-CI: PASS` (including the new `RELEASE-META: PASS` and `RELEASE-NOTES: PASS`).

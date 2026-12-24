@@ -19,6 +19,10 @@
 - **外部渠道（按裁决本阶段不做）**：winget / AUR / Flathub 不注册账号、不提交清单、不指定共同维护人；`docs/RELEASING.md` 仅登记三渠道接入前置条件（账号要求、清单类型、SHA256 引用、静默参数、包名与 AppID `com.srtcleaner.tauri`）。
 - **README 截图更新（8 张）**：`README-resource/` 中文 4 张（`程序主页.png`、`批量处理.png`、`浅色主题与ASS样式渲染.png`、`帮助中心.png`）与英文 4 张（`main-window.png`、`batch-processing.png`、`light-theme-ass-rendering.png`、`help-center.png`）全部重拍为当前 v0.14.0 界面：标题栏 `v0.14.0`、中文/英文界面各自对应、帮助中心底部含 GitHub 主页按钮、浅色主题 + ASS 样式渲染，中英不跨语种复用。
 
+### 修复（发布验证发现）
+
+- **前端任务状态竞态**（`src/main.ts`）：扫描/分析/批量任务完成极快时，`task://state` 的 `idle` 事件可能先于启动 IPC 返回，原实现返回后无条件 `taskRunning = true` 会永久禁用「扫描并分析 / 批量另存副本 / 批量覆盖原文件 / 刷新」等按钮（CI E2E 在 1 文件样本上复现）。改为在 `await` 前先置运行态，返回后仅在仍处运行态时回填 `taskId`，失败路径同步复位；`e2e/cdp/run_e2e.mjs` 增加「批量另存按钮就绪」「刷新按钮就绪」显式等待条件。
+
 ### 验证
 
 - 零回归：`cargo fmt --all -- --check`、`cargo clippy --workspace --all-targets -- -D warnings`、`cargo test --workspace` 95 项、`npm run build`、`npm run test:unit` 20 项、`LOCALE-CHECK`、`BUMP-VERSION-CHECK`、`BENCH-GATE`、`PRESET-TUNING`、`PRESET-ASSERTIONS`、`CLI-GOLDEN`、`LOCAL-CI: PASS`（含新增 `RELEASE-META: PASS` 与 `RELEASE-NOTES: PASS`）。
