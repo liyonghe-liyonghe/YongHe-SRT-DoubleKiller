@@ -4,6 +4,31 @@
 
 本文件记录泳和字幕内容重复清理（YongHe-SRT-DoubleKiller）的显著变更；版本号与程序版本一致。
 
+## v0.13.0 — 2026-12-24
+
+### 新增（工程化）
+
+- 测试扩充：`cargo test --workspace` 由 47 项增至 **87 项**（`srtkiller-core` 65、`srtkiller-cli` 集成 14、`src-tauri` 8）；新增核心边界（parsers 多格式/时间/坏块、duplicate 预算/保留语义/多活动重叠、process 符号/守卫/行尾/长行/审阅/多格式、encoding UTF-16/GBK/BOM/未知回退、diff 字符/token/行/上限、health 序号/时间轴/空条目、rules 映射与扁平序列化、pipeline 原子写/备份幂等/50MB 上限/并行保序/编码策略/扫描根/错误码）与 CLI 集成（编码策略、`--jobs` 并行等价、`--quiet` 输出、目录递归开关、CSV 逗号路径转义、杂项退出码）。
+- CI 流水线 `.github/workflows/ci.yml`：Windows + Ubuntu-22.04 双平台矩阵（Node 22/Rust stable 缓存、WebKitGTK 依赖、`cargo fmt --check`、`cargo clippy --workspace --all-targets -- -D warnings`、`cargo test --workspace`、CLI 构建、`npm ci && npm run build`、15 语缺键检查、版本一致性自检、benchmark/preset/golden 闸门、`cargo llvm-cov` 覆盖率工件上传）；Windows 追加 `e2e-windows` 作业（带 WebView2 远程调试启动并运行 CDP E2E）。
+- 抬版单一入口 `scripts/bump_version.mjs`：`<x.y.z>` 一次更新 16 处版本位置（package/package-lock、三个 Cargo.toml、Cargo.lock 三成员、tauri.conf.json 版本与标题、index.html 标题、前后端 `APP_VERSION`、帮助 15 语 30 处、双语 README）并先内存替换后统一落盘；`--check` 校验全部位置一致（`BUMP-VERSION-CHECK: PASS`）。
+- GUI E2E 入库：`e2e/cdp/run_e2e.mjs`（零外部依赖，Node 22 内置 WebSocket）与 `e2e/cdp/README.md`，覆盖启动 → 目录就绪 → 扫描分析 → 全选 → 批量另存副本 → 撤销/重做快捷键健康检查 → 帮助中心（含场景预设）→ 内置自检（Ctrl+Shift+T）。
+- 社区与交接文档：`CONTRIBUTING.md`、`docs/ARCHITECTURE.md`（模块图/数据流/扩展指南/不变量）、`docs/RELEASING.md`（抬版清单、发布检查、分支保护、bus factor 与凭据归属/轮换清单，仅列名称不落密钥）、`SECURITY.md`、`CODE_OF_CONDUCT.md`；`.github/ISSUE_TEMPLATE/{bug_report,feature_request,preset_request}.yml` 与 `config.yml`、`.github/PULL_REQUEST_TEMPLATE.md`。
+- 本地 CI `scripts/ci_local.py` 增补 `cargo fmt --check`、`cargo clippy -D warnings`、`scripts/bump_version.mjs --check`。
+
+### 质量与闸门
+
+- 格式与静态检查：`cargo fmt --all -- --check` 通过；`cargo clippy --workspace --all-targets -- -D warnings` 通过（既有风格类 lint 在根 `Cargo.toml` `[workspace.lints.clippy]` 显式放行，真实缺陷类 lint 保持拦截）。
+- 测试：`cargo test --workspace` 87 项全绿；`npm run build` 通过；`node scripts/check_locales.mjs` → `LOCALE-CHECK: PASS`。
+- 闸门与回归：`BENCH-GATE: PASS`、`PRESET-TUNING: PASS`、`PRESET-ASSERTIONS: PASS`、`CLI-GOLDEN: PASS`（81 文件）、`CLI-INDEP: PASS`（41 crate 无 tauri/webkit/gtk）、`LOCAL-CI: PASS`（Windows）。
+- 抬版脚本自检：`node scripts/bump_version.mjs 0.12.0→0.13.0` 成功且 `--check` PASS（16 处一致）。
+- 基准闸门退化演练：临时篡改 `bench/corpus/expected/asr-repeat__asr-repeat-01.json` 期望改动集合（保留 5 项）→ `run_benchmark.py --gate` 返回退出码 1 且输出 `BENCH-GATE: FAIL`（P=0.9808 / R=0.9988 / F1=0.9897，asr-repeat 触发 Recall 阈值失败）；恢复原文件后复跑 `BENCH-GATE: PASS`。
+- 未完成项：GitHub Actions 双平台实跑与分支保护启用（无仓库凭据/远端 CI 环境）；覆盖率数字（本机未安装 `cargo-llvm-cov`，CI 步骤已配置）；Windows E2E 实跑（脚本已入库，本机无桌面交互会话）；前端 vitest 单测未引入（前端逻辑目前由构建、E2E 与 CLI/核心测试覆盖）；Linux 本地 CI 与 `ldd` 未在本机执行。
+
+### 更新
+
+- 版本号抬升至 `0.13.0`（经 `scripts/bump_version.mjs` 同步全部位置）；目录 `SRT字幕重复清理工具-tauri-V0.13.0`（由 V0.12.0 派生），V0.12.0 及更早目录冻结。
+- 双语 README「测试」节更新为 87 项并补充本地 CI / CI 流水线 / E2E / 架构与发布文档入口。
+
 ## v0.12.0 — 2026-12-24
 
 ### 新增

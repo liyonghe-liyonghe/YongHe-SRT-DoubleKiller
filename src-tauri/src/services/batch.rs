@@ -162,12 +162,22 @@ fn compute_sel_hash(files: &[FileEntry], sel: &[usize]) -> String {
     let joined = parts.join("|");
     let mut hash_val: i32 = 0;
     for u in joined.encode_utf16() {
-        hash_val = hash_val.wrapping_shl(5).wrapping_sub(hash_val).wrapping_add(u as i32);
+        hash_val = hash_val
+            .wrapping_shl(5)
+            .wrapping_sub(hash_val)
+            .wrapping_add(u as i32);
     }
     format!("{:x}", (hash_val as i64).abs())
 }
 
-fn write_snapshot(state: &Arc<AppState>, op: &str, done: usize, total: usize, cur_path: &str, sel: &[usize]) {
+fn write_snapshot(
+    state: &Arc<AppState>,
+    op: &str,
+    done: usize,
+    total: usize,
+    cur_path: &str,
+    sel: &[usize],
+) {
     let sel_hash = {
         let files = state.files.read();
         compute_sel_hash(&files, sel)
@@ -235,19 +245,33 @@ pub fn snapshot_check(app: &AppHandle, state: &Arc<AppState>) -> Option<Snapshot
     })
 }
 
-static TRAILING_WS_MULTILINE: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"(?m)[ \t]+$").unwrap());
+static TRAILING_WS_MULTILINE: LazyLock<Regex> =
+    LazyLock::new(|| Regex::new(r"(?m)[ \t]+$").unwrap());
 
-fn write_with_target(app: &AppHandle, state: &Arc<AppState>, path: &str, text: &str, orig_enc: &str, cfg: &crate::services::config::Config) -> AppResult<String> {
+fn write_with_target(
+    app: &AppHandle,
+    state: &Arc<AppState>,
+    path: &str,
+    text: &str,
+    orig_enc: &str,
+    cfg: &crate::services::config::Config,
+) -> AppResult<String> {
     let mut out_text = text.to_string();
     if cfg.append_spaces {
         // 检测阶段追加了行尾空格，写入时统一清除所有行尾空白 [ \t]+$
-        out_text = TRAILING_WS_MULTILINE.replace_all(&out_text, "").into_owned();
+        out_text = TRAILING_WS_MULTILINE
+            .replace_all(&out_text, "")
+            .into_owned();
     }
     if cfg!(windows) && is_path_too_long(path) {
         state.log_line(
             app,
             "WARN",
-            &format!("目标路径接近 Windows MAX_PATH 限制({}字符): {}", path.chars().count(), path),
+            &format!(
+                "目标路径接近 Windows MAX_PATH 限制({}字符): {}",
+                path.chars().count(),
+                path
+            ),
         );
     }
     let opts = EncodeOptions {
@@ -257,11 +281,23 @@ fn write_with_target(app: &AppHandle, state: &Arc<AppState>, path: &str, text: &
         force_utf8_no_bom: cfg.force_utf8_no_bom,
     };
     let (bytes, out_enc) = encode_text(&out_text, &opts);
-    fs::write(path, &bytes).map_err(|e| AppError::fatal(codes::WRITE_FAIL, format!("写入失败({}): {} ({})", out_enc, path, e)))?;
+    fs::write(path, &bytes).map_err(|e| {
+        AppError::fatal(
+            codes::WRITE_FAIL,
+            format!("写入失败({}): {} ({})", out_enc, path, e),
+        )
+    })?;
     Ok(out_enc)
 }
 
-fn write_file_atomic(app: &AppHandle, state: &Arc<AppState>, path: &str, text: &str, orig_enc: &str, cfg: &crate::services::config::Config) -> AppResult<String> {
+fn write_file_atomic(
+    app: &AppHandle,
+    state: &Arc<AppState>,
+    path: &str,
+    text: &str,
+    orig_enc: &str,
+    cfg: &crate::services::config::Config,
+) -> AppResult<String> {
     let tmp = format!(
         "{}.tmp_{}_{}",
         path,
@@ -281,7 +317,10 @@ fn write_file_atomic(app: &AppHandle, state: &Arc<AppState>, path: &str, text: &
         }
         if let Err(e) = fs::rename(&tmp, path) {
             let _ = fs::remove_file(&tmp);
-            return Err(AppError::fatal(codes::WRITE_FAIL, format!("写入失败({}): {} ({})", out_enc, path, e)));
+            return Err(AppError::fatal(
+                codes::WRITE_FAIL,
+                format!("写入失败({}): {} ({})", out_enc, path, e),
+            ));
         }
     }
     Ok(out_enc)
@@ -306,9 +345,17 @@ pub fn backup_original(app: &AppHandle, state: &Arc<AppState>, file_path: &str) 
     }
     let dirs = state.config.read().dirs.clone();
     let mut root_dir: Option<String> = None;
-    let fp_cmp = if cfg!(windows) { file_path.to_lowercase() } else { file_path.to_string() };
+    let fp_cmp = if cfg!(windows) {
+        file_path.to_lowercase()
+    } else {
+        file_path.to_string()
+    };
     for d in &dirs {
-        let d_cmp = if cfg!(windows) { d.to_lowercase() } else { d.clone() };
+        let d_cmp = if cfg!(windows) {
+            d.to_lowercase()
+        } else {
+            d.clone()
+        };
         let prefix = if d_cmp.ends_with('\\') || d_cmp.ends_with('/') {
             d_cmp.clone()
         } else {
@@ -319,7 +366,10 @@ pub fn backup_original(app: &AppHandle, state: &Arc<AppState>, file_path: &str) 
             break;
         }
     }
-    let file_name = Path::new(file_path).file_name().and_then(|s| s.to_str()).unwrap_or("");
+    let file_name = Path::new(file_path)
+        .file_name()
+        .and_then(|s| s.to_str())
+        .unwrap_or("");
     let rel = match &root_dir {
         Some(root) => file_path[root.len()..].to_string(),
         None => format!("{}{}", std::path::MAIN_SEPARATOR, file_name),
@@ -334,7 +384,15 @@ pub fn backup_original(app: &AppHandle, state: &Arc<AppState>, file_path: &str) 
     let bak_root = Path::new(&root_base).join(".fmg_bak");
     let bak_path = format!("{}{}", bak_root.to_string_lossy(), rel);
     if cfg!(windows) && bak_path.chars().count() > PATH_MAX_LEN_SAFE {
-        state.log_line(app, "WARN", &format!("备份路径过长(>{}字符)已跳过: {}", bak_path.chars().count(), bak_path));
+        state.log_line(
+            app,
+            "WARN",
+            &format!(
+                "备份路径过长(>{}字符)已跳过: {}",
+                bak_path.chars().count(),
+                bak_path
+            ),
+        );
         return true;
     }
     let bak_path_obj = Path::new(&bak_path);
@@ -368,7 +426,8 @@ fn save_copy_item(app: &AppHandle, state: &Arc<AppState>, idx: usize) -> Result<
     let copy_path = generate_copy_path(&orig_path);
     match write_file_atomic(app, state, &copy_path, &eff.processed, &eff.encoding, &cfg) {
         Ok(out_enc) => {
-            let mut entry = make_entry(Path::new(&copy_path)).ok_or_else(|| "副本状态读取失败".to_string())?;
+            let mut entry =
+                make_entry(Path::new(&copy_path)).ok_or_else(|| "副本状态读取失败".to_string())?;
             entry.is_copy = true;
             entry.orig_path = Some(orig_path.clone());
             entry.status = "processed".into();
@@ -393,7 +452,11 @@ fn save_copy_item(app: &AppHandle, state: &Arc<AppState>, idx: usize) -> Result<
                     f.status_detail = Some(format!("副本写入失败: {}", e.message));
                 }
             }
-            state.log_line(app, "ERROR", &format!("写入失败: {} ({})", orig_path, e.message));
+            state.log_line(
+                app,
+                "ERROR",
+                &format!("写入失败: {} ({})", orig_path, e.message),
+            );
             Err(e.message)
         }
     }
@@ -403,10 +466,21 @@ fn overwrite_item(app: &AppHandle, state: &Arc<AppState>, idx: usize) -> Result<
     let eff = ensure_processed(app, state, idx).map_err(|e| e.message.clone())?;
     let orig_path = {
         let files = state.files.read();
-        files.get(idx).ok_or_else(|| "索引无效".to_string())?.path.clone()
+        files
+            .get(idx)
+            .ok_or_else(|| "索引无效".to_string())?
+            .path
+            .clone()
     };
     if !backup_original(app, state, &orig_path) {
-        state.log_line(app, "WARN", &format!("已跳过覆盖（原文件备份失败，安全起见不覆盖）: {}", orig_path));
+        state.log_line(
+            app,
+            "WARN",
+            &format!(
+                "已跳过覆盖（原文件备份失败，安全起见不覆盖）: {}",
+                orig_path
+            ),
+        );
         return Err("备份失败".into());
     }
     let cfg = state.config.read().clone();
@@ -440,7 +514,10 @@ fn overwrite_item(app: &AppHandle, state: &Arc<AppState>, idx: usize) -> Result<
             state.log_line(
                 app,
                 "SUCCESS",
-                &format!("已覆盖: {}（原文件已备份至 .fmg_bak{}）", orig_path, transcode),
+                &format!(
+                    "已覆盖: {}（原文件已备份至 .fmg_bak{}）",
+                    orig_path, transcode
+                ),
             );
             Ok(())
         }
@@ -452,7 +529,11 @@ fn overwrite_item(app: &AppHandle, state: &Arc<AppState>, idx: usize) -> Result<
                     f.status_detail = Some(format!("覆盖写入失败: {}", e.message));
                 }
             }
-            state.log_line(app, "ERROR", &format!("覆盖失败: {} ({})", orig_path, e.message));
+            state.log_line(
+                app,
+                "ERROR",
+                &format!("覆盖失败: {} ({})", orig_path, e.message),
+            );
             Err(e.message)
         }
     }
@@ -506,7 +587,11 @@ pub fn run_batch(
             "{}: {} 个{}",
             title,
             total,
-            if start_idx > 0 { format!("（续传，从 {} 开始）", start_idx + 1) } else { String::new() }
+            if start_idx > 0 {
+                format!("（续传，从 {} 开始）", start_idx + 1)
+            } else {
+                String::new()
+            }
         ),
     );
     write_snapshot(state, &title, start_idx, total, "", &sel);
@@ -528,7 +613,15 @@ pub fn run_batch(
         if ctl.is_paused() {
             if !paused_emitted {
                 paused_emitted = true;
-                sink.emit_ser("batch://progress", &BatchProgress { done: idx, total, eta_ms: 0, paused: true });
+                sink.emit_ser(
+                    "batch://progress",
+                    &BatchProgress {
+                        done: idx,
+                        total,
+                        eta_ms: 0,
+                        paused: true,
+                    },
+                );
             }
             thread::sleep(Duration::from_millis(50));
             continue;
@@ -540,7 +633,15 @@ pub fn run_batch(
         let fi = sel[idx];
         let info = {
             let files = state.files.read();
-            files.get(fi).map(|f| (f.path.clone(), f.name.clone(), f.is_copy, f.status.clone(), f.is_scanned()))
+            files.get(fi).map(|f| {
+                (
+                    f.path.clone(),
+                    f.name.clone(),
+                    f.is_copy,
+                    f.status.clone(),
+                    f.is_scanned(),
+                )
+            })
         };
         match info {
             Some((path, name, is_copy, status, scanned)) => {
@@ -563,7 +664,12 @@ pub fn run_batch(
                             });
                             sink.emit_ser(
                                 "batch://item",
-                                &BatchItemEvent { name, status: "ok".into(), elapsed_ms: Some(elapsed), reason: None },
+                                &BatchItemEvent {
+                                    name,
+                                    status: "ok".into(),
+                                    elapsed_ms: Some(elapsed),
+                                    reason: None,
+                                },
                             );
                         }
                         Err(msg) => {
@@ -579,13 +685,21 @@ pub fn run_batch(
                                     name,
                                     status: "fail".into(),
                                     elapsed_ms: Some(elapsed),
-                                    reason: Some(if msg.is_empty() { op.reason_fail().to_string() } else { msg }),
+                                    reason: Some(if msg.is_empty() {
+                                        op.reason_fail().to_string()
+                                    } else {
+                                        msg
+                                    }),
                                 },
                             );
                         }
                     }
                 } else {
-                    let reason = if is_copy { "副本文件".to_string() } else { "未扫描/无需处理".to_string() };
+                    let reason = if is_copy {
+                        "副本文件".to_string()
+                    } else {
+                        "未扫描/无需处理".to_string()
+                    };
                     results.push(BatchResultItem {
                         path: path.clone(),
                         action: action.clone(),
@@ -594,7 +708,12 @@ pub fn run_batch(
                     });
                     sink.emit_ser(
                         "batch://item",
-                        &BatchItemEvent { name, status: "skip".into(), elapsed_ms: None, reason: Some(reason) },
+                        &BatchItemEvent {
+                            name,
+                            status: "skip".into(),
+                            elapsed_ms: None,
+                            reason: Some(reason),
+                        },
                     );
                 }
                 last_path = path;
@@ -602,7 +721,12 @@ pub fn run_batch(
             None => {
                 sink.emit_ser(
                     "batch://item",
-                    &BatchItemEvent { name: format!("#{}", fi), status: "skip".into(), elapsed_ms: None, reason: Some("索引无效".into()) },
+                    &BatchItemEvent {
+                        name: format!("#{}", fi),
+                        status: "skip".into(),
+                        elapsed_ms: None,
+                        reason: Some("索引无效".into()),
+                    },
                 );
             }
         }
@@ -618,7 +742,12 @@ pub fn run_batch(
             };
             sink.emit_ser(
                 "batch://progress",
-                &BatchProgress { done: idx, total, eta_ms: eta.max(0), paused: false },
+                &BatchProgress {
+                    done: idx,
+                    total,
+                    eta_ms: eta.max(0),
+                    paused: false,
+                },
             );
             last_progress = now;
         }
@@ -635,15 +764,25 @@ pub fn run_batch(
         .iter()
         .filter(|r| r.ok == "失败")
         .take(10)
-        .map(|r| Failure { path: r.path.clone(), reason: r.reason.clone() })
+        .map(|r| Failure {
+            path: r.path.clone(),
+            reason: r.reason.clone(),
+        })
         .collect();
 
     if stopped {
         // 停止：保存进度快照并清理残留临时文件
         write_snapshot(state, &title, idx, total, &last_path, &sel);
-        let pct = if total > 0 { (idx as f64 / total as f64 * 100.0).round() as i64 } else { 0 };
+        let pct = if total > 0 {
+            (idx as f64 / total as f64 * 100.0).round() as i64
+        } else {
+            0
+        };
         let snap_msg = if total > 0 {
-            format!("进度 {}/{}（{}%）已保存，重新打开工具可从中断处继续", idx, total, pct)
+            format!(
+                "进度 {}/{}（{}%）已保存，重新打开工具可从中断处继续",
+                idx, total, pct
+            )
         } else {
             "进度已保存至 batch_snapshot.json，重新打开可继续".to_string()
         };
@@ -701,7 +840,8 @@ pub fn export_report_csv(state: &Arc<AppState>, path: &str) -> AppResult<()> {
     }
     let mut bytes: Vec<u8> = vec![0xEF, 0xBB, 0xBF];
     bytes.extend_from_slice(lines.join("\r\n").as_bytes());
-    fs::write(path, &bytes).map_err(|e| AppError::fatal(codes::WRITE_FAIL, format!("导出失败: {}", e)))?;
+    fs::write(path, &bytes)
+        .map_err(|e| AppError::fatal(codes::WRITE_FAIL, format!("导出失败: {}", e)))?;
     Ok(())
 }
 
@@ -711,13 +851,17 @@ mod tests {
 
     #[test]
     fn copy_path_naming_and_conflict() {
-        let dir = std::env::temp_dir().join(format!("srtcleaner_batch_test_{}", rand::random::<u32>()));
+        let dir =
+            std::env::temp_dir().join(format!("srtcleaner_batch_test_{}", rand::random::<u32>()));
         let _ = fs::remove_dir_all(&dir);
         fs::create_dir_all(&dir).unwrap();
         let orig = dir.join("字幕.srt");
         fs::write(&orig, "x").unwrap();
         let c1 = generate_copy_path(orig.to_str().unwrap());
-        assert_eq!(Path::new(&c1).file_name().unwrap().to_str().unwrap(), "字幕_clean.srt");
+        assert_eq!(
+            Path::new(&c1).file_name().unwrap().to_str().unwrap(),
+            "字幕_clean.srt"
+        );
         fs::write(&c1, "x").unwrap();
         let c2 = generate_copy_path(orig.to_str().unwrap());
         assert!(c2.ends_with("字幕_clean(1).srt"), "{}", c2);
@@ -749,7 +893,8 @@ mod tests {
 
     #[test]
     fn snapshot_roundtrip_and_validation() {
-        let dir = std::env::temp_dir().join(format!("srtcleaner_snap_test_{}", rand::random::<u32>()));
+        let dir =
+            std::env::temp_dir().join(format!("srtcleaner_snap_test_{}", rand::random::<u32>()));
         let st = crate::state::AppState::new(crate::state::AppDirs {
             config_dir: dir.join("cfg"),
             log_dir: dir.join("log"),

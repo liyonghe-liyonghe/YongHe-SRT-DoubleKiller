@@ -1,0 +1,61 @@
+name: 预设请求（Preset request）
+description: 提议新的场景预设或改进内置预设
+title: "[preset] "
+labels: ["preset"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        预设格式见 `docs/presets.md` 与 `schema/srtpreset.schema.json`（schema v1）；提交 PR 请同时阅读 `.github/PRESET_SUBMISSION_TEMPLATE.md`。
+        内置预设改动需通过 `python bench/tune_presets.py --gate` 与 `python bench/verify_presets.py --gate`。
+  - type: input
+    id: preset_id
+    attributes:
+      label: 预设 id（小写连字符）
+      placeholder: "例如 short-drama / asr-repeat / my-scene"
+    validations:
+      required: true
+  - type: dropdown
+    id: kind
+    attributes:
+      label: 类型
+      options:
+        - 新增社区预设（presets/community/）
+        - 改进现有内置预设
+        - 报告现有预设效果不符描述
+    validations:
+      required: true
+  - type: textarea
+    id: scenario
+    attributes:
+      label: 适用场景与不适用场景
+    validations:
+      required: true
+  - type: textarea
+    id: rules
+    attributes:
+      label: 建议规则参数（与默认差异）
+      description: 只允许 CleanRules 字段（exact / time_overlap / consecutive / char_repeat / symbols_enabled / symbols / append_spaces / keep_repeats / bind... 详见 docs/presets.md）
+      placeholder: |
+        time_overlap: false
+        keep_repeats: 2
+        append_spaces: false
+        ...
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: 参数依据 / 对照数据
+      description: 在哪些语料上试过、条目级 Precision/Recall、clean-control 误改情况（如有 benchmark 记录请附）
+    validations:
+      required: true
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: 自查
+      options:
+        - label: 已运行 `srtkiller presets validate`（对预设文件）
+          required: false
+        - label: 已知预设只做本地文件导入，不涉及联网下载
+          required: true

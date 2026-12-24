@@ -8,12 +8,12 @@
 mod presets;
 mod watch;
 
+use serde::Serialize;
 use srtkiller_core::encoding::decode_with_detection;
 use srtkiller_core::pipeline::{
     analyze_file, apply_batch, scan_files_detailed, CleanOutcome, CoreError, OutMode,
 };
 use srtkiller_core::rules::CleanRules;
-use serde::Serialize;
 use std::collections::HashSet;
 use std::fs;
 use std::path::PathBuf;
@@ -111,7 +111,9 @@ fn usage_text(cmd: Option<Cmd>) -> &'static str {
 
 fn next_val(norm: &[String], i: &mut usize, flag: &str) -> Result<String, String> {
     *i += 1;
-    norm.get(*i).cloned().ok_or_else(|| format!("参数 {} 缺少取值", flag))
+    norm.get(*i)
+        .cloned()
+        .ok_or_else(|| format!("参数 {} 缺少取值", flag))
 }
 
 fn parse_args(args: &[String], cmd: Cmd) -> Result<Options, String> {
@@ -157,7 +159,9 @@ fn parse_args(args: &[String], cmd: Cmd) -> Result<Options, String> {
             "--log-file" => o.log_file = Some(next_val(&norm, &mut i, "--log-file")?),
             "--jobs" => {
                 let v = next_val(&norm, &mut i, "--jobs")?;
-                let n: usize = v.parse().map_err(|_| format!("--jobs 需要正整数，收到: {}", v))?;
+                let n: usize = v
+                    .parse()
+                    .map_err(|_| format!("--jobs 需要正整数，收到: {}", v))?;
                 if n < 1 {
                     return Err("--jobs 必须 >= 1".into());
                 }
@@ -165,7 +169,9 @@ fn parse_args(args: &[String], cmd: Cmd) -> Result<Options, String> {
             }
             "--keep-repeats" => {
                 let v = next_val(&norm, &mut i, "--keep-repeats")?;
-                let n: i64 = v.parse().map_err(|_| format!("--keep-repeats 需要 0..=10 的整数，收到: {}", v))?;
+                let n: i64 = v
+                    .parse()
+                    .map_err(|_| format!("--keep-repeats 需要 0..=10 的整数，收到: {}", v))?;
                 if !(0..=10).contains(&n) {
                     return Err(format!("--keep-repeats 超出范围 0..=10: {}", n));
                 }
@@ -173,7 +179,9 @@ fn parse_args(args: &[String], cmd: Cmd) -> Result<Options, String> {
             }
             "--debounce-ms" => {
                 let v = next_val(&norm, &mut i, "--debounce-ms")?;
-                o.debounce_ms = v.parse().map_err(|_| format!("--debounce-ms 需要非负整数，收到: {}", v))?;
+                o.debounce_ms = v
+                    .parse()
+                    .map_err(|_| format!("--debounce-ms 需要非负整数，收到: {}", v))?;
             }
             other if other.starts_with('-') && other != "-" => {
                 return Err(format!("未知参数: {}（{}）", other, usage_text(Some(cmd))));
@@ -398,7 +406,13 @@ fn cmd_scan(o: &Options) -> i32 {
             }
         }
     }
-    let doc = ScanDoc { tool: TOOL_NAME, version: VERSION, command: "scan", files, summary };
+    let doc = ScanDoc {
+        tool: TOOL_NAME,
+        version: VERSION,
+        command: "scan",
+        files,
+        summary,
+    };
     if o.json {
         println!("{}", serde_json::to_string_pretty(&doc).unwrap());
     } else if !o.quiet {
@@ -409,7 +423,14 @@ fn cmd_scan(o: &Options) -> i32 {
                 let tag = if f.modified { "需清理" } else { "无改动" };
                 println!(
                     "[{}] {} | entries={} changed={} overlaps={} consecutives={} enc={} format={}",
-                    tag, f.path, f.entries, f.changed_entries, f.overlaps, f.consecutives, f.encoding, f.format
+                    tag,
+                    f.path,
+                    f.entries,
+                    f.changed_entries,
+                    f.overlaps,
+                    f.consecutives,
+                    f.encoding,
+                    f.format
                 );
             }
         }
@@ -492,7 +513,11 @@ fn report_items(outcomes: &[CleanOutcome]) -> Vec<ReportItem> {
         .map(|o| ReportItem {
             path: o.input.clone(),
             action: o.action.clone(),
-            ok: if o.ok { "成功".into() } else { "失败".into() },
+            ok: if o.ok {
+                "成功".into()
+            } else {
+                "失败".into()
+            },
             reason: o.reason.clone(),
             output: o.output.clone(),
             format: o.format.clone(),
@@ -514,11 +539,17 @@ fn csv_cell(s: &str) -> String {
     }
 }
 
-fn write_report(path: &str, format: &str, outcomes: &[CleanOutcome], o: &Options) -> Result<(), String> {
+fn write_report(
+    path: &str,
+    format: &str,
+    outcomes: &[CleanOutcome],
+    o: &Options,
+) -> Result<(), String> {
     let p = PathBuf::from(path);
     if let Some(parent) = p.parent() {
         if !parent.as_os_str().is_empty() {
-            fs::create_dir_all(parent).map_err(|e| format!("创建报告目录失败 {}: {}", parent.display(), e))?;
+            fs::create_dir_all(parent)
+                .map_err(|e| format!("创建报告目录失败 {}: {}", parent.display(), e))?;
         }
     }
     if format == "csv" {
@@ -577,10 +608,16 @@ fn resolve_out_mode(o: &Options) -> Result<OutMode, String> {
             Ok(OutMode::Overwrite)
         }
         "out-dir" => {
-            let d = o.out_dir.as_ref().ok_or_else(|| "--out out-dir 必须同时提供 --out-dir <目录>".to_string())?;
+            let d = o
+                .out_dir
+                .as_ref()
+                .ok_or_else(|| "--out out-dir 必须同时提供 --out-dir <目录>".to_string())?;
             Ok(OutMode::OutDir(PathBuf::from(d)))
         }
-        other => Err(format!("--out 取值非法: {}（允许 copy | overwrite | out-dir）", other)),
+        other => Err(format!(
+            "--out 取值非法: {}（允许 copy | overwrite | out-dir）",
+            other
+        )),
     }
 }
 
@@ -590,7 +627,10 @@ fn cmd_clean(o: &Options) -> i32 {
         return EXIT_USAGE;
     }
     if o.report_format != "json" && o.report_format != "csv" {
-        eprintln!("--report-format 取值非法: {}（允许 json | csv）", o.report_format);
+        eprintln!(
+            "--report-format 取值非法: {}（允许 json | csv）",
+            o.report_format
+        );
         return EXIT_USAGE;
     }
     let rules = match build_rules(o) {
@@ -642,8 +682,14 @@ fn cmd_clean(o: &Options) -> i32 {
             if it.ok {
                 println!(
                     "[成功] {} {} -> {} | entries={} changed={} encoding={}->{} {:.2}ms",
-                    it.action, it.input, it.output, it.entries, it.changed_entries,
-                    it.encoding_in, it.encoding_out, it.elapsed_ms
+                    it.action,
+                    it.input,
+                    it.output,
+                    it.entries,
+                    it.changed_entries,
+                    it.encoding_in,
+                    it.encoding_out,
+                    it.elapsed_ms
                 );
             } else {
                 println!("[失败] {} {} | {}", it.action, it.input, it.reason);
@@ -792,13 +838,18 @@ fn cmd_presets(o: &Options) -> i32 {
             match srtkiller_core::preset::parse_preset_bytes(&bytes, VERSION) {
                 Ok(p) => {
                     if o.json {
-                        println!("{}", serde_json::json!({
-                            "valid": true, "id": p.id, "version": p.version,
-                            "minAppVersion": p.min_app_version, "rules": p.rules
-                        }));
+                        println!(
+                            "{}",
+                            serde_json::json!({
+                                "valid": true, "id": p.id, "version": p.version,
+                                "minAppVersion": p.min_app_version, "rules": p.rules
+                            })
+                        );
                     } else {
-                        println!("VALID: id={} version={} minAppVersion={} rules.keep_repeats={}",
-                            p.id, p.version, p.min_app_version, p.rules.keep_repeats);
+                        println!(
+                            "VALID: id={} version={} minAppVersion={} rules.keep_repeats={}",
+                            p.id, p.version, p.min_app_version, p.rules.keep_repeats
+                        );
                     }
                     EXIT_OK
                 }

@@ -1,7 +1,9 @@
 //! watch-folder 守护：notify 事件 + 防抖 + 写入稳定判定 + 忽略规则 + JSONL 日志 + 优雅退出。
 use crate::{WatchConfig, EXIT_OK, EXIT_WATCH_FATAL, TOOL_NAME, VERSION};
 use notify::{Event, EventKind, Watcher};
-use srtkiller_core::pipeline::{clean_file, fnv1a64_hex, scan_files_detailed, CleanOutcome, OutMode};
+use srtkiller_core::pipeline::{
+    clean_file, fnv1a64_hex, scan_files_detailed, CleanOutcome, OutMode,
+};
 use srtkiller_core::rules::CleanRules;
 use std::collections::HashMap;
 use std::fs::{self, File, OpenOptions};
@@ -17,7 +19,10 @@ static STOP: AtomicBool = AtomicBool::new(false);
 fn install_signal_handler() {
     #[link(name = "kernel32")]
     extern "system" {
-        fn SetConsoleCtrlHandler(handler: Option<unsafe extern "system" fn(u32) -> i32>, add: i32) -> i32;
+        fn SetConsoleCtrlHandler(
+            handler: Option<unsafe extern "system" fn(u32) -> i32>,
+            add: i32,
+        ) -> i32;
     }
     unsafe extern "system" fn ctrl_handler(_ctrl_type: u32) -> i32 {
         STOP.store(true, Ordering::SeqCst);
@@ -62,7 +67,10 @@ fn is_temp_name(name: &str) -> bool {
 
 /// `a_clean.srt` 与 `a_clean(1).srt` 均视为本工具产物（自身产物不触发递归清理）。
 fn is_clean_copy_name(name: &str) -> bool {
-    let stem = Path::new(name).file_stem().and_then(|s| s.to_str()).unwrap_or("");
+    let stem = Path::new(name)
+        .file_stem()
+        .and_then(|s| s.to_str())
+        .unwrap_or("");
     if stem.ends_with("_clean") {
         return true;
     }
@@ -303,8 +311,16 @@ pub fn run(cfg: WatchConfig) -> i32 {
                     continue;
                 }
             };
-            if process_with_retry(&it.path, Some(&it.root), &out_mode, &cfg.rules, &mut logger, &hash, size)
-                .is_some()
+            if process_with_retry(
+                &it.path,
+                Some(&it.root),
+                &out_mode,
+                &cfg.rules,
+                &mut logger,
+                &hash,
+                size,
+            )
+            .is_some()
             {
                 processed += 1;
             }
@@ -349,29 +365,25 @@ pub fn run(cfg: WatchConfig) -> i32 {
         // 1) 收取事件（最多 64 条，避免事件洪泛饿死稳定轮询）
         for _ in 0..64 {
             match rx.recv_timeout(Duration::from_millis(20)) {
-                Ok(Ok(event)) => {
-                    match event.kind {
-                        EventKind::Remove(_) => {
-                            for p in &event.paths {
-                                pending.remove(p);
-                            }
-                        }
-                        _ => {
-                            for p in &event.paths {
-                                if !p.is_file() || should_ignore(p, out_dir_ignore.as_deref()) {
-                                    continue;
-                                }
-                                pending
-                                    .entry(p.clone())
-                                    .or_insert_with(|| Pending {
-                                        first_seen: Instant::now(),
-                                        last_sig: None,
-                                        stable_polls: 0,
-                                    });
-                            }
+                Ok(Ok(event)) => match event.kind {
+                    EventKind::Remove(_) => {
+                        for p in &event.paths {
+                            pending.remove(p);
                         }
                     }
-                }
+                    _ => {
+                        for p in &event.paths {
+                            if !p.is_file() || should_ignore(p, out_dir_ignore.as_deref()) {
+                                continue;
+                            }
+                            pending.entry(p.clone()).or_insert_with(|| Pending {
+                                first_seen: Instant::now(),
+                                last_sig: None,
+                                stable_polls: 0,
+                            });
+                        }
+                    }
+                },
                 Ok(Err(_)) => {}
                 Err(std::sync::mpsc::RecvTimeoutError::Timeout) => break,
                 Err(std::sync::mpsc::RecvTimeoutError::Disconnected) => break,
@@ -389,14 +401,18 @@ pub fn run(cfg: WatchConfig) -> i32 {
                             continue;
                         }
                     };
-                    let sig = (meta.len(), meta.modified().unwrap_or(SystemTime::UNIX_EPOCH));
+                    let sig = (
+                        meta.len(),
+                        meta.modified().unwrap_or(SystemTime::UNIX_EPOCH),
+                    );
                     if p.last_sig == Some(sig) {
                         p.stable_polls = p.stable_polls.saturating_add(1);
                     } else {
                         p.last_sig = Some(sig);
                         p.stable_polls = 0;
                     }
-                    let due = p.first_seen.elapsed() >= Duration::from_millis(cfg.debounce_ms.max(1))
+                    let due = p.first_seen.elapsed()
+                        >= Duration::from_millis(cfg.debounce_ms.max(1))
                         && p.stable_polls >= 1;
                     (due, p.first_seen)
                 }
@@ -412,7 +428,9 @@ pub fn run(cfg: WatchConfig) -> i32 {
             // 读取后复核：若期间又被改写，等待下一轮稳定
             let meta_after = fs::metadata(&path).ok();
             let sig_before = pending.get(&path).and_then(|p| p.last_sig);
-            let sig_after = meta_after.as_ref().map(|m| (m.len(), m.modified().unwrap_or(SystemTime::UNIX_EPOCH)));
+            let sig_after = meta_after
+                .as_ref()
+                .map(|m| (m.len(), m.modified().unwrap_or(SystemTime::UNIX_EPOCH)));
             if sig_before.is_some() && sig_before != sig_after {
                 continue;
             }

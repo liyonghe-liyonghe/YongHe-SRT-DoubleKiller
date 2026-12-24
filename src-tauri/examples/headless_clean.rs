@@ -3,6 +3,7 @@
 //! 用法：headless_clean <输入文件或目录...> --out-dir <输出目录> [--recursive] [--json]
 //! 退出码：0 成功；2 用法错误；3 读写/处理失败。
 use regex::Regex;
+use serde::Serialize;
 use srt_cleaner_lib::core::duplicate::{detect_consecutive, detect_time_overlap};
 use srt_cleaner_lib::core::encoding::{decode_with_detection, encode_text, EncodeOptions};
 use srt_cleaner_lib::core::parsers::{
@@ -11,7 +12,6 @@ use srt_cleaner_lib::core::parsers::{
 use srt_cleaner_lib::core::process::process_subtitle_text;
 use srt_cleaner_lib::services::analyze::make_process_config;
 use srt_cleaner_lib::services::config::Config;
-use serde::Serialize;
 use std::collections::HashMap;
 use std::fs;
 use std::path::{Path, PathBuf};
@@ -102,7 +102,12 @@ fn output_entry_texts(text: &str, fmt: &str) -> Vec<String> {
     }
 }
 
-fn run_one(input: &Path, out_dir: &Path, cfg: &Config, format_override: Option<&str>) -> Result<FileResult, String> {
+fn run_one(
+    input: &Path,
+    out_dir: &Path,
+    cfg: &Config,
+    format_override: Option<&str>,
+) -> Result<FileResult, String> {
     let t0 = Instant::now();
     let input_s = input.to_string_lossy().to_string();
     let fmt = match format_override {
@@ -114,12 +119,18 @@ fn run_one(input: &Path, out_dir: &Path, cfg: &Config, format_override: Option<&
     let pcfg = make_process_config(cfg, HashMap::new());
     let out = process_subtitle_text(&text, &fmt, &pcfg);
     let overlap_pairs: Vec<[usize; 2]> = if cfg.time_overlap {
-        detect_time_overlap(&out.entries).into_iter().map(|o| [o.a, o.b]).collect()
+        detect_time_overlap(&out.entries)
+            .into_iter()
+            .map(|o| [o.a, o.b])
+            .collect()
     } else {
         Vec::new()
     };
     let consecutive_pairs: Vec<[usize; 2]> = if cfg.consecutive {
-        detect_consecutive(&out.entries).into_iter().map(|o| [o.a, o.b]).collect()
+        detect_consecutive(&out.entries)
+            .into_iter()
+            .map(|o| [o.a, o.b])
+            .collect()
     } else {
         Vec::new()
     };
@@ -129,7 +140,9 @@ fn run_one(input: &Path, out_dir: &Path, cfg: &Config, format_override: Option<&
     let mut out_text = out.text.clone();
     if cfg.append_spaces {
         // 与 services/batch.rs write_with_target 一致：写入时统一清除行尾空白
-        out_text = TRAILING_WS_MULTILINE.replace_all(&out_text, "").into_owned();
+        out_text = TRAILING_WS_MULTILINE
+            .replace_all(&out_text, "")
+            .into_owned();
     }
     let opts = EncodeOptions {
         target_encoding: &cfg.target_encoding,
@@ -138,7 +151,8 @@ fn run_one(input: &Path, out_dir: &Path, cfg: &Config, format_override: Option<&
         force_utf8_no_bom: cfg.force_utf8_no_bom,
     };
     let (out_bytes, out_enc) = encode_text(&out_text, &opts);
-    fs::create_dir_all(out_dir).map_err(|e| format!("创建输出目录失败 {}: {}", out_dir.display(), e))?;
+    fs::create_dir_all(out_dir)
+        .map_err(|e| format!("创建输出目录失败 {}: {}", out_dir.display(), e))?;
     let out_path = out_dir.join(input.file_name().unwrap_or_default());
     fs::write(&out_path, &out_bytes)
         .map_err(|e| format!("写入失败 {}: {}", out_path.display(), e))?;

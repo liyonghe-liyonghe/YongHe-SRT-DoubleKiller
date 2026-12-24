@@ -35,7 +35,11 @@ pub struct UndoState {
 
 impl Default for UndoState {
     fn default() -> Self {
-        Self { history: Vec::new(), redo: Vec::new(), last_ts: 0 }
+        Self {
+            history: Vec::new(),
+            redo: Vec::new(),
+            last_ts: 0,
+        }
     }
 }
 
@@ -106,7 +110,8 @@ fn join_ext(base: &str, ext: &str) -> String {
 #[cfg(windows)]
 fn drive_prefix(path: &str) -> Option<String> {
     let b = path.as_bytes();
-    if b.len() >= 3 && b[0].is_ascii_alphabetic() && b[1] == b':' && (b[2] == b'\\' || b[2] == b'/') {
+    if b.len() >= 3 && b[0].is_ascii_alphabetic() && b[1] == b':' && (b[2] == b'\\' || b[2] == b'/')
+    {
         Some(format!("{}:", (b[0] as char).to_ascii_uppercase()))
     } else {
         None
@@ -115,11 +120,19 @@ fn drive_prefix(path: &str) -> Option<String> {
 
 #[cfg(windows)]
 fn set_hidden_system(path: &Path) {
-    let _ = Command::new("attrib").arg("+h").arg("+s").arg(path).status();
+    let _ = Command::new("attrib")
+        .arg("+h")
+        .arg("+s")
+        .arg(path)
+        .status();
 }
 
 /// 软删除核心：返回 (ok, UndoItem 可选, fallback 是否走系统回收站)
-fn soft_delete_core(app: &AppHandle, state: &Arc<AppState>, path: &str) -> (bool, Option<UndoItem>, bool) {
+fn soft_delete_core(
+    app: &AppHandle,
+    state: &Arc<AppState>,
+    path: &str,
+) -> (bool, Option<UndoItem>, bool) {
     #[cfg(windows)]
     {
         if let Some(drive) = drive_prefix(path) {
@@ -136,9 +149,16 @@ fn soft_delete_core(app: &AppHandle, state: &Arc<AppState>, path: &str) -> (bool
                 let _ = fs::create_dir_all(parent);
             }
             if trash_path.exists() {
-                let fname = trash_path.file_name().and_then(|s| s.to_str()).unwrap_or("file").to_string();
+                let fname = trash_path
+                    .file_name()
+                    .and_then(|s| s.to_str())
+                    .unwrap_or("file")
+                    .to_string();
                 let (base, ext) = split_file_name(&fname);
-                let parent = trash_path.parent().map(|p| p.to_path_buf()).unwrap_or_else(|| trash_root.clone());
+                let parent = trash_path
+                    .parent()
+                    .map(|p| p.to_path_buf())
+                    .unwrap_or_else(|| trash_root.clone());
                 let mut cnt = 0usize;
                 loop {
                     cnt += 1;
@@ -154,7 +174,10 @@ fn soft_delete_core(app: &AppHandle, state: &Arc<AppState>, path: &str) -> (bool
                     state.log_line(app, "SUCCESS", &format!("已删除(软): {}", path));
                     return (
                         true,
-                        Some(UndoItem { orig_path: path.to_string(), trash_path: trash_path.to_string_lossy().to_string() }),
+                        Some(UndoItem {
+                            orig_path: path.to_string(),
+                            trash_path: trash_path.to_string_lossy().to_string(),
+                        }),
                         false,
                     );
                 }
@@ -172,10 +195,19 @@ fn soft_delete_core(app: &AppHandle, state: &Arc<AppState>, path: &str) -> (bool
     }
 }
 
-fn recycle_delete(app: &AppHandle, state: &Arc<AppState>, path: &str, reason: &str) -> (bool, Option<UndoItem>, bool) {
+fn recycle_delete(
+    app: &AppHandle,
+    state: &Arc<AppState>,
+    path: &str,
+    reason: &str,
+) -> (bool, Option<UndoItem>, bool) {
     match trash::delete(path) {
         Ok(_) => {
-            state.log_line(app, "WARN", &format!("已移入回收站: {} 原因: {}", path, reason));
+            state.log_line(
+                app,
+                "WARN",
+                &format!("已移入回收站: {} 原因: {}", path, reason),
+            );
             (true, None, true)
         }
         Err(e) => {
@@ -217,7 +249,11 @@ fn undo_flags(state: &Arc<AppState>) -> (bool, bool) {
 }
 
 /// 批量删除：作为单个撤销单元；仅成功软删除（可还原）的条目入撤销栈
-pub fn delete_files(app: &AppHandle, state: &Arc<AppState>, mut idxs: Vec<usize>) -> MutationOutcome {
+pub fn delete_files(
+    app: &AppHandle,
+    state: &Arc<AppState>,
+    mut idxs: Vec<usize>,
+) -> MutationOutcome {
     idxs.sort_unstable();
     idxs.dedup();
     idxs.sort_unstable_by(|a, b| b.cmp(a));
@@ -287,45 +323,87 @@ fn update_entry_path(state: &Arc<AppState>, old_path: &str, new_path: &str) -> b
     false
 }
 
-pub fn rename_file(app: &AppHandle, state: &Arc<AppState>, idx: usize, new_name: &str) -> AppResult<MutationOutcome> {
+pub fn rename_file(
+    app: &AppHandle,
+    state: &Arc<AppState>,
+    idx: usize,
+    new_name: &str,
+) -> AppResult<MutationOutcome> {
     let (old_path, old_name) = {
         let files = state.files.read();
-        let f = files.get(idx).ok_or_else(|| AppError::recoverable("E_INDEX", "文件索引无效"))?;
+        let f = files
+            .get(idx)
+            .ok_or_else(|| AppError::recoverable("E_INDEX", "文件索引无效"))?;
         (f.path.clone(), f.name.clone())
     };
     if new_name.is_empty() || new_name == old_name {
         let (ua, ra) = undo_flags(state);
-        return Ok(MutationOutcome { files: state.files_meta(), toast: String::new(), undo_available: ua, redo_available: ra });
+        return Ok(MutationOutcome {
+            files: state.files_meta(),
+            toast: String::new(),
+            undo_available: ua,
+            redo_available: ra,
+        });
     }
     if !is_valid_file_name(new_name) {
-        return Err(AppError::recoverable("E_FILENAME", "文件名非法（含非法字符/保留名/结尾空格）"));
+        return Err(AppError::recoverable(
+            "E_FILENAME",
+            "文件名非法（含非法字符/保留名/结尾空格）",
+        ));
     }
-    let folder = Path::new(&old_path).parent().map(|p| p.to_path_buf()).unwrap_or_default();
+    let folder = Path::new(&old_path)
+        .parent()
+        .map(|p| p.to_path_buf())
+        .unwrap_or_default();
     let new_path = folder.join(new_name);
     if new_path.exists() {
         return Err(AppError::recoverable("E_EXISTS", "目标文件已存在"));
     }
     if let Err(e) = fs::rename(&old_path, &new_path) {
         state.log_line(app, "ERROR", &format!("重命名失败: {}", e));
-        return Err(AppError::recoverable("E_RENAME", format!("重命名失败: {}", e)));
+        return Err(AppError::recoverable(
+            "E_RENAME",
+            format!("重命名失败: {}", e),
+        ));
     }
     let new_path_s = new_path.to_string_lossy().to_string();
     update_entry_path(state, &old_path, &new_path_s);
     {
         let mut u = state.undo.lock();
-        push_undo(&mut u, UndoOp::Rename { orig_path: old_path, new_path: new_path_s.clone() });
+        push_undo(
+            &mut u,
+            UndoOp::Rename {
+                orig_path: old_path,
+                new_path: new_path_s.clone(),
+            },
+        );
     }
     state.log_line(app, "SUCCESS", &format!("重命名: {}", new_path_s));
     let (ua, ra) = undo_flags(state);
-    Ok(MutationOutcome { files: state.files_meta(), toast: String::new(), undo_available: ua, redo_available: ra })
+    Ok(MutationOutcome {
+        files: state.files_meta(),
+        toast: String::new(),
+        undo_available: ua,
+        redo_available: ra,
+    })
 }
 
 fn result_with(state: &Arc<AppState>, toast: String, conflict: Option<ConflictInfo>) -> UndoResult {
     let (ua, ra) = undo_flags(state);
-    UndoResult { files: state.files_meta(), toast, conflict, undo_available: ua, redo_available: ra }
+    UndoResult {
+        files: state.files_meta(),
+        toast,
+        conflict,
+        undo_available: ua,
+        redo_available: ra,
+    }
 }
 
-pub fn undo_last(app: &AppHandle, state: &Arc<AppState>, conflict_resolution: Option<String>) -> UndoResult {
+pub fn undo_last(
+    app: &AppHandle,
+    state: &Arc<AppState>,
+    conflict_resolution: Option<String>,
+) -> UndoResult {
     let top = {
         let mut u = state.undo.lock();
         if u.history.is_empty() {
@@ -370,7 +448,12 @@ pub fn undo_last(app: &AppHandle, state: &Arc<AppState>, conflict_resolution: Op
                             Ok(_) => {
                                 let mut u = state.undo.lock();
                                 pop_undo(&mut u);
-                                push_redo(&mut u, UndoOp::Delete { items: items.clone() });
+                                push_redo(
+                                    &mut u,
+                                    UndoOp::Delete {
+                                        items: items.clone(),
+                                    },
+                                );
                                 drop(u);
                                 state.log_line(app, "SUCCESS", "撤销成功(覆盖)");
                                 return result_with(state, "撤销成功 (Ctrl+Y 可重做)".into(), None);
@@ -391,7 +474,12 @@ pub fn undo_last(app: &AppHandle, state: &Arc<AppState>, conflict_resolution: Op
                             Ok(_) => {
                                 let mut u = state.undo.lock();
                                 pop_undo(&mut u);
-                                push_redo(&mut u, UndoOp::Delete { items: items.clone() });
+                                push_redo(
+                                    &mut u,
+                                    UndoOp::Delete {
+                                        items: items.clone(),
+                                    },
+                                );
                                 drop(u);
                                 state.log_line(app, "SUCCESS", "撤销成功(重命名)");
                                 return result_with(state, "撤销成功 (Ctrl+Y 可重做)".into(), None);
@@ -435,14 +523,23 @@ pub fn undo_last(app: &AppHandle, state: &Arc<AppState>, conflict_resolution: Op
                     }
                     Err(e) => {
                         fail_cnt += 1;
-                        state.log_line(app, "ERROR", &format!("撤销失败: {} ({})", it.orig_path, e));
+                        state.log_line(
+                            app,
+                            "ERROR",
+                            &format!("撤销失败: {} ({})", it.orig_path, e),
+                        );
                     }
                 }
             }
             {
                 let mut u = state.undo.lock();
                 pop_undo(&mut u);
-                push_redo(&mut u, UndoOp::Delete { items: items.clone() });
+                push_redo(
+                    &mut u,
+                    UndoOp::Delete {
+                        items: items.clone(),
+                    },
+                );
             }
             let mut toast = format!("撤销完成: 恢复 {} 个", ok_cnt);
             if fail_cnt > 0 {
@@ -451,13 +548,22 @@ pub fn undo_last(app: &AppHandle, state: &Arc<AppState>, conflict_resolution: Op
             toast.push_str(" (Ctrl+Y 可重做)");
             result_with(state, toast, None)
         }
-        UndoOp::Rename { orig_path, new_path } => match fs::rename(&new_path, &orig_path) {
+        UndoOp::Rename {
+            orig_path,
+            new_path,
+        } => match fs::rename(&new_path, &orig_path) {
             Ok(_) => {
                 update_entry_path(state, &new_path, &orig_path);
                 {
                     let mut u = state.undo.lock();
                     pop_undo(&mut u);
-                    push_redo(&mut u, UndoOp::Rename { orig_path, new_path });
+                    push_redo(
+                        &mut u,
+                        UndoOp::Rename {
+                            orig_path,
+                            new_path,
+                        },
+                    );
                 }
                 state.log_line(app, "SUCCESS", "撤销重命名成功");
                 result_with(state, "撤销成功 (Ctrl+Y 可重做)".into(), None)
@@ -504,7 +610,11 @@ pub fn redo_last(app: &AppHandle, state: &Arc<AppState>) -> UndoResult {
                     }
                     Err(e) => {
                         fail_cnt += 1;
-                        state.log_line(app, "ERROR", &format!("重做删除失败: {} ({})", restore_path, e));
+                        state.log_line(
+                            app,
+                            "ERROR",
+                            &format!("重做删除失败: {} ({})", restore_path, e),
+                        );
                     }
                 }
             }
@@ -518,7 +628,10 @@ pub fn redo_last(app: &AppHandle, state: &Arc<AppState>) -> UndoResult {
             }
             result_with(state, toast, None)
         }
-        UndoOp::Rename { orig_path, new_path } => {
+        UndoOp::Rename {
+            orig_path,
+            new_path,
+        } => {
             if !Path::new(&orig_path).exists() {
                 return result_with(state, "原文件不存在，无法重做重命名".into(), None);
             }
@@ -530,7 +643,13 @@ pub fn redo_last(app: &AppHandle, state: &Arc<AppState>) -> UndoResult {
                     update_entry_path(state, &orig_path, &new_path);
                     {
                         let mut u = state.undo.lock();
-                        push_undo(&mut u, UndoOp::Rename { orig_path, new_path: new_path.clone() });
+                        push_undo(
+                            &mut u,
+                            UndoOp::Rename {
+                                orig_path,
+                                new_path: new_path.clone(),
+                            },
+                        );
                     }
                     state.log_line(app, "SUCCESS", &format!("重做重命名成功: {}", new_path));
                     result_with(state, "重做成功".into(), None)

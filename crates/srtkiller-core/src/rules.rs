@@ -45,7 +45,11 @@ impl CleanRules {
     pub fn normalize(&mut self) -> Vec<String> {
         let mut repairs: Vec<String> = Vec::new();
         if !(0..=10).contains(&self.keep_repeats) {
-            let tag = if self.keep_repeats < 0 { "below_min" } else { "above_max" };
+            let tag = if self.keep_repeats < 0 {
+                "below_min"
+            } else {
+                "above_max"
+            };
             repairs.push(format!("keep_repeats({})", tag));
             self.keep_repeats = self.keep_repeats.clamp(0, 10);
         }
@@ -68,7 +72,10 @@ impl CleanRules {
     /// 严格校验（CLI 参数/预设文件校验用）：越界即报错，不静默修复。
     pub fn validate(&self) -> Result<(), String> {
         if !(0..=10).contains(&self.keep_repeats) {
-            return Err(format!("keep_repeats 必须在 0..=10 之间，实际为 {}", self.keep_repeats));
+            return Err(format!(
+                "keep_repeats 必须在 0..=10 之间，实际为 {}",
+                self.keep_repeats
+            ));
         }
         if !matches!(self.target_encoding.as_str(), "" | "utf8nobom" | "utf8bom") {
             return Err(format!(
@@ -136,5 +143,43 @@ mod tests {
         assert!(r.validate().is_err());
         r.keep_repeats = 2;
         assert!(r.validate().is_ok());
+    }
+}
+
+#[cfg(test)]
+mod stage4_tests {
+    use super::*;
+
+    #[test]
+    fn process_config_and_encode_options_mirror_fields() {
+        let mut r = CleanRules::default();
+        r.symbols = vec!["★".into()];
+        r.keep_repeats = 1;
+        r.append_spaces = false;
+        let pc = r.process_config();
+        assert_eq!(pc.keep_repeats, 1);
+        assert_eq!(pc.symbols, vec!["★".to_string()]);
+        assert!(!pc.append_spaces);
+        assert!(pc.review.is_empty());
+        let eo = r.encode_options("UTF-8-BOM");
+        assert_eq!(eo.orig_encoding, "UTF-8-BOM");
+        assert!(eo.force_utf8_no_bom);
+        r.keep_repeats = 3;
+        let pc2 = r.process_config_with_review(HashMap::from([(0, Review::Rejected)]));
+        assert_eq!(pc2.keep_repeats, 3);
+        assert_eq!(pc2.review.get(&0), Some(&Review::Rejected));
+    }
+
+    #[test]
+    fn serialize_flat_shape_and_partial_deserialize_defaults() {
+        let v = serde_json::to_value(CleanRules::default()).unwrap();
+        assert_eq!(v["keep_repeats"], 2);
+        assert!(v["exact"].as_bool().unwrap());
+        assert!(v.get("rules").is_none());
+        let parsed: CleanRules =
+            serde_json::from_str(r#"{"keep_repeats":1,"time_overlap":false}"#).unwrap();
+        assert_eq!(parsed.keep_repeats, 1);
+        assert!(!parsed.time_overlap);
+        assert!(parsed.char_repeat && parsed.append_spaces);
     }
 }

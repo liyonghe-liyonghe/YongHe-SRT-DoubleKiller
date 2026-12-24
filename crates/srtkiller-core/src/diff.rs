@@ -13,7 +13,10 @@ pub struct DiffOp {
 
 impl DiffOp {
     fn new(t: &str, s: String) -> Self {
-        Self { t: t.to_string(), s }
+        Self {
+            t: t.to_string(),
+            s,
+        }
     }
 }
 
@@ -78,7 +81,11 @@ fn lcs_ops<T: PartialEq + Clone>(a: &[T], b: &[T], joiner: impl Fn(&[T]) -> Stri
 pub fn diff_chars(a: &str, b: &str, max_len: usize) -> Option<Vec<DiffOp>> {
     let ca: Vec<char> = a.chars().collect();
     let cb: Vec<char> = b.chars().collect();
-    let lim = if max_len == 0 { CHAR_DIFF_MAX_LEN } else { max_len };
+    let lim = if max_len == 0 {
+        CHAR_DIFF_MAX_LEN
+    } else {
+        max_len
+    };
     if ca.len() > lim || cb.len() > lim {
         return None;
     }
@@ -102,7 +109,11 @@ pub fn tokenize_diff_input(s: &str) -> Vec<String> {
 pub fn diff_tokens(a: &str, b: &str, max_len: usize) -> Option<Vec<DiffOp>> {
     let ta = tokenize_diff_input(a);
     let tb = tokenize_diff_input(b);
-    let lim = if max_len == 0 { CHAR_DIFF_MAX_LEN } else { max_len };
+    let lim = if max_len == 0 {
+        CHAR_DIFF_MAX_LEN
+    } else {
+        max_len
+    };
     if ta.len() > lim || tb.len() > lim {
         return None;
     }
@@ -173,5 +184,53 @@ mod tests {
         // line 策略无上限
         let big = "z".repeat(400);
         assert!(compute(&big, "q", "line", 300).is_some());
+    }
+}
+
+#[cfg(test)]
+mod stage4_tests {
+    use super::*;
+
+    #[test]
+    fn char_diff_insert_delete_replace() {
+        let ops = diff_chars("abc", "abXc", 100).unwrap();
+        assert!(ops.iter().any(|o| o.t == "add" && o.s == "X"));
+        let joined: String = ops
+            .iter()
+            .filter(|o| o.t != "del")
+            .map(|o| o.s.clone())
+            .collect();
+        assert_eq!(joined, "abXc");
+        let del = diff_chars("abcd", "ad", 100).unwrap();
+        assert!(del.iter().any(|o| o.t == "del" && o.s == "bc"));
+    }
+
+    #[test]
+    fn char_diff_limit_returns_none() {
+        let long = "a".repeat(10);
+        assert!(diff_chars(&long, "b", 5).is_none());
+        assert!(diff_chars("a", &long, 5).is_none());
+        assert!(diff_chars(&long, &long, 0).is_some());
+    }
+
+    #[test]
+    fn tokenize_splits_words_and_punctuation() {
+        let toks = tokenize_diff_input("Hello, 世界!");
+        assert_eq!(toks, vec!["Hello", ",", "世界", "!"]);
+        let ops = diff_tokens("你好世界", "你好朋友", 100).unwrap();
+        assert!(ops.iter().any(|o| o.t == "del"));
+        assert!(ops.iter().any(|o| o.t == "add"));
+    }
+
+    #[test]
+    fn line_diff_and_strategy_entry_and_unique_char() {
+        let ops = diff_lines("a\nb\nc", "a\nX\nc");
+        assert!(ops.iter().any(|o| o.t == "del" && o.s == "b"));
+        assert!(ops.iter().any(|o| o.t == "add" && o.s == "X"));
+        assert!(compute("a", "b", "line", 1).is_some());
+        assert!(compute("a", "b", "char", 1).is_some());
+        assert_eq!(get_unique_char("aaaa"), Some('a'));
+        assert_eq!(get_unique_char("aab"), None);
+        assert_eq!(get_unique_char(""), None);
     }
 }

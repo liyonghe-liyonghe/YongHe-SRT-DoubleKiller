@@ -1,6 +1,6 @@
 [package]
 name = "srtkiller-cli"
-version = "0.12.0"
+version = "0.13.0"
 edition = "2021"
 description = "Headless CLI for YongHe-SRT-DoubleKiller: scan / clean / watch / presets"
 
@@ -17,3 +17,6 @@ chrono = "0.4"
 
 [target.'cfg(unix)'.dependencies]
 libc = "0.2"
+
+[lints]
+workspace = true

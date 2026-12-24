@@ -1,0 +1,353 @@
+{
+  "check": "preset-assertions",
+  "version": "0.13.0",
+  "date": "2026-12-24 05:44:42",
+  "thresholds": {
+    "recall": 0.95,
+    "precision": 0.98,
+    "control_modified": 0
+  },
+  "presets": {
+    "safe-clean": {
+      "targets": [
+        "asr-repeat"
+      ],
+      "checks": [
+        {
+          "category": "asr-repeat",
+          "precision": 1.0,
+          "recall": 1.0,
+          "pass": true
+        }
+      ],
+      "control": {
+        "modified_entries": 0,
+        "entries": 460,
+        "pass": true
+      },
+      "pass": true,
+      "all_categories": {
+        "asr-repeat": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "tp": 220,
+          "fp": 0,
+          "fn": 0
+        },
+        "bilingual-merge": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "tp": 160,
+          "fp": 0,
+          "fn": 0
+        },
+        "clean-control": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "tp": 0,
+          "fp": 0,
+          "fn": 0
+        },
+        "edge": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "tp": 16,
+          "fp": 0,
+          "fn": 0
+        },
+        "encoding-matrix": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "tp": 168,
+          "fp": 0,
+          "fn": 0
+        },
+        "formats": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "tp": 100,
+          "fp": 0,
+          "fn": 0
+        },
+        "short-drama": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "tp": 140,
+          "fp": 0,
+          "fn": 0
+        },
+        "translation-qa": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "tp": 80,
+          "fp": 0,
+          "fn": 0
+        }
+      }
+    },
+    "asr-repeat": {
+      "targets": [
+        "asr-repeat"
+      ],
+      "checks": [
+        {
+          "category": "asr-repeat",
+          "precision": 1.0,
+          "recall": 1.0,
+          "pass": true
+        }
+      ],
+      "control": {
+        "modified_entries": 0,
+        "entries": 460,
+        "pass": true
+      },
+      "pass": true,
+      "all_categories": {
+        "asr-repeat": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "tp": 220,
+          "fp": 0,
+          "fn": 0
+        },
+        "bilingual-merge": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "tp": 160,
+          "fp": 0,
+          "fn": 0
+        },
+        "clean-control": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "tp": 0,
+          "fp": 0,
+          "fn": 0
+        },
+        "edge": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "tp": 16,
+          "fp": 0,
+          "fn": 0
+        },
+        "encoding-matrix": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "tp": 168,
+          "fp": 0,
+          "fn": 0
+        },
+        "formats": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "tp": 100,
+          "fp": 0,
+          "fn": 0
+        },
+        "short-drama": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "tp": 140,
+          "fp": 0,
+          "fn": 0
+        },
+        "translation-qa": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "tp": 80,
+          "fp": 0,
+          "fn": 0
+        }
+      }
+    },
+    "bilingual-merge": {
+      "targets": [
+        "bilingual-merge"
+      ],
+      "checks": [
+        {
+          "category": "bilingual-merge",
+          "precision": 1.0,
+          "recall": 1.0,
+          "pass": true
+        }
+      ],
+      "control": {
+        "modified_entries": 0,
+        "entries": 460,
+        "pass": true
+      },
+      "pass": true,
+      "all_categories": {
+        "asr-repeat": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "tp": 220,
+          "fp": 0,
+          "fn": 0
+        },
+        "bilingual-merge": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "tp": 160,
+          "fp": 0,
+          "fn": 0
+        },
+        "clean-control": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "tp": 0,
+          "fp": 0,
+          "fn": 0
+        },
+        "edge": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "tp": 16,
+          "fp": 0,
+          "fn": 0
+        },
+        "encoding-matrix": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "tp": 168,
+          "fp": 0,
+          "fn": 0
+        },
+        "formats": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "tp": 100,
+          "fp": 0,
+          "fn": 0
+        },
+        "short-drama": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "tp": 140,
+          "fp": 0,
+          "fn": 0
+        },
+        "translation-qa": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "tp": 80,
+          "fp": 0,
+          "fn": 0
+        }
+      }
+    },
+    "short-drama": {
+      "targets": [
+        "short-drama"
+      ],
+      "checks": [
+        {
+          "category": "short-drama",
+          "precision": 1.0,
+          "recall": 1.0,
+          "pass": true
+        }
+      ],
+      "control": {
+        "modified_entries": 0,
+        "entries": 460,
+        "pass": true
+      },
+      "pass": true,
+      "all_categories": {
+        "asr-repeat": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "tp": 220,
+          "fp": 0,
+          "fn": 0
+        },
+        "bilingual-merge": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "tp": 160,
+          "fp": 0,
+          "fn": 0
+        },
+        "clean-control": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "tp": 0,
+          "fp": 0,
+          "fn": 0
+        },
+        "edge": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "tp": 16,
+          "fp": 0,
+          "fn": 0
+        },
+        "encoding-matrix": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "tp": 168,
+          "fp": 0,
+          "fn": 0
+        },
+        "formats": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "tp": 100,
+          "fp": 0,
+          "fn": 0
+        },
+        "short-drama": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "tp": 140,
+          "fp": 0,
+          "fn": 0
+        },
+        "translation-qa": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "tp": 80,
+          "fp": 0,
+          "fn": 0
+        }
+      }
+    }
+  },
+  "passed": true
+}

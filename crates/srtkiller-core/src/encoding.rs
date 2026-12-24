@@ -13,26 +13,44 @@ pub struct EncInfo {
 pub fn detect_encoding(bytes: &[u8]) -> EncInfo {
     if bytes.len() >= 2 {
         if bytes[0] == 0xFF && bytes[1] == 0xFE {
-            return EncInfo { encoding: "UTF-16LE".into(), confidence: 1.0 };
+            return EncInfo {
+                encoding: "UTF-16LE".into(),
+                confidence: 1.0,
+            };
         }
         if bytes[0] == 0xFE && bytes[1] == 0xFF {
-            return EncInfo { encoding: "UTF-16BE".into(), confidence: 1.0 };
+            return EncInfo {
+                encoding: "UTF-16BE".into(),
+                confidence: 1.0,
+            };
         }
         if bytes.len() >= 3 && bytes[0] == 0xEF && bytes[1] == 0xBB && bytes[2] == 0xBF {
-            return EncInfo { encoding: "UTF-8-BOM".into(), confidence: 1.0 };
+            return EncInfo {
+                encoding: "UTF-8-BOM".into(),
+                confidence: 1.0,
+            };
         }
     }
     if std::str::from_utf8(bytes).is_ok() {
-        return EncInfo { encoding: "UTF-8".into(), confidence: 0.9 };
+        return EncInfo {
+            encoding: "UTF-8".into(),
+            confidence: 0.9,
+        };
     }
     let mut det = chardetng::EncodingDetector::new();
     det.feed(bytes, true);
     let guessed = det.guess(None, true);
     let name = guessed.name();
     if guessed == GBK || name.starts_with("GB") {
-        return EncInfo { encoding: "GB18030".into(), confidence: 0.6 };
+        return EncInfo {
+            encoding: "GB18030".into(),
+            confidence: 0.6,
+        };
     }
-    EncInfo { encoding: "ANSI".into(), confidence: 0.3 }
+    EncInfo {
+        encoding: "ANSI".into(),
+        confidence: 0.3,
+    }
 }
 
 /// 按指定编码解码为 String，剥离开头 BOM(U+FEFF)
@@ -144,7 +162,10 @@ mod tests {
     fn detects_boms_and_utf8() {
         assert_eq!(detect_encoding(&[0xFF, 0xFE, b'a', 0]).encoding, "UTF-16LE");
         assert_eq!(detect_encoding(&[0xFE, 0xFF, 0, b'a']).encoding, "UTF-16BE");
-        assert_eq!(detect_encoding(&[0xEF, 0xBB, 0xBF, b'a']).encoding, "UTF-8-BOM");
+        assert_eq!(
+            detect_encoding(&[0xEF, 0xBB, 0xBF, b'a']).encoding,
+            "UTF-8-BOM"
+        );
         let info = detect_encoding("你好".as_bytes());
         assert_eq!(info.encoding, "UTF-8");
         assert_eq!(info.confidence, 0.9);
@@ -186,11 +207,17 @@ mod tests {
         };
         let (_, enc) = encode_text("abc", &base);
         assert_eq!(enc, "GB18030");
-        let force = EncodeOptions { force_utf8_no_bom: true, ..base };
+        let force = EncodeOptions {
+            force_utf8_no_bom: true,
+            ..base
+        };
         let (bytes, enc) = encode_text("abc", &force);
         assert_eq!(enc, "UTF-8");
         assert_eq!(bytes, b"abc");
-        let target = EncodeOptions { target_encoding: "utf8bom", ..base };
+        let target = EncodeOptions {
+            target_encoding: "utf8bom",
+            ..base
+        };
         let (bytes, enc) = encode_text("abc", &target);
         assert_eq!(enc, "UTF-8-BOM");
         assert_eq!(&bytes[..3], &[0xEF, 0xBB, 0xBF]);
@@ -203,5 +230,92 @@ mod tests {
         let (bytes, enc) = encode_text("abc", &nobom);
         assert_eq!(enc, "UTF-8");
         assert_eq!(bytes, b"abc");
+    }
+}
+
+#[cfg(test)]
+mod stage4_tests {
+    use super::*;
+
+    #[test]
+    fn utf16_roundtrips_keep_byte_order_bom() {
+        let text = "第一行\nSecond line";
+        let opts_le = EncodeOptions {
+            target_encoding: "",
+            orig_encoding: "UTF-16LE",
+            keep_bom: true,
+            force_utf8_no_bom: false,
+        };
+        let (b, enc) = encode_text(text, &opts_le);
+        assert_eq!(&b[..2], &[0xFF, 0xFE]);
+        assert_eq!(enc, "UTF-16LE");
+        assert_eq!(detect_encoding(&b).encoding, "UTF-16LE");
+        assert_eq!(decode_bytes(&b, &enc), text);
+        let opts_be = EncodeOptions {
+            target_encoding: "",
+            orig_encoding: "UTF-16BE",
+            keep_bom: true,
+            force_utf8_no_bom: false,
+        };
+        let (b2, enc2) = encode_text(text, &opts_be);
+        assert_eq!(&b2[..2], &[0xFE, 0xFF]);
+        assert_eq!(detect_encoding(&b2).encoding, "UTF-16BE");
+        assert_eq!(decode_bytes(&b2, &enc2), text);
+    }
+
+    #[test]
+    fn gbk_encoding_and_decode_with_detection() {
+        let text = "字幕测试：你好世界！";
+        let opts = EncodeOptions {
+            target_encoding: "",
+            orig_encoding: "GB18030",
+            keep_bom: true,
+            force_utf8_no_bom: false,
+        };
+        let (b, enc) = encode_text(text, &opts);
+        assert_eq!(enc, "GB18030");
+        assert_eq!(decode_bytes(&b, &enc), text);
+        let (decoded, info) = decode_with_detection(&b);
+        assert_eq!(decoded, text);
+        assert_eq!(info.encoding, "GB18030");
+        assert!(info.confidence < 0.9);
+    }
+
+    #[test]
+    fn bom_stripped_on_decode_and_no_bom_output() {
+        let with_bom = [0xEF, 0xBB, 0xBF, b'a', b'b'];
+        assert_eq!(decode_bytes(&with_bom, "UTF-8-BOM"), "ab");
+        let opts = EncodeOptions {
+            target_encoding: "",
+            orig_encoding: "UTF-8-BOM",
+            keep_bom: false,
+            force_utf8_no_bom: false,
+        };
+        let (b, enc) = encode_text("ab", &opts);
+        assert_eq!(enc, "UTF-8");
+        assert_eq!(b, b"ab");
+        let opts_bom = EncodeOptions {
+            target_encoding: "utf8bom",
+            orig_encoding: "UTF-8",
+            keep_bom: false,
+            force_utf8_no_bom: true,
+        };
+        let (b2, enc2) = encode_text("ab", &opts_bom);
+        assert_eq!(enc2, "UTF-8-BOM");
+        assert_eq!(&b2[..3], &[0xEF, 0xBB, 0xBF]);
+    }
+
+    #[test]
+    fn unknown_encoding_falls_back_to_utf8() {
+        let opts = EncodeOptions {
+            target_encoding: "",
+            orig_encoding: "KOI8-R",
+            keep_bom: true,
+            force_utf8_no_bom: false,
+        };
+        let (b, enc) = encode_text("abc", &opts);
+        assert_eq!(enc, "UTF-8");
+        assert_eq!(b, b"abc");
+        assert_eq!(decode_bytes(b"abc", "UTf-16LE?"), "abc");
     }
 }

@@ -96,7 +96,8 @@ impl AnalysisCache {
     }
 
     fn evict(&mut self) {
-        while (self.order.len() > self.max_entries || (self.bytes > self.max_bytes && self.order.len() > 1))
+        while (self.order.len() > self.max_entries
+            || (self.bytes > self.max_bytes && self.order.len() > 1))
             && !self.order.is_empty()
         {
             if let Some(old_key) = self.order.pop_front() {
@@ -117,7 +118,10 @@ impl AnalysisCache {
     }
 
     pub fn clear(&mut self) -> CacheStats {
-        let stats = CacheStats { entries: self.map.len(), bytes: self.bytes };
+        let stats = CacheStats {
+            entries: self.map.len(),
+            bytes: self.bytes,
+        };
         self.map.clear();
         self.order.clear();
         self.bytes = 0;
@@ -125,7 +129,10 @@ impl AnalysisCache {
     }
 
     pub fn stats(&self) -> CacheStats {
-        CacheStats { entries: self.map.len(), bytes: self.bytes }
+        CacheStats {
+            entries: self.map.len(),
+            bytes: self.bytes,
+        }
     }
 }
 

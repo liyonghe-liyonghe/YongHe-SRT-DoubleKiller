@@ -29,19 +29,33 @@ pub fn enc_conf_label(conf: f64) -> &'static str {
     }
 }
 
-pub fn log_enc_warnings(app: &AppHandle, state: &Arc<AppState>, path: &str, info: &EncInfo, symbols_enabled: bool) {
+pub fn log_enc_warnings(
+    app: &AppHandle,
+    state: &Arc<AppState>,
+    path: &str,
+    info: &EncInfo,
+    symbols_enabled: bool,
+) {
     if info.confidence < 0.9 {
         state.log_line(
             app,
             "WARN",
-            &format!("编码检测置信度较低({}): {} - {}", enc_conf_label(info.confidence), info.encoding, path),
+            &format!(
+                "编码检测置信度较低({}): {} - {}",
+                enc_conf_label(info.confidence),
+                info.encoding,
+                path
+            ),
         );
     }
     if info.encoding == "GB18030" && symbols_enabled {
         state.log_line(
             app,
             "WARN",
-            &format!("GB18030 编码文件启用了特定字符/串删除，部分符号可能存在编码兼容风险: {}", path),
+            &format!(
+                "GB18030 编码文件启用了特定字符/串删除，部分符号可能存在编码兼容风险: {}",
+                path
+            ),
         );
     }
 }
@@ -61,7 +75,11 @@ fn apply_cached(entry: &mut FileEntry, cached: &CachedAnalysis) {
     entry.encoding = Some(cached.encoding.clone());
     entry.enc_confidence = Some(cached.enc_confidence);
     entry.summary = Some(cached.summary.clone());
-    entry.status = if cached.modified { "scanned_modified".into() } else { "scanned_clean".into() };
+    entry.status = if cached.modified {
+        "scanned_modified".into()
+    } else {
+        "scanned_clean".into()
+    };
     entry.status_detail = None;
 }
 
@@ -84,7 +102,12 @@ pub fn analyze_one(
     let (path, size, fp, format) = {
         let files = state.files.read();
         match files.get(idx) {
-            Some(f) => (f.path.clone(), f.size, f.fingerprint.clone(), f.format.clone()),
+            Some(f) => (
+                f.path.clone(),
+                f.size,
+                f.fingerprint.clone(),
+                f.format.clone(),
+            ),
             None => return,
         }
     };
@@ -120,14 +143,30 @@ pub fn analyze_one(
         state.log_line(
             app,
             "WARN",
-            &format!("[{}] 检测到超大异常文本块(>5000行)，降级为兼容解析: {}", codes::PARSE_FALLBACK, path),
+            &format!(
+                "[{}] 检测到超大异常文本块(>5000行)，降级为兼容解析: {}",
+                codes::PARSE_FALLBACK,
+                path
+            ),
         );
     }
     if out.bad_blocks > 0 {
-        state.log_line(app, "WARN", &format!("SRT解析跳过 {} 个异常块: {}", out.bad_blocks, path));
+        state.log_line(
+            app,
+            "WARN",
+            &format!("SRT解析跳过 {} 个异常块: {}", out.bad_blocks, path),
+        );
     }
-    let overlaps = if cfg.time_overlap { detect_time_overlap(&out.entries) } else { Vec::new() };
-    let consecutives = if cfg.consecutive { detect_consecutive(&out.entries) } else { Vec::new() };
+    let overlaps = if cfg.time_overlap {
+        detect_time_overlap(&out.entries)
+    } else {
+        Vec::new()
+    };
+    let consecutives = if cfg.consecutive {
+        detect_consecutive(&out.entries)
+    } else {
+        Vec::new()
+    };
     let summary = Summary {
         total: out.entries.len(),
         changed: out.changed_count,
@@ -184,7 +223,11 @@ pub fn run_analyze(
     let mut total = total_all;
     if limit > 0 && limit < total_all {
         total = limit;
-        state.log_line(app, "INFO", &format!("已启用分析上限：仅分析前 {} / {} 个文件", limit, total_all));
+        state.log_line(
+            app,
+            "INFO",
+            &format!("已启用分析上限：仅分析前 {} / {} 个文件", limit, total_all),
+        );
     }
     if total == 0 {
         return AnalyzeDone::default();
@@ -250,7 +293,11 @@ pub fn run_analyze(
             }
         }
         let now = Instant::now();
-        if !status_buf.is_empty() && (status_buf.len() >= 200 || last_status_emit.elapsed() >= Duration::from_millis(200) || all_finished) {
+        if !status_buf.is_empty()
+            && (status_buf.len() >= 200
+                || last_status_emit.elapsed() >= Duration::from_millis(200)
+                || all_finished)
+        {
             sink.emit_ser("analyze://file_status", &status_buf);
             status_buf.clear();
             last_status_emit = now;
@@ -258,8 +305,19 @@ pub fn run_analyze(
         let done_now = done.load(Ordering::SeqCst);
         if last_emit.elapsed() >= Duration::from_millis(200) || all_finished {
             let elapsed_ms = start.elapsed().as_millis() as i64;
-            let eta = if done_now > 0 { (elapsed_ms / done_now as i64) * (total - done_now.min(total)) as i64 } else { 0 };
-            sink.emit_ser("analyze://progress", &AnalyzeProgress { done: done_now, total, eta_ms: eta.max(0) });
+            let eta = if done_now > 0 {
+                (elapsed_ms / done_now as i64) * (total - done_now.min(total)) as i64
+            } else {
+                0
+            };
+            sink.emit_ser(
+                "analyze://progress",
+                &AnalyzeProgress {
+                    done: done_now,
+                    total,
+                    eta_ms: eta.max(0),
+                },
+            );
             last_emit = now;
         }
         if all_finished {
@@ -281,7 +339,14 @@ pub fn run_analyze(
         sink.emit_ser("analyze://file_status", &status_buf);
     }
     let done_now = done.load(Ordering::SeqCst);
-    sink.emit_ser("analyze://progress", &AnalyzeProgress { done: done_now, total, eta_ms: 0 });
+    sink.emit_ser(
+        "analyze://progress",
+        &AnalyzeProgress {
+            done: done_now,
+            total,
+            eta_ms: 0,
+        },
+    );
 
     let mut result = AnalyzeDone::default();
     {
@@ -305,7 +370,10 @@ pub fn run_analyze(
     result.cached = state.cache.lock().stats().entries;
     result.long_line_skips = long_line_skips.load(Ordering::SeqCst);
 
-    let mut msg = format!("分析完成: {} 个有重复, {} 个异常", result.modified, result.errors);
+    let mut msg = format!(
+        "分析完成: {} 个有重复, {} 个异常",
+        result.modified, result.errors
+    );
     if result.pending > 0 {
         msg.push_str(&format!("（{} 个未分析，受分析上限限制）", result.pending));
     }
@@ -325,14 +393,20 @@ pub fn run_analyze(
         "INFO",
         &format!(
             "摘要: 共 {} 条字幕，变更 {} 条，时间重叠重复 {} 处，连续重复 {} 处",
-            result.total_entries, result.total_changed, result.total_overlaps, result.total_consecutives
+            result.total_entries,
+            result.total_changed,
+            result.total_overlaps,
+            result.total_consecutives
         ),
     );
     if result.long_line_skips > 0 {
         state.log_line(
             app,
             "WARN",
-            &format!("有 {} 行超长(>2000字符)已跳过行内重复检测", result.long_line_skips),
+            &format!(
+                "有 {} 行超长(>2000字符)已跳过行内重复检测",
+                result.long_line_skips
+            ),
         );
     }
     sink.emit_ser("analyze://done", &result);
@@ -340,13 +414,22 @@ pub fn run_analyze(
 }
 
 /// 确保文件分析结果在缓存中（LRU 驱逐后按需重建），并应用当前审阅状态
-pub fn ensure_processed(app: &AppHandle, state: &Arc<AppState>, idx: usize) -> AppResult<CachedAnalysis> {
+pub fn ensure_processed(
+    app: &AppHandle,
+    state: &Arc<AppState>,
+    idx: usize,
+) -> AppResult<CachedAnalysis> {
     let (path, fp, format, review) = {
         let files = state.files.read();
         let f = files
             .get(idx)
             .ok_or_else(|| AppError::recoverable("E_INDEX", format!("文件索引无效: {}", idx)))?;
-        (f.path.clone(), f.fingerprint.clone(), f.format.clone(), f.review.clone())
+        (
+            f.path.clone(),
+            f.fingerprint.clone(),
+            f.format.clone(),
+            f.review.clone(),
+        )
     };
     let cfg = state.config.read().clone();
     // 注意：先在独立语句中取缓存并释放锁，避免 match  scrutinee 的临时锁守卫存活到分支内造成自锁
@@ -354,14 +437,23 @@ pub fn ensure_processed(app: &AppHandle, state: &Arc<AppState>, idx: usize) -> A
     let base = match cached_opt {
         Some(c) => c,
         None => {
-            let bytes = fs::read(&path)
-                .map_err(|e| AppError::fatal(codes::READ_FAIL, format!("文件读取失败: {} ({})", path, e)))?;
+            let bytes = fs::read(&path).map_err(|e| {
+                AppError::fatal(codes::READ_FAIL, format!("文件读取失败: {} ({})", path, e))
+            })?;
             let (text, info) = decode_with_detection(&bytes);
             log_enc_warnings(app, state, &path, &info, cfg.symbols_enabled);
             let pcfg = make_process_config(&cfg, HashMap::new());
             let out = process_subtitle_text(&text, &format, &pcfg);
-            let overlaps = if cfg.time_overlap { detect_time_overlap(&out.entries) } else { Vec::new() };
-            let consecutives = if cfg.consecutive { detect_consecutive(&out.entries) } else { Vec::new() };
+            let overlaps = if cfg.time_overlap {
+                detect_time_overlap(&out.entries)
+            } else {
+                Vec::new()
+            };
+            let consecutives = if cfg.consecutive {
+                detect_consecutive(&out.entries)
+            } else {
+                Vec::new()
+            };
             let summary = Summary {
                 total: out.entries.len(),
                 changed: out.changed_count,

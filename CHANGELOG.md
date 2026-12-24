@@ -4,6 +4,31 @@
 
 Notable changes to YongHe-SRT-DoubleKiller (泳和字幕内容重复清理). Version numbers match the application version.
 
+## v0.13.0 — 2026-12-24
+
+### Added (engineering)
+
+- Test expansion: `cargo test --workspace` grows from 47 to **87 tests** (`srtkiller-core` 65, `srtkiller-cli` integration 14, `src-tauri` 8); new core boundary tests (parsers multi-format/time/bad blocks, duplicate budgets/keep semantics/multi-active overlaps, process symbols/guards/trailing whitespace/long lines/review/multi-format, encoding UTF-16/GBK/BOM/unknown fallback, diff char/token/line/limit, health sequence/timeline/empty, rules mapping & flat serialization, pipeline atomic write/idempotent backup/50MB cap/parallel order/encoding policy/scan roots/error codes) and CLI integration tests (encoding policies, `--jobs` parallel equivalence, `--quiet` output, recursive directory flag, CSV comma-path quoting, misc exit codes).
+- CI pipeline `.github/workflows/ci.yml`: Windows + Ubuntu-22.04 matrix (Node 22/Rust stable caches, WebKitGTK deps, `cargo fmt --check`, `cargo clippy --workspace --all-targets -- -D warnings`, `cargo test --workspace`, CLI build, `npm ci && npm run build`, 15-language missing-key check, version consistency check, benchmark/preset/golden gates, `cargo llvm-cov` coverage artifact upload); Windows adds an `e2e-windows` job (launch with WebView2 remote debugging and run the CDP E2E script).
+- Single-entry version bump `scripts/bump_version.mjs`: `<x.y.z>` updates 16 version positions in one shot (package/package-lock, three Cargo.toml files, three Cargo.lock members, tauri.conf.json version & title, index.html title, frontend/backend `APP_VERSION`, Help Center 15 languages × 2, both READMEs) with in-memory staging before writing; `--check` verifies all positions (`BUMP-VERSION-CHECK: PASS`).
+- GUI E2E checked in: `e2e/cdp/run_e2e.mjs` (zero external deps, Node 22 built-in WebSocket) and `e2e/cdp/README.md`, covering startup → directories ready → scan/analyze → select all → batch save copy → undo/redo shortcut health check → Help Center (with scene presets) → built-in self-test (Ctrl+Shift+T).
+- Community & handover docs: `CONTRIBUTING.md`, `docs/ARCHITECTURE.md` (module map/data flow/extension guide/invariants), `docs/RELEASING.md` (bump checklist, release gates, branch protection, bus-factor and credential ownership/rotation list — names only, no secrets), `SECURITY.md`, `CODE_OF_CONDUCT.md`; `.github/ISSUE_TEMPLATE/{bug_report,feature_request,preset_request}.yml` + `config.yml`, `.github/PULL_REQUEST_TEMPLATE.md`.
+- Local CI `scripts/ci_local.py` now also runs `cargo fmt --check`, `cargo clippy -D warnings`, and `scripts/bump_version.mjs --check`.
+
+### Quality and gates
+
+- Format & static checks: `cargo fmt --all -- --check` passes; `cargo clippy --workspace --all-targets -- -D warnings` passes (legacy style-only lints explicitly allowed in root `Cargo.toml` `[workspace.lints.clippy]`; real-defect lints remain denied).
+- Tests: `cargo test --workspace` 87 tests all green; `npm run build` passes; `node scripts/check_locales.mjs` → `LOCALE-CHECK: PASS`.
+- Gates and regression: `BENCH-GATE: PASS`, `PRESET-TUNING: PASS`, `PRESET-ASSERTIONS: PASS`, `CLI-GOLDEN: PASS` (81 files), `CLI-INDEP: PASS` (41 crates, no tauri/webkit/gtk), `LOCAL-CI: PASS` (Windows).
+- Bump script self-test: `node scripts/bump_version.mjs 0.12.0→0.13.0` succeeded and `--check` PASS (16 positions consistent).
+- Benchmark gate degradation drill: temporarily tampered `bench/corpus/expected/asr-repeat__asr-repeat-01.json` expected changed set (kept 5 entries) → `run_benchmark.py --gate` exited 1 with `BENCH-GATE: FAIL` (P=0.9808 / R=0.9988 / F1=0.9897; asr-repeat failed the Recall threshold); after restoring the file it returned `BENCH-GATE: PASS`.
+- Not completed: actual GitHub Actions runs on both platforms and branch protection (no repo credentials/remote CI environment); coverage numbers (cargo-llvm-cov not installed locally; CI step configured); Windows E2E execution (script checked in, no desktop interactive session locally); frontend vitest unit tests not introduced (frontend logic currently covered by build, E2E and CLI/core tests); Linux local CI and `ldd` not executed locally.
+
+### Changed
+
+- Version bumped to `0.13.0` via `scripts/bump_version.mjs` across all positions; folder `SRT字幕重复清理工具-tauri-V0.13.0` (derived from V0.12.0); V0.12.0 and older folders stay frozen.
+- Both READMEs' Testing sections updated to 87 tests and now link local CI / CI pipeline / E2E / architecture and releasing docs.
+
 ## v0.12.0 — 2026-12-24
 
 ### Added

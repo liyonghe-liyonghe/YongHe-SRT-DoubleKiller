@@ -87,12 +87,13 @@ pub fn parse_srt(text: &str) -> (Vec<SrtEntry>, ParseMeta) {
     let mut cur: Option<SrtEntry> = None;
     let mut txt_lines: Vec<String> = Vec::new();
 
-    let flush = |cur: &mut Option<SrtEntry>, txt_lines: &mut Vec<String>, entries: &mut Vec<SrtEntry>| {
-        if let Some(mut e) = cur.take() {
-            e.text = std::mem::take(txt_lines).join("\n");
-            entries.push(e);
-        }
-    };
+    let flush =
+        |cur: &mut Option<SrtEntry>, txt_lines: &mut Vec<String>, entries: &mut Vec<SrtEntry>| {
+            if let Some(mut e) = cur.take() {
+                e.text = std::mem::take(txt_lines).join("\n");
+                entries.push(e);
+            }
+        };
 
     for line in lines {
         let trimmed = line.trim();
@@ -243,7 +244,10 @@ pub fn lrc_time_to_ms(t: &str) -> i64 {
 pub enum SubExtra {
     None,
     AssPrefix(String),
-    Vtt { identifier: String, time_line: String },
+    Vtt {
+        identifier: String,
+        time_line: String,
+    },
     LrcTags(String),
 }
 
@@ -272,7 +276,10 @@ pub struct ParsedGeneric {
 
 impl ParsedGeneric {
     pub fn sub_count(&self) -> usize {
-        self.segments.iter().filter(|s| matches!(s, Segment::Sub(_))).count()
+        self.segments
+            .iter()
+            .filter(|s| matches!(s, Segment::Sub(_)))
+            .count()
     }
     pub fn entries(&self) -> Vec<&SubEntry> {
         self.segments
@@ -294,7 +301,10 @@ fn is_note_or_style(blk: &str, kw: &str) -> bool {
         return false;
     }
     let rest = &blk[kw.len()..];
-    rest.chars().next().map(|c| c.is_whitespace()).unwrap_or(false)
+    rest.chars()
+        .next()
+        .map(|c| c.is_whitespace())
+        .unwrap_or(false)
 }
 
 pub fn parse_vtt(text: &str) -> ParsedGeneric {
@@ -303,23 +313,35 @@ pub fn parse_vtt(text: &str) -> ParsedGeneric {
         return out;
     }
     static VTT_TIME: LazyLock<Regex> = LazyLock::new(|| {
-        Regex::new(r"(\d{1,2}:\d{2}:\d{2}\.\d{1,3})\s*-->\s*(\d{1,2}:\d{2}:\d{2}\.\d{1,3})").unwrap()
+        Regex::new(r"(\d{1,2}:\d{2}:\d{2}\.\d{1,3})\s*-->\s*(\d{1,2}:\d{2}:\d{2}\.\d{1,3})")
+            .unwrap()
     });
     static BLOCK_SPLIT: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"\n{2,}").unwrap());
     let norm = normalize_newlines(text);
     let mut entry_count = 0usize;
     for blk_raw in BLOCK_SPLIT.split(&norm) {
         let blk = blk_raw.trim();
-        if is_ci_prefix(blk, "WEBVTT") || is_note_or_style(blk, "NOTE") || is_note_or_style(blk, "STYLE") {
+        if is_ci_prefix(blk, "WEBVTT")
+            || is_note_or_style(blk, "NOTE")
+            || is_note_or_style(blk, "STYLE")
+        {
             out.segments.push(Segment::Raw(blk_raw.to_string()));
             continue;
         }
         let lines: Vec<&str> = blk.split('\n').collect();
         let time_idx = lines.iter().position(|l| VTT_TIME.is_match(l));
         if let Some(ti) = time_idx {
-            let identifier = if ti > 0 { lines[..ti].join("\n") } else { String::new() };
+            let identifier = if ti > 0 {
+                lines[..ti].join("\n")
+            } else {
+                String::new()
+            };
             let time_line = lines[ti].to_string();
-            let sub_text = if ti + 1 < lines.len() { lines[ti + 1..].join("\n") } else { String::new() };
+            let sub_text = if ti + 1 < lines.len() {
+                lines[ti + 1..].join("\n")
+            } else {
+                String::new()
+            };
             let caps = VTT_TIME.captures(&time_line).unwrap();
             entry_count += 1;
             let seg = SubEntry {
@@ -329,7 +351,10 @@ pub fn parse_vtt(text: &str) -> ParsedGeneric {
                 time_end: caps[2].to_string(),
                 display_time: time_line.clone(),
                 display_idx: entry_count,
-                extra: SubExtra::Vtt { identifier, time_line },
+                extra: SubExtra::Vtt {
+                    identifier,
+                    time_line,
+                },
                 start_ms: 0,
             };
             out.segments.push(Segment::Sub(seg));
@@ -375,19 +400,32 @@ pub fn parse_ass(text: &str) -> ParsedGeneric {
     let start_idx = *format_idx.get("Start").unwrap_or(&1);
     let end_idx = *format_idx.get("End").unwrap_or(&2);
 
-    static DL_RE: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"(?s)^([Dd]ialogue:)\s?([\s\S]*)$").unwrap());
+    static DL_RE: LazyLock<Regex> =
+        LazyLock::new(|| Regex::new(r"(?s)^([Dd]ialogue:)\s?([\s\S]*)$").unwrap());
     let mut entry_count = 0usize;
     for line in &lines {
         if let Some(caps) = DL_RE.captures(line) {
             let kw = caps.get(1).map(|m| m.as_str()).unwrap_or("Dialogue:");
             let rest = caps.get(2).map(|m| m.as_str()).unwrap_or("");
-            let sp = if line.chars().nth(kw.len()) == Some(' ') { " " } else { "" };
+            let sp = if line.chars().nth(kw.len()) == Some(' ') {
+                " "
+            } else {
+                ""
+            };
             let parts: Vec<&str> = rest.split(',').collect();
             if parts.len() > text_idx && parts.len() > start_idx && parts.len() > end_idx {
                 let prefix = format!("{}{}{},", kw, sp, parts[..text_idx].join(","));
                 let sub_text = parts[text_idx..].join(",");
-                let start = parts.get(start_idx).copied().filter(|s| !s.is_empty()).unwrap_or("0:00:00.00");
-                let end = parts.get(end_idx).copied().filter(|s| !s.is_empty()).unwrap_or("0:00:00.00");
+                let start = parts
+                    .get(start_idx)
+                    .copied()
+                    .filter(|s| !s.is_empty())
+                    .unwrap_or("0:00:00.00");
+                let end = parts
+                    .get(end_idx)
+                    .copied()
+                    .filter(|s| !s.is_empty())
+                    .unwrap_or("0:00:00.00");
                 entry_count += 1;
                 let seg = SubEntry {
                     text: sub_text,
@@ -420,12 +458,13 @@ pub fn parse_lrc(text: &str) -> ParsedGeneric {
     static TAG_RE: LazyLock<Regex> = LazyLock::new(|| {
         Regex::new(r"^((?:\[[0-9]{1,2}:[0-9]{2}(?:\.[0-9]{1,3})?\])+)([\s\S]*)$").unwrap()
     });
-    static FIRST_TIME: LazyLock<Regex> = LazyLock::new(|| {
-        Regex::new(r"\[([0-9]{1,2}:[0-9]{2}(?:\.[0-9]{1,3})?)\]").unwrap()
-    });
+    static FIRST_TIME: LazyLock<Regex> =
+        LazyLock::new(|| Regex::new(r"\[([0-9]{1,2}:[0-9]{2}(?:\.[0-9]{1,3})?)\]").unwrap());
     let mut entry_count = 0usize;
     for line in &lines {
-        let matched = TAG_RE.captures(line).filter(|c| c.get(1).map(|m| m.as_str().len()).unwrap_or(0) > 0);
+        let matched = TAG_RE
+            .captures(line)
+            .filter(|c| c.get(1).map(|m| m.as_str().len()).unwrap_or(0) > 0);
         if let Some(caps) = matched {
             let tags = caps[1].to_string();
             let sub_text = caps.get(2).map(|m| m.as_str()).unwrap_or("").to_string();
@@ -454,7 +493,13 @@ pub fn parse_lrc(text: &str) -> ParsedGeneric {
         .segments
         .iter()
         .enumerate()
-        .filter_map(|(i, s)| if matches!(s, Segment::Sub(_)) { Some(i) } else { None })
+        .filter_map(|(i, s)| {
+            if matches!(s, Segment::Sub(_)) {
+                Some(i)
+            } else {
+                None
+            }
+        })
         .collect();
     for k in 0..sub_positions.len() {
         let pos = sub_positions[k];
@@ -519,7 +564,11 @@ pub fn serialize_subtitle_generic(parsed: &ParsedGeneric, format: &str) -> Strin
                             SubExtra::AssPrefix(p) => p.as_str(),
                             _ => "",
                         };
-                        lines.push(format!("{}{}", prefix, s.new_text.clone().unwrap_or_else(|| s.text.clone())));
+                        lines.push(format!(
+                            "{}{}",
+                            prefix,
+                            s.new_text.clone().unwrap_or_else(|| s.text.clone())
+                        ));
                     }
                 }
             }
@@ -535,7 +584,11 @@ pub fn serialize_subtitle_generic(parsed: &ParsedGeneric, format: &str) -> Strin
                             SubExtra::LrcTags(t) => t.as_str(),
                             _ => "",
                         };
-                        lines.push(format!("{}{}", tags, s.new_text.clone().unwrap_or_else(|| s.text.clone())));
+                        lines.push(format!(
+                            "{}{}",
+                            tags,
+                            s.new_text.clone().unwrap_or_else(|| s.text.clone())
+                        ));
                     }
                 }
             }
@@ -604,7 +657,10 @@ mod tests {
         let subs = parsed.entries();
         assert_eq!(subs[0].text, "Hello");
         match &subs[0].extra {
-            SubExtra::Vtt { identifier, time_line } => {
+            SubExtra::Vtt {
+                identifier,
+                time_line,
+            } => {
                 assert_eq!(identifier, "id-1");
                 assert_eq!(time_line, "00:00:01.000 --> 00:00:02.500");
             }
@@ -625,5 +681,79 @@ mod tests {
         assert_eq!(subs[1].time_start, "00:00:03,250");
         assert_eq!(subs[1].time_end, "00:00:05,250");
         assert_eq!(serialize_subtitle_generic(&parsed, "lrc"), input);
+    }
+}
+
+#[cfg(test)]
+mod stage4_tests {
+    use super::*;
+
+    #[test]
+    fn ass_ssa_time_and_events_toggle() {
+        let input = "[Script Info]\nTitle: x\n\n[Events]\nFormat: Layer, Start, End, Style, Text\nDialogue: 0,0:00:01.05,0:01:02.50,Default,Hi\nComment: 0,0:00:01.00,0:00:02.00,Default,ignored";
+        let p = parse_ass(input);
+        assert_eq!(p.sub_count(), 1);
+        let e = &p.entries()[0];
+        assert_eq!(e.text, "Hi");
+        assert_eq!(e.time_start, "00:00:01,050");
+        assert_eq!(e.time_end, "00:01:02,500");
+        let out = serialize_subtitle_generic(&p, "ass");
+        assert!(out.contains("Comment: 0,0:00:01.00,0:00:02.00,Default,ignored"));
+    }
+
+    #[test]
+    fn vtt_cue_settings_and_notes_preserved() {
+        let vtt = "WEBVTT\n\nNOTE a note\n\ncue-7\n00:00:01.000 --> 00:00:02.500 align:center line:80%\nHello";
+        let p = parse_vtt(vtt);
+        assert_eq!(p.sub_count(), 1);
+        let e = &p.entries()[0];
+        assert_eq!(e.text, "Hello");
+        match &e.extra {
+            SubExtra::Vtt {
+                identifier,
+                time_line,
+            } => {
+                assert_eq!(identifier, "cue-7");
+                assert!(time_line.contains("align:center"));
+            }
+            _ => panic!("vtt extra expected"),
+        }
+        assert_eq!(serialize_subtitle_generic(&p, "vtt"), vtt);
+    }
+
+    #[test]
+    fn lrc_metadata_and_ragged_marks() {
+        let lrc = "[ar:Singer]\n[00:01.5]one\n[00:03.25][00:06.123]two\n[00:09]three";
+        let p = parse_lrc(lrc);
+        assert_eq!(p.sub_count(), 3);
+        let es = p.entries();
+        assert_eq!(es[0].text, "one");
+        assert_eq!(es[0].time_start, "00:00:01,500");
+        assert_eq!(es[1].text, "two");
+        assert_eq!(es[1].time_end, "00:00:09,000");
+        assert_eq!(es[2].text, "three");
+        assert_eq!(serialize_subtitle_generic(&p, "lrc"), lrc);
+    }
+
+    #[test]
+    fn time_helpers_and_format_normalize() {
+        assert_eq!(ms_to_srt(3661001), "01:01:01,001");
+        assert_eq!(time_to_ms("00:00:01.250"), 1250);
+        assert_eq!(time_to_ms("bad"), -1);
+        assert_eq!(ass_time_to_ms("1:02:03.45"), 3723450);
+        assert_eq!(lrc_time_to_ms("01:02.5"), 62500);
+        assert_eq!(normalize_format(".VTT"), "vtt");
+        assert_eq!(normalize_format("unknown"), "srt");
+        assert_eq!(format_from_path("a/b/c.SSA"), "ssa");
+    }
+
+    #[test]
+    fn srt_state_machine_handles_garbage_and_crlf() {
+        let input = "junk\n\n1\r\n00:00:01,000 --> 00:00:02,000\r\nline1\r\nline2\r\n\r\nbad index\nnot time\n\n2\n00:00:03,000 --> 00:00:04,000\nok";
+        let (entries, meta) = parse_srt(input);
+        let texts: Vec<&str> = entries.iter().map(|e| e.text.as_str()).collect();
+        assert!(texts.contains(&"line1\nline2"));
+        assert!(texts.contains(&"ok"));
+        assert!(meta.bad_blocks >= 1);
     }
 }

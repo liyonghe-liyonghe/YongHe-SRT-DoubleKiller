@@ -34,7 +34,10 @@ pub struct LogService {
 }
 
 fn today_log_path(dir: &Path) -> PathBuf {
-    dir.join(format!("session_{}.log", chrono::Local::now().format("%Y%m%d")))
+    dir.join(format!(
+        "session_{}.log",
+        chrono::Local::now().format("%Y%m%d")
+    ))
 }
 
 impl LogService {
@@ -63,7 +66,8 @@ impl LogService {
     /// 7 天轮转：删除 7 天前的 session_*.log
     pub fn rotate(&self) {
         let dir = &*self.dir;
-        let cutoff = std::time::SystemTime::now() - std::time::Duration::from_secs((KEEP_DAYS * 86400) as u64);
+        let cutoff = std::time::SystemTime::now()
+            - std::time::Duration::from_secs((KEEP_DAYS * 86400) as u64);
         if let Ok(rd) = fs::read_dir(dir) {
             for ent in rd.flatten() {
                 let name = ent.file_name().to_string_lossy().to_lowercase();
@@ -85,7 +89,11 @@ impl LogService {
         let line = format!("[{}] [{}] {}", ts, level, msg);
         {
             let mut g = self.inner.lock();
-            let entry = LogEntry { ts: ts.clone(), level: level.to_string(), line: line.clone() };
+            let entry = LogEntry {
+                ts: ts.clone(),
+                level: level.to_string(),
+                line: line.clone(),
+            };
             g.entries.push_back(entry.clone());
             while g.entries.len() > MAX_LOG_ENTRIES {
                 g.entries.pop_front();
@@ -124,7 +132,11 @@ impl LogService {
             let _ = fs::create_dir_all(dir);
         }
         if g.file.is_none() {
-            match OpenOptions::new().create(true).append(true).open(today_log_path(dir)) {
+            match OpenOptions::new()
+                .create(true)
+                .append(true)
+                .open(today_log_path(dir))
+            {
                 Ok(f) => g.file = Some(f),
                 Err(_) => {
                     g.fail_cnt += 1;
@@ -137,7 +149,11 @@ impl LogService {
             }
         }
         let payload = format!("{}\r\n", g.buf.join("\r\n"));
-        let ok = g.file.as_mut().map(|f| f.write_all(payload.as_bytes()).is_ok() && f.flush().is_ok()).unwrap_or(false);
+        let ok = g
+            .file
+            .as_mut()
+            .map(|f| f.write_all(payload.as_bytes()).is_ok() && f.flush().is_ok())
+            .unwrap_or(false);
         if ok {
             g.buf.clear();
             g.fail_cnt = 0;
@@ -154,7 +170,11 @@ impl LogService {
     pub fn recent(&self, limit: usize) -> Vec<LogEntry> {
         let g = self.inner.lock();
         let n = g.entries.len();
-        let skip = if limit == 0 || limit >= n { 0 } else { n - limit };
+        let skip = if limit == 0 || limit >= n {
+            0
+        } else {
+            n - limit
+        };
         g.entries.iter().skip(skip).cloned().collect()
     }
 

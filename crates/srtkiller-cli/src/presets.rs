@@ -6,10 +6,22 @@ use std::path::Path;
 pub const BUILTIN_IDS: [&str; 4] = ["safe-clean", "asr-repeat", "bilingual-merge", "short-drama"];
 
 const BUILTIN_JSON: [(&str, &str); 4] = [
-    ("safe-clean", include_str!("../../../presets/safe-clean.srtpreset.json")),
-    ("asr-repeat", include_str!("../../../presets/asr-repeat.srtpreset.json")),
-    ("bilingual-merge", include_str!("../../../presets/bilingual-merge.srtpreset.json")),
-    ("short-drama", include_str!("../../../presets/short-drama.srtpreset.json")),
+    (
+        "safe-clean",
+        include_str!("../../../presets/safe-clean.srtpreset.json"),
+    ),
+    (
+        "asr-repeat",
+        include_str!("../../../presets/asr-repeat.srtpreset.json"),
+    ),
+    (
+        "bilingual-merge",
+        include_str!("../../../presets/bilingual-merge.srtpreset.json"),
+    ),
+    (
+        "short-drama",
+        include_str!("../../../presets/short-drama.srtpreset.json"),
+    ),
 ];
 
 pub fn builtin_preset(id: &str, current_version: &str) -> Option<Result<Preset, PresetError>> {
@@ -35,8 +47,9 @@ pub fn resolve_preset(spec: &str, current_version: &str) -> Result<Preset, Prese
             ),
         ));
     }
-    let bytes = fs::read(p)
-        .map_err(|e| PresetError::new("<file>", format!("读取预设文件失败 {}: {}", p.display(), e)))?;
+    let bytes = fs::read(p).map_err(|e| {
+        PresetError::new("<file>", format!("读取预设文件失败 {}: {}", p.display(), e))
+    })?;
     parse_preset_bytes(&bytes, current_version)
 }
 

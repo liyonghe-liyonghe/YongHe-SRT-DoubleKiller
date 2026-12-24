@@ -38,6 +38,9 @@ impl RecordSink {
 
 impl EventSink for RecordSink {
     fn emit(&self, event: &str, payload: Value) {
-        self.events.lock().unwrap().push((event.to_string(), payload));
+        self.events
+            .lock()
+            .unwrap()
+            .push((event.to_string(), payload));
     }
 }

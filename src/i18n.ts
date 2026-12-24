@@ -1038,7 +1038,7 @@ const EN: Record<string, string> = {
   "preset.validateFail": "Preset validation failed: {msg}",
 };;
 
-export const APP_VERSION = "0.12.0";
+export const APP_VERSION = "0.13.0";
 
 // 语言下拉框顺序（语言名用各语言自身写法，不随界面语言变化）
 export const LANGS: { code: Lang; label: string }[] = [

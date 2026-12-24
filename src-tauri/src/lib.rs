@@ -35,8 +35,14 @@ pub fn run() {
                 .path()
                 .app_config_dir()
                 .unwrap_or_else(|_| std::env::temp_dir().join("YongHe-SRT-DoubleKiller"));
-            let log_dir = app.path().app_log_dir().unwrap_or_else(|_| config_dir.join("logs"));
-            let state = AppState::new(AppDirs { config_dir, log_dir });
+            let log_dir = app
+                .path()
+                .app_log_dir()
+                .unwrap_or_else(|_| config_dir.join("logs"));
+            let state = AppState::new(AppDirs {
+                config_dir,
+                log_dir,
+            });
             app.manage(state.clone());
 
             // 会话头日志（7 天轮转）、配置路径明示
@@ -51,8 +57,16 @@ pub fn run() {
                 ),
             );
             let cfg_path = state.dirs_info.config_dir.join("config.json");
-            state.log_line(&handle, "INFO", &format!("配置文件: {}", cfg_path.to_string_lossy()));
-            state.log_line(&handle, "INFO", &format!("会话日志: {}", state.log.log_path().to_string_lossy()));
+            state.log_line(
+                &handle,
+                "INFO",
+                &format!("配置文件: {}", cfg_path.to_string_lossy()),
+            );
+            state.log_line(
+                &handle,
+                "INFO",
+                &format!("会话日志: {}", state.log.log_path().to_string_lossy()),
+            );
             if !state.config_repairs.is_empty() {
                 state.log_line(
                     &handle,
@@ -63,7 +77,10 @@ pub fn run() {
             state.log_line(
                 &handle,
                 "INFO",
-                &format!("配置已加载（符号: {} 个）", state.config.read().symbols.len()),
+                &format!(
+                    "配置已加载（符号: {} 个）",
+                    state.config.read().symbols.len()
+                ),
             );
 
             // 日志缓冲 1.5s 定时落盘

@@ -10,8 +10,16 @@ fn bin() -> &'static str {
 }
 
 fn tmp_dir(tag: &str) -> PathBuf {
-    let n = SystemTime::now().duration_since(UNIX_EPOCH).unwrap().as_nanos();
-    let d = std::env::temp_dir().join(format!("srtkiller_cli_test_{}_{}_{}", tag, std::process::id(), n));
+    let n = SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .unwrap()
+        .as_nanos();
+    let d = std::env::temp_dir().join(format!(
+        "srtkiller_cli_test_{}_{}_{}",
+        tag,
+        std::process::id(),
+        n
+    ));
     fs::create_dir_all(&d).unwrap();
     d
 }
@@ -24,7 +32,10 @@ fn write_file(path: &Path, content: &str) {
 }
 
 fn run(args: &[&str]) -> Output {
-    Command::new(bin()).args(args).output().expect("spawn srtkiller")
+    Command::new(bin())
+        .args(args)
+        .output()
+        .expect("spawn srtkiller")
 }
 
 fn code(out: &Output) -> i32 {
@@ -53,7 +64,13 @@ fn check_dry_run_copy_golden() {
     assert_eq!(code(&o), 0);
 
     // --dry-run：零写入
-    let o = run(&["clean", dirty.to_str().unwrap(), "--out", "copy", "--dry-run"]);
+    let o = run(&[
+        "clean",
+        dirty.to_str().unwrap(),
+        "--out",
+        "copy",
+        "--dry-run",
+    ]);
     assert_eq!(code(&o), 0);
     assert!(!dir.join("dirty_clean.srt").exists());
     assert_eq!(fs::read_to_string(&dirty).unwrap(), DIRTY_SRT);
@@ -166,7 +183,14 @@ fn usage_and_io_exit_codes() {
     let o = run(&["clean", f.to_str().unwrap(), "--out", "out-dir"]);
     assert_eq!(code(&o), 2);
     // 预设 ID 不存在 → 2
-    let o = run(&["clean", f.to_str().unwrap(), "--out", "copy", "--preset", "no-such-preset"]);
+    let o = run(&[
+        "clean",
+        f.to_str().unwrap(),
+        "--out",
+        "copy",
+        "--preset",
+        "no-such-preset",
+    ]);
     assert_eq!(code(&o), 2);
     // 输入不存在 → 3（I/O）
     let missing = dir.join("missing.srt");
@@ -181,7 +205,14 @@ fn usage_and_io_exit_codes() {
     let o = run(&["watch", dir.to_str().unwrap(), "--out", "overwrite"]);
     assert_eq!(code(&o), 2);
     // --keep-repeats 越界 → 2
-    let o = run(&["clean", f.to_str().unwrap(), "--out", "copy", "--keep-repeats", "11"]);
+    let o = run(&[
+        "clean",
+        f.to_str().unwrap(),
+        "--out",
+        "copy",
+        "--keep-repeats",
+        "11",
+    ]);
     assert_eq!(code(&o), 2);
     // 缺失输入参数 → 2
     let o = run(&["scan"]);
@@ -189,16 +220,35 @@ fn usage_and_io_exit_codes() {
     // presets list 内置 default + 4 个场景预设
     let o = run(&["presets", "list"]);
     assert_eq!(code(&o), 0);
-    let listed: Vec<String> = String::from_utf8_lossy(&o.stdout).lines().map(|s| s.trim().to_string()).filter(|s| !s.is_empty()).collect();
-    for id in ["default", "safe-clean", "asr-repeat", "bilingual-merge", "short-drama"] {
-        assert!(listed.contains(&id.to_string()), "缺失预设 {}，实际 {:?}", id, listed);
+    let listed: Vec<String> = String::from_utf8_lossy(&o.stdout)
+        .lines()
+        .map(|s| s.trim().to_string())
+        .filter(|s| !s.is_empty())
+        .collect();
+    for id in [
+        "default",
+        "safe-clean",
+        "asr-repeat",
+        "bilingual-merge",
+        "short-drama",
+    ] {
+        assert!(
+            listed.contains(&id.to_string()),
+            "缺失预设 {}，实际 {:?}",
+            id,
+            listed
+        );
     }
     let _ = fs::remove_dir_all(&dir);
 }
 
 #[test]
 fn preset_commands_and_clean_with_preset() {
-    let repo_root = Path::new(env!("CARGO_MANIFEST_DIR")).parent().unwrap().parent().unwrap();
+    let repo_root = Path::new(env!("CARGO_MANIFEST_DIR"))
+        .parent()
+        .unwrap()
+        .parent()
+        .unwrap();
     let preset_dir = repo_root.join("presets");
     let dir = tmp_dir("presets");
     let f = dir.join("a.srt");
@@ -222,7 +272,13 @@ fn preset_commands_and_clean_with_preset() {
     for id in ["safe-clean", "asr-repeat", "bilingual-merge", "short-drama"] {
         let path = preset_dir.join(format!("{}.srtpreset.json", id));
         let o = run(&["presets", "validate", path.to_str().unwrap()]);
-        assert_eq!(code(&o), 0, "id={} stderr={}", id, String::from_utf8_lossy(&o.stderr));
+        assert_eq!(
+            code(&o),
+            0,
+            "id={} stderr={}",
+            id,
+            String::from_utf8_lossy(&o.stderr)
+        );
         assert!(String::from_utf8_lossy(&o.stdout).contains("VALID:"));
     }
 
@@ -254,15 +310,42 @@ fn preset_commands_and_clean_with_preset() {
     let out_builtin = dir.join("out_builtin");
     let out_file = dir.join("out_file");
     let o1 = run(&[
-        "clean", f.to_str().unwrap(), "--out", "out-dir", "--out-dir", out_builtin.to_str().unwrap(),
-        "--preset", "short-drama", "--json",
+        "clean",
+        f.to_str().unwrap(),
+        "--out",
+        "out-dir",
+        "--out-dir",
+        out_builtin.to_str().unwrap(),
+        "--preset",
+        "short-drama",
+        "--json",
     ]);
-    assert_eq!(code(&o1), 0, "stderr={}", String::from_utf8_lossy(&o1.stderr));
+    assert_eq!(
+        code(&o1),
+        0,
+        "stderr={}",
+        String::from_utf8_lossy(&o1.stderr)
+    );
     let o2 = run(&[
-        "clean", f.to_str().unwrap(), "--out", "out-dir", "--out-dir", out_file.to_str().unwrap(),
-        "--preset", preset_dir.join("short-drama.srtpreset.json").to_str().unwrap(), "--json",
+        "clean",
+        f.to_str().unwrap(),
+        "--out",
+        "out-dir",
+        "--out-dir",
+        out_file.to_str().unwrap(),
+        "--preset",
+        preset_dir
+            .join("short-drama.srtpreset.json")
+            .to_str()
+            .unwrap(),
+        "--json",
     ]);
-    assert_eq!(code(&o2), 0, "stderr={}", String::from_utf8_lossy(&o2.stderr));
+    assert_eq!(
+        code(&o2),
+        0,
+        "stderr={}",
+        String::from_utf8_lossy(&o2.stderr)
+    );
     let b1 = fs::read(dir.join("out_builtin").join("a.srt")).unwrap();
     let b2 = fs::read(dir.join("out_file").join("a.srt")).unwrap();
     assert_eq!(b1, b2);
@@ -285,7 +368,15 @@ fn scan_json_and_symbols_and_keep_repeats_flags() {
     assert_eq!(doc["files"][0]["format"], "srt");
 
     // --keep-repeats 0 关闭行内压缩
-    let o = run(&["clean", f.to_str().unwrap(), "--out", "copy", "--keep-repeats", "0", "--json"]);
+    let o = run(&[
+        "clean",
+        f.to_str().unwrap(),
+        "--out",
+        "copy",
+        "--keep-repeats",
+        "0",
+        "--json",
+    ]);
     assert_eq!(code(&o), 0);
     let doc2: serde_json::Value = serde_json::from_slice(&o.stdout).unwrap();
     assert_eq!(doc2["summary"]["changed_entries"], 0);
@@ -329,7 +420,10 @@ fn count_processed_for(log: &Path, name: &str) -> usize {
         .iter()
         .filter(|v| {
             v["event"] == "processed"
-                && v["file"].as_str().map(|s| s.replace('\\', "/").ends_with(&format!("/{}", name))).unwrap_or(false)
+                && v["file"]
+                    .as_str()
+                    .map(|s| s.replace('\\', "/").ends_with(&format!("/{}", name)))
+                    .unwrap_or(false)
         })
         .count()
 }
@@ -381,7 +475,10 @@ fn watch_once_and_live_scenarios() {
         log.to_str().unwrap(),
     ]);
     assert_eq!(code(&o), 0, "stderr={}", String::from_utf8_lossy(&o.stderr));
-    assert_eq!(fs::read_to_string(dir.join("a_clean.srt")).unwrap(), CLEANED_SRT);
+    assert_eq!(
+        fs::read_to_string(dir.join("a_clean.srt")).unwrap(),
+        CLEANED_SRT
+    );
     assert!(!dir.join("b_clean_clean.srt").exists());
     assert_eq!(count_processed_for(&log, "a.srt"), 1);
     assert_eq!(count_processed_for(&log, "b_clean.srt"), 0);
@@ -427,15 +524,25 @@ fn watch_once_and_live_scenarios() {
         "slow.srt 未被处理"
     );
     std::thread::sleep(Duration::from_millis(500));
-    assert_eq!(count_processed_for(&log, "slow.srt"), 1, "慢写文件应只处理一次");
-    assert_eq!(fs::read_to_string(dir.join("slow_clean.srt")).unwrap(), CLEANED_SRT);
+    assert_eq!(
+        count_processed_for(&log, "slow.srt"),
+        1,
+        "慢写文件应只处理一次"
+    );
+    assert_eq!(
+        fs::read_to_string(dir.join("slow_clean.srt")).unwrap(),
+        CLEANED_SRT
+    );
 
     // 2) 原子重命名：.part → .srt
     let part_path = dir.join("renamed.part");
     write_file(&part_path, DIRTY_SRT);
     let renamed = dir.join("renamed.srt");
     fs::rename(&part_path, &renamed).unwrap();
-    assert!(wait_until(6000, || count_processed_for(&log, "renamed.srt") >= 1), "原子重命名未处理");
+    assert!(
+        wait_until(6000, || count_processed_for(&log, "renamed.srt") >= 1),
+        "原子重命名未处理"
+    );
     assert!(dir.join("renamed_clean.srt").exists());
 
     // 3) 忽略临时文件与自身产物命名
@@ -446,9 +553,18 @@ fn watch_once_and_live_scenarios() {
     write_file(&dir.join("pre_clean.srt"), DIRTY_SRT);
     std::thread::sleep(Duration::from_millis(900));
     let events = read_log_events(&log);
-    for name in ["temp.tmp", "temp2.part", "tilde.srt~", "guarded.srt.tmp_1_2", "pre_clean.srt"] {
+    for name in [
+        "temp.tmp",
+        "temp2.part",
+        "tilde.srt~",
+        "guarded.srt.tmp_1_2",
+        "pre_clean.srt",
+    ] {
         assert!(
-            !events.iter().any(|v| v["file"].as_str().map(|s| s.ends_with(name)).unwrap_or(false)),
+            !events.iter().any(|v| v["file"]
+                .as_str()
+                .map(|s| s.ends_with(name))
+                .unwrap_or(false)),
             "应忽略: {}",
             name
         );
@@ -493,7 +609,11 @@ fn watch_once_and_live_scenarios() {
     assert!(out_file.exists(), "应保持相对目录结构");
     assert_eq!(fs::read_to_string(&out_file).unwrap(), CLEANED_SRT);
     std::thread::sleep(Duration::from_millis(700));
-    assert_eq!(count_processed_for(&log2, "in.srt"), 1, "输出目录回环应被阻止");
+    assert_eq!(
+        count_processed_for(&log2, "in.srt"),
+        1,
+        "输出目录回环应被阻止"
+    );
     let events2 = read_log_events(&log2);
     let bad_loop = events2.iter().any(|v| {
         v["event"] == "processed"
@@ -540,15 +660,30 @@ fn gui_exported_preset_roundtrip_and_byte_equivalence() {
     // CLI 用导出预设
     let out_preset = dir.join("out_preset");
     let o = run(&[
-        "clean", corpus.to_str().unwrap(), "--out", "out-dir", "--out-dir", out_preset.to_str().unwrap(),
-        "--preset", pf.to_str().unwrap(), "--json",
+        "clean",
+        corpus.to_str().unwrap(),
+        "--out",
+        "out-dir",
+        "--out-dir",
+        out_preset.to_str().unwrap(),
+        "--preset",
+        pf.to_str().unwrap(),
+        "--json",
     ]);
     assert_eq!(code(&o), 0, "stderr={}", String::from_utf8_lossy(&o.stderr));
     // CLI 用等价显式参数（GUI 套用同一预设后的配置效果）→ 输出逐字节一致
     let out_flags = dir.join("out_flags");
     let o = run(&[
-        "clean", corpus.to_str().unwrap(), "--out", "out-dir", "--out-dir", out_flags.to_str().unwrap(),
-        "--no-time-overlap", "--no-symbols", "--no-append-spaces", "--json",
+        "clean",
+        corpus.to_str().unwrap(),
+        "--out",
+        "out-dir",
+        "--out-dir",
+        out_flags.to_str().unwrap(),
+        "--no-time-overlap",
+        "--no-symbols",
+        "--no-append-spaces",
+        "--json",
     ]);
     assert_eq!(code(&o), 0, "stderr={}", String::from_utf8_lossy(&o.stderr));
     for n in ["a.srt", "b.srt"] {
@@ -556,5 +691,262 @@ fn gui_exported_preset_roundtrip_and_byte_equivalence() {
         let b2 = fs::read(out_flags.join(n)).unwrap();
         assert_eq!(b1, b2, "preset vs equivalent flags differ for {}", n);
     }
+    let _ = fs::remove_dir_all(&dir);
+}
+
+#[test]
+fn encoding_flags_keep_and_bom_variants() {
+    let dir = tmp_dir("encoding_flags");
+    let f = dir.join("bom.srt");
+    let body = "1\n00:00:01,000 --> 00:00:02,000\n谢谢谢谢谢谢\n";
+    let mut bytes = vec![0xEF, 0xBB, 0xBF];
+    bytes.extend_from_slice(body.as_bytes());
+    fs::write(&f, &bytes).unwrap();
+
+    let out_keep = dir.join("keep");
+    let o = run(&[
+        "clean",
+        f.to_str().unwrap(),
+        "--out",
+        "out-dir",
+        "--out-dir",
+        out_keep.to_str().unwrap(),
+        "--encoding",
+        "keep",
+        "--json",
+    ]);
+    assert_eq!(code(&o), 0, "stderr={}", String::from_utf8_lossy(&o.stderr));
+    let b = fs::read(out_keep.join("bom.srt")).unwrap();
+    assert_eq!(&b[..3], &[0xEF, 0xBB, 0xBF]);
+    let doc: serde_json::Value = serde_json::from_slice(&o.stdout).unwrap();
+    assert_eq!(doc["items"][0]["encoding_out"], "UTF-8-BOM");
+
+    let out_utf8 = dir.join("utf8");
+    let o = run(&[
+        "clean",
+        f.to_str().unwrap(),
+        "--out",
+        "out-dir",
+        "--out-dir",
+        out_utf8.to_str().unwrap(),
+        "--encoding",
+        "utf-8",
+        "--json",
+    ]);
+    assert_eq!(code(&o), 0);
+    let b2 = fs::read(out_utf8.join("bom.srt")).unwrap();
+    assert_ne!(&b2[..3], &[0xEF, 0xBB, 0xBF]);
+    let doc2: serde_json::Value = serde_json::from_slice(&o.stdout).unwrap();
+    assert_eq!(doc2["items"][0]["encoding_out"], "UTF-8");
+
+    let out_bom = dir.join("bom_out");
+    let o = run(&[
+        "clean",
+        f.to_str().unwrap(),
+        "--out",
+        "out-dir",
+        "--out-dir",
+        out_bom.to_str().unwrap(),
+        "--encoding",
+        "utf-8-bom",
+        "--json",
+    ]);
+    assert_eq!(code(&o), 0);
+    let b3 = fs::read(out_bom.join("bom.srt")).unwrap();
+    assert_eq!(&b3[..3], &[0xEF, 0xBB, 0xBF]);
+    let _ = fs::remove_dir_all(&dir);
+}
+
+#[test]
+fn jobs_parallel_matches_sequential() {
+    let dir = tmp_dir("jobs");
+    let src = dir.join("src");
+    for i in 0..8 {
+        write_file(&src.join(format!("f{}.srt", i)), DIRTY_SRT);
+    }
+    let out1 = dir.join("out1");
+    let out4 = dir.join("out4");
+    let o1 = run(&[
+        "clean",
+        src.to_str().unwrap(),
+        "--out",
+        "out-dir",
+        "--out-dir",
+        out1.to_str().unwrap(),
+        "--jobs",
+        "1",
+        "--json",
+    ]);
+    assert_eq!(code(&o1), 0);
+    let o4 = run(&[
+        "clean",
+        src.to_str().unwrap(),
+        "--out",
+        "out-dir",
+        "--out-dir",
+        out4.to_str().unwrap(),
+        "--jobs",
+        "4",
+        "--json",
+    ]);
+    assert_eq!(code(&o4), 0);
+    let d4: serde_json::Value = serde_json::from_slice(&o4.stdout).unwrap();
+    assert_eq!(d4["summary"]["total"], 8);
+    assert_eq!(d4["summary"]["failed"], 0);
+    let mut names1: Vec<String> = fs::read_dir(&out1)
+        .unwrap()
+        .map(|e| e.unwrap().file_name().to_string_lossy().to_string())
+        .collect();
+    let mut names4: Vec<String> = fs::read_dir(&out4)
+        .unwrap()
+        .map(|e| e.unwrap().file_name().to_string_lossy().to_string())
+        .collect();
+    names1.sort();
+    names4.sort();
+    assert_eq!(names1, names4);
+    for n in &names1 {
+        assert_eq!(
+            fs::read(out1.join(n)).unwrap(),
+            fs::read(out4.join(n)).unwrap()
+        );
+    }
+    let _ = fs::remove_dir_all(&dir);
+}
+
+#[test]
+fn quiet_suppresses_stdout_but_keeps_failure_on_stderr() {
+    let dir = tmp_dir("quiet");
+    let missing = dir.join("missing.srt");
+    let o = run(&[
+        "clean",
+        missing.to_str().unwrap(),
+        "--out",
+        "copy",
+        "--quiet",
+    ]);
+    assert_eq!(code(&o), 3);
+    assert!(
+        o.stdout.is_empty(),
+        "stdout should be empty: {}",
+        String::from_utf8_lossy(&o.stdout)
+    );
+    assert!(!o.stderr.is_empty());
+    let ok_file = dir.join("a.srt");
+    write_file(&ok_file, DIRTY_SRT);
+    let o2 = run(&[
+        "clean",
+        ok_file.to_str().unwrap(),
+        "--out",
+        "copy",
+        "--quiet",
+    ]);
+    assert_eq!(code(&o2), 0);
+    assert!(o2.stdout.is_empty());
+    assert!(dir.join("a_clean.srt").exists());
+    let _ = fs::remove_dir_all(&dir);
+}
+
+#[test]
+fn scan_directory_recursive_and_non_recursive() {
+    let dir = tmp_dir("scan_dir");
+    write_file(&dir.join("a.srt"), DIRTY_SRT);
+    write_file(
+        &dir.join("sub").join("b.vtt"),
+        "WEBVTT\n\n00:00:01.000 --> 00:00:02.000\nplain",
+    );
+    let o_flat = run(&["scan", dir.to_str().unwrap(), "--no-recursive", "--json"]);
+    assert_eq!(code(&o_flat), 0);
+    let d_flat: serde_json::Value = serde_json::from_slice(&o_flat.stdout).unwrap();
+    assert_eq!(d_flat["summary"]["files"], 1);
+    let o_deep = run(&["scan", dir.to_str().unwrap(), "--json"]);
+    assert_eq!(code(&o_deep), 0);
+    let d_deep: serde_json::Value = serde_json::from_slice(&o_deep.stdout).unwrap();
+    assert_eq!(d_deep["summary"]["files"], 2);
+    assert_eq!(d_deep["summary"]["errors"], 0);
+    let _ = fs::remove_dir_all(&dir);
+}
+
+#[test]
+fn report_csv_quotes_comma_paths() {
+    let dir = tmp_dir("csv");
+    let f = dir.join("a,b.srt");
+    write_file(&f, DIRTY_SRT);
+    let rc = dir.join("r.csv");
+    let o = run(&[
+        "clean",
+        f.to_str().unwrap(),
+        "--out",
+        "copy",
+        "--report",
+        rc.to_str().unwrap(),
+        "--report-format",
+        "csv",
+    ]);
+    assert_eq!(code(&o), 0, "stderr={}", String::from_utf8_lossy(&o.stderr));
+    let bytes = fs::read(&rc).unwrap();
+    assert_eq!(&bytes[..3], &[0xEF, 0xBB, 0xBF]);
+    let text = String::from_utf8(bytes[3..].to_vec()).unwrap();
+    assert!(text.contains("文件路径,操作,结果,说明\r\n"), "{}", text);
+    let lines: Vec<&str> = text.lines().collect();
+    assert_eq!(lines.len(), 2);
+    // 含逗号路径必须按 CSV 规则加引号包裹
+    assert!(
+        lines[1].starts_with('"'),
+        "row should be quoted: {}",
+        lines[1]
+    );
+    assert!(lines[1].contains("a,b.srt"));
+    let _ = fs::remove_dir_all(&dir);
+}
+
+#[test]
+fn misc_usage_errors_and_presets_show_default() {
+    let dir = tmp_dir("misc_usage");
+    let f = dir.join("a.srt");
+    write_file(&f, DIRTY_SRT);
+    let o = run(&["presets", "show", "default"]);
+    assert_eq!(code(&o), 0);
+    let v: serde_json::Value = serde_json::from_slice(&o.stdout).unwrap();
+    assert_eq!(v["keep_repeats"], 2);
+    assert_eq!(v["exact"], true);
+    assert_eq!(code(&run(&["presets", "validate"])), 2);
+    assert_eq!(
+        code(&run(&[
+            "clean",
+            f.to_str().unwrap(),
+            "--out",
+            "copy",
+            "--report-format",
+            "xml"
+        ])),
+        2
+    );
+    assert_eq!(
+        code(&run(&[
+            "clean",
+            f.to_str().unwrap(),
+            "--out",
+            "copy",
+            "--jobs",
+            "0"
+        ])),
+        2
+    );
+    assert_eq!(
+        code(&run(&[
+            "clean",
+            f.to_str().unwrap(),
+            "--out",
+            "copy",
+            "--encoding",
+            "latin1"
+        ])),
+        2
+    );
+    assert_eq!(
+        code(&run(&["scan", f.to_str().unwrap(), "--debounce-ms", "abc"])),
+        2
+    );
+    assert_eq!(code(&run(&["unknown-subcommand"])), 2);
     let _ = fs::remove_dir_all(&dir);
 }

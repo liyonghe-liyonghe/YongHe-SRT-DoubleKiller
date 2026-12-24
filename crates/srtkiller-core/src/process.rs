@@ -197,7 +197,9 @@ mod tests {
         let out = process_subtitle_text(input, "srt", &cfg);
         assert!(out.modified);
         assert_eq!(out.changed_count, 1);
-        assert!(out.text.contains("1\n00:00:01,000 --> 00:00:02,000\n哈哈\n"));
+        assert!(out
+            .text
+            .contains("1\n00:00:01,000 --> 00:00:02,000\n哈哈\n"));
         assert!(out.text.contains("2\n00:00:03,000 --> 00:00:04,000\nHello"));
         // 拒绝审阅：保留原文
         let mut cfg_rej = cfg_default();
@@ -254,8 +256,88 @@ mod tests {
         cfg.append_spaces = false;
         let out = process_subtitle_text(input, "ass", &cfg);
         assert!(out.text.starts_with("[Events]\nFormat: Layer,"));
-        assert!(out.text.contains("Dialogue: 0,0:00:01.00,0:00:02.00,Default,,0,0,0,,哈哈,ok"));
+        assert!(out
+            .text
+            .contains("Dialogue: 0,0:00:01.00,0:00:02.00,Default,,0,0,0,,哈哈,ok"));
         assert!(out.modified);
         assert_eq!(out.changed_count, 1);
+    }
+}
+
+#[cfg(test)]
+mod stage4_tests {
+    use super::*;
+
+    fn pc_default() -> ProcessConfig {
+        ProcessConfig {
+            symbols_enabled: true,
+            symbols: vec![],
+            append_spaces: false,
+            char_repeat: true,
+            keep_repeats: 2,
+            review: HashMap::new(),
+        }
+    }
+
+    #[test]
+    fn strip_symbols_literal_and_multi_char() {
+        let mut cfg = pc_default();
+        cfg.symbols = vec!["★".into(), "（音效）".into()];
+        assert_eq!(strip_symbols("★你好（音效）★", &cfg), "你好");
+        cfg.symbols_enabled = false;
+        assert_eq!(strip_symbols("★你好★", &cfg), "★你好★");
+    }
+
+    #[test]
+    fn append_trailing_spaces_skips_empty_lines() {
+        assert_eq!(append_trailing_spaces("a\n\nb"), "a  \n\nb  ");
+    }
+
+    #[test]
+    fn guard_reverts_all_symbol_line() {
+        let mut cfg = pc_default();
+        cfg.symbols = vec!["★".into()];
+        cfg.append_spaces = true;
+        let out = process_subtitle_text("1\n00:00:01,000 --> 00:00:02,000\n★", "srt", &cfg);
+        assert!(out.text.ends_with("\n★"), "{}", out.text);
+        let out2 = process_subtitle_text("1\n00:00:01,000 --> 00:00:02,000\n★★★", "srt", &cfg);
+        assert!(out2.text.contains("★★★"));
+    }
+
+    #[test]
+    fn trailing_whitespace_collapsed_with_append_spaces() {
+        let mut cfg = pc_default();
+        cfg.append_spaces = true;
+        cfg.char_repeat = false;
+        cfg.keep_repeats = 0;
+        let out = process_subtitle_text("1\n00:00:01,000 --> 00:00:02,000\nHello   ", "srt", &cfg);
+        assert!(out.text.ends_with("Hello  "), "{:?}", out.text);
+    }
+
+    #[test]
+    fn long_line_skip_and_multiformat_and_review() {
+        let cfg = pc_default();
+        let long: String = std::iter::repeat('啊').take(2005).collect();
+        let input = format!("1\n00:00:01,000 --> 00:00:02,000\n{}", long);
+        let out = process_subtitle_text(&input, "srt", &cfg);
+        assert_eq!(out.long_line_skips, 1);
+        assert!(out.text.contains(&long));
+        let vtt = "WEBVTT\n\n00:00:01.000 --> 00:00:02.000\n好的好的好的好的";
+        let out_v = process_subtitle_text(vtt, "vtt", &cfg);
+        assert!(out_v.text.contains("好的好的"));
+        assert!(!out_v.text.contains("好的好的好的"));
+        let lrc = "[ar:X]\n[00:01.00]好好好好";
+        let out_l = process_subtitle_text(lrc, "lrc", &cfg);
+        assert!(out_l.text.contains("[ar:X]"));
+        assert!(out_l.text.contains("好好"));
+        let mut cfg_rej = pc_default();
+        cfg_rej.review.insert(0, Review::Rejected);
+        let out_r = process_subtitle_text(
+            "1\n00:00:01,000 --> 00:00:02,000\n哈哈哈哈哈哈",
+            "srt",
+            &cfg_rej,
+        );
+        assert!(out_r.text.contains("哈哈哈哈哈哈"));
+        assert!(!out_r.modified);
     }
 }

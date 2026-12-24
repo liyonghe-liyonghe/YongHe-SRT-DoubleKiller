@@ -59,6 +59,14 @@ def main():
         print("[ci] FAIL: cargo test --workspace", file=sys.stderr)
         sys.exit(last_err)
 
+    # 2b) 格式、clippy 与版本一致性（阶段四并入）
+    run("cargo fmt --check", ["cargo", "fmt", "--all", "--", "--check"])
+    run(
+        "cargo clippy -D warnings",
+        ["cargo", "clippy", "--workspace", "--all-targets", *cargo_flags, "--", "-D", "warnings"],
+    )
+    run("bump version check", ["node", "scripts/bump_version.mjs", "--check"])
+
     # 3/4) CLI 与阶段一无头入口
     run("cargo build srtkiller", ["cargo", "build", "-p", "srtkiller-cli", "--bin", "srtkiller", *cargo_flags])
     run(

@@ -26,7 +26,11 @@ fn watch_loop(app: AppHandle, state: Arc<AppState>) {
     let mut watcher = match watcher_res {
         Ok(w) => Some(w),
         Err(e) => {
-            state.log_line(&app, "WARN", &format!("[E_WATCH] 目录监听不可用，已回退轮询: {}", e));
+            state.log_line(
+                &app,
+                "WARN",
+                &format!("[E_WATCH] 目录监听不可用，已回退轮询: {}", e),
+            );
             None
         }
     };
@@ -84,7 +88,11 @@ fn watch_loop(app: AppHandle, state: Arc<AppState>) {
                     if !Path::new(d).is_dir() {
                         continue;
                     }
-                    let mode = if recursive { RecursiveMode::Recursive } else { RecursiveMode::NonRecursive };
+                    let mode = if recursive {
+                        RecursiveMode::Recursive
+                    } else {
+                        RecursiveMode::NonRecursive
+                    };
                     match w.watch(Path::new(d), mode) {
                         Ok(_) => watched.push((d.clone(), recursive)),
                         Err(e) => {

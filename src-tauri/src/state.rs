@@ -14,7 +14,7 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::Arc;
 use tauri::{AppHandle, Emitter};
 
-pub const APP_VERSION: &str = "0.12.0";
+pub const APP_VERSION: &str = "0.13.0";
 
 /// 读取系统区域与语言设置（BCP-47 形式，如 zh-CN / fr-FR），用于首次启动自动选择界面语言
 /// 优先读取 Windows「首选显示语言」列表的第一项，失败时回退到区域格式（用户区域设置）
@@ -135,7 +135,9 @@ impl FileEntry {
         }
     }
     pub fn is_scanned(&self) -> bool {
-        self.status == "scanned_modified" || self.status == "scanned_clean" || self.status == "processed"
+        self.status == "scanned_modified"
+            || self.status == "scanned_clean"
+            || self.status == "processed"
     }
 }
 
@@ -210,7 +212,10 @@ impl AppState {
             dirs_info,
             files: RwLock::new(Vec::new()),
             config: RwLock::new(cfg),
-            tasks: Mutex::new(TaskRegistry { next_id: 0, current: None }),
+            tasks: Mutex::new(TaskRegistry {
+                next_id: 0,
+                current: None,
+            }),
             cache: Mutex::new(AnalysisCache::default()),
             log,
             undo: Mutex::new(UndoState::default()),
@@ -233,13 +238,22 @@ impl AppState {
             task_id: u64,
             state: String,
         }
-        let _ = app.emit("task://state", Payload { task_id, state: state.to_string() });
+        let _ = app.emit(
+            "task://state",
+            Payload {
+                task_id,
+                state: state.to_string(),
+            },
+        );
     }
 
     pub fn begin_task(&self, app: &AppHandle, kind: &str) -> Result<TaskCtl, AppError> {
         let mut reg = self.tasks.lock();
         if let Some(cur) = &reg.current {
-            return Err(AppError::recoverable("E_BUSY", format!("已有任务正在运行: {}", cur.kind)));
+            return Err(AppError::recoverable(
+                "E_BUSY",
+                format!("已有任务正在运行: {}", cur.kind),
+            ));
         }
         reg.next_id += 1;
         let id = reg.next_id;
@@ -258,7 +272,11 @@ impl AppState {
     pub fn finish_task(&self, app: &AppHandle, task_id: u64) {
         let matched = {
             let mut reg = self.tasks.lock();
-            let matched = reg.current.as_ref().map(|c| c.id == task_id).unwrap_or(false);
+            let matched = reg
+                .current
+                .as_ref()
+                .map(|c| c.id == task_id)
+                .unwrap_or(false);
             if matched {
                 reg.current = None;
             }
@@ -280,7 +298,11 @@ impl AppState {
 
     pub fn files_meta(&self) -> Vec<FileMeta> {
         let files = self.files.read();
-        files.iter().enumerate().map(|(i, f)| f.to_meta(i)).collect()
+        files
+            .iter()
+            .enumerate()
+            .map(|(i, f)| f.to_meta(i))
+            .collect()
     }
 
     pub fn file_meta_at(&self, idx: usize) -> Option<FileMeta> {

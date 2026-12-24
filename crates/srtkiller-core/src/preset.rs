@@ -78,7 +78,10 @@ pub struct PresetError {
 
 impl PresetError {
     pub fn new(field: impl Into<String>, message: impl Into<String>) -> Self {
-        Self { field: field.into(), message: message.into() }
+        Self {
+            field: field.into(),
+            message: message.into(),
+        }
     }
 }
 
@@ -92,7 +95,9 @@ impl std::error::Error for PresetError {}
 
 pub fn is_valid_id(id: &str) -> bool {
     fn seg_ok(s: &str) -> bool {
-        !s.is_empty() && s.chars().all(|c| c.is_ascii_lowercase() || c.is_ascii_digit())
+        !s.is_empty()
+            && s.chars()
+                .all(|c| c.is_ascii_lowercase() || c.is_ascii_digit())
     }
     !id.is_empty() && id.split('-').all(seg_ok)
 }
@@ -113,7 +118,11 @@ pub fn parse_semver(v: &str) -> Option<(u64, u64, u64, Option<String>)> {
         return None;
     }
     if let Some(p) = &pre {
-        if p.is_empty() || !p.chars().all(|c| c.is_ascii_alphanumeric() || c == '.' || c == '-') {
+        if p.is_empty()
+            || !p
+                .chars()
+                .all(|c| c.is_ascii_alphanumeric() || c == '.' || c == '-')
+        {
             return None;
         }
     }
@@ -157,7 +166,14 @@ fn field_from_serde_error(err: &serde_json::Error) -> String {
 /// 从字节解析（严格 UTF-8；允许开头 UTF-8 BOM）。
 pub fn parse_preset_bytes(bytes: &[u8], current_version: &str) -> Result<Preset, PresetError> {
     let text = std::str::from_utf8(bytes).map_err(|e| {
-        PresetError::new("<encoding>", format!("预设文件不是合法 UTF-8 编码（第 {} 字节）: {}", e.valid_up_to(), e))
+        PresetError::new(
+            "<encoding>",
+            format!(
+                "预设文件不是合法 UTF-8 编码（第 {} 字节）: {}",
+                e.valid_up_to(),
+                e
+            ),
+        )
     })?;
     parse_preset_str(text.trim_start_matches('\u{feff}'), current_version)
 }
@@ -195,8 +211,12 @@ pub fn parse_preset_str(text: &str, current_version: &str) -> Result<Preset, Pre
         }
     }
     // 4) 反序列化（name/description 结构、类型错误等）
-    let preset: Preset = serde_json::from_value(val)
-        .map_err(|e| PresetError::new(field_from_serde_error(&e), format!("字段类型/结构错误: {}", e)))?;
+    let preset: Preset = serde_json::from_value(val).map_err(|e| {
+        PresetError::new(
+            field_from_serde_error(&e),
+            format!("字段类型/结构错误: {}", e),
+        )
+    })?;
     // 5) 语义校验
     preset.validate(current_version)?;
     Ok(preset)
@@ -207,7 +227,10 @@ impl Preset {
         if !is_valid_id(&self.id) {
             return Err(PresetError::new(
                 "id",
-                format!("id 必须为小写连字符形式（^[a-z0-9]+(-[a-z0-9]+)*$）: {}", self.id),
+                format!(
+                    "id 必须为小写连字符形式（^[a-z0-9]+(-[a-z0-9]+)*$）: {}",
+                    self.id
+                ),
             ));
         }
         if self.name.zh.trim().is_empty() {
@@ -217,13 +240,22 @@ impl Preset {
             return Err(PresetError::new("name.en", "name.en 不能为空"));
         }
         if self.description.zh.trim().is_empty() {
-            return Err(PresetError::new("description.zh", "description.zh 不能为空"));
+            return Err(PresetError::new(
+                "description.zh",
+                "description.zh 不能为空",
+            ));
         }
         if self.description.en.trim().is_empty() {
-            return Err(PresetError::new("description.en", "description.en 不能为空"));
+            return Err(PresetError::new(
+                "description.en",
+                "description.en 不能为空",
+            ));
         }
         if parse_semver(&self.version).is_none() {
-            return Err(PresetError::new("version", format!("version 不是合法语义化版本: {}", self.version)));
+            return Err(PresetError::new(
+                "version",
+                format!("version 不是合法语义化版本: {}", self.version),
+            ));
         }
         if parse_semver(&self.min_app_version).is_none() {
             return Err(PresetError::new(
@@ -231,7 +263,9 @@ impl Preset {
                 format!("minAppVersion 不是合法语义化版本: {}", self.min_app_version),
             ));
         }
-        if let Some(std::cmp::Ordering::Greater) = compare_semver(&self.min_app_version, current_version) {
+        if let Some(std::cmp::Ordering::Greater) =
+            compare_semver(&self.min_app_version, current_version)
+        {
             return Err(PresetError::new(
                 "minAppVersion",
                 format!(
@@ -247,17 +281,29 @@ impl Preset {
         if !(0..=10).contains(&self.rules.keep_repeats) {
             return Err(PresetError::new(
                 "rules.keep_repeats",
-                format!("越界: keep_repeats 必须在 0..=10 之间，实际为 {}", self.rules.keep_repeats),
+                format!(
+                    "越界: keep_repeats 必须在 0..=10 之间，实际为 {}",
+                    self.rules.keep_repeats
+                ),
             ));
         }
-        if !matches!(self.rules.target_encoding.as_str(), "" | "utf8nobom" | "utf8bom") {
+        if !matches!(
+            self.rules.target_encoding.as_str(),
+            "" | "utf8nobom" | "utf8bom"
+        ) {
             return Err(PresetError::new(
                 "rules.target_encoding",
-                format!("枚举非法: target_encoding 只允许 \"\" / utf8nobom / utf8bom，实际为 {}", self.rules.target_encoding),
+                format!(
+                    "枚举非法: target_encoding 只允许 \"\" / utf8nobom / utf8bom，实际为 {}",
+                    self.rules.target_encoding
+                ),
             ));
         }
         if self.rules.symbols.iter().any(|s| s.trim().is_empty()) {
-            return Err(PresetError::new("rules.symbols", "symbols 不允许包含空字符串"));
+            return Err(PresetError::new(
+                "rules.symbols",
+                "symbols 不允许包含空字符串",
+            ));
         }
         Ok(())
     }
@@ -334,7 +380,8 @@ mod tests {
             "target_encoding": "",
             "recursive": true
           }
-        }"#.to_string()
+        }"#
+        .to_string()
     }
 
     #[test]
@@ -370,18 +417,26 @@ mod tests {
         let v: serde_json::Value = serde_json::from_str(&valid_json()).unwrap();
         for bad in ["uiMode", "foo"] {
             let mut o = v.clone();
-            o.as_object_mut().unwrap().insert(bad.to_string(), serde_json::json!(1));
+            o.as_object_mut()
+                .unwrap()
+                .insert(bad.to_string(), serde_json::json!(1));
             let e = parse_preset_str(&o.to_string(), CUR).unwrap_err();
             assert_eq!(e.field, bad);
         }
         for bad in ["analysis_concurrency", "ui_scale", "keepRepeatsX"] {
             let mut o = v.clone();
-            o["rules"].as_object_mut().unwrap().insert(bad.to_string(), serde_json::json!(1));
+            o["rules"]
+                .as_object_mut()
+                .unwrap()
+                .insert(bad.to_string(), serde_json::json!(1));
             let e = parse_preset_str(&o.to_string(), CUR).unwrap_err();
             assert_eq!(e.field, format!("rules.{}", bad));
         }
         let mut o = v.clone();
-        o["name"].as_object_mut().unwrap().insert("extra".to_string(), serde_json::json!("x"));
+        o["name"]
+            .as_object_mut()
+            .unwrap()
+            .insert("extra".to_string(), serde_json::json!("x"));
         assert!(parse_preset_str(&o.to_string(), CUR).is_err());
     }
 
@@ -416,13 +471,21 @@ mod tests {
         assert!(e.message.contains("0.13.0") && e.message.contains("0.12.0"));
         let mut high_major = v.clone();
         high_major["minAppVersion"] = serde_json::json!("99.0.0");
-        assert_eq!(parse_preset_str(&high_major.to_string(), CUR).unwrap_err().field, "minAppVersion");
+        assert_eq!(
+            parse_preset_str(&high_major.to_string(), CUR)
+                .unwrap_err()
+                .field,
+            "minAppVersion"
+        );
         let mut low = v.clone();
         low["minAppVersion"] = serde_json::json!("0.11.0");
         assert!(parse_preset_str(&low.to_string(), CUR).is_ok());
         let mut bad = v.clone();
         bad["minAppVersion"] = serde_json::json!("v0.12");
-        assert_eq!(parse_preset_str(&bad.to_string(), CUR).unwrap_err().field, "minAppVersion");
+        assert_eq!(
+            parse_preset_str(&bad.to_string(), CUR).unwrap_err().field,
+            "minAppVersion"
+        );
     }
 
     #[test]
@@ -437,11 +500,17 @@ mod tests {
         for bad in ["1.0", "v1.0.0", "1.0.0.0", "abc"] {
             let mut o = v.clone();
             o["version"] = serde_json::json!(bad);
-            assert_eq!(parse_preset_str(&o.to_string(), CUR).unwrap_err().field, "version");
+            assert_eq!(
+                parse_preset_str(&o.to_string(), CUR).unwrap_err().field,
+                "version"
+            );
         }
         let mut o = v.clone();
         o["name"]["zh"] = serde_json::json!("   ");
-        assert_eq!(parse_preset_str(&o.to_string(), CUR).unwrap_err().field, "name.zh");
+        assert_eq!(
+            parse_preset_str(&o.to_string(), CUR).unwrap_err().field,
+            "name.zh"
+        );
         // 缺必填（≥2 例）
         for miss in ["id", "rules", "name", "tags"] {
             let mut o = v.clone();
@@ -458,7 +527,10 @@ mod tests {
         assert_eq!(compare_semver("0.13.0", "0.12.0"), Some(Ordering::Greater));
         assert_eq!(compare_semver("0.11.9", "0.12.0"), Some(Ordering::Less));
         assert_eq!(compare_semver("1.0.0", "0.12.0"), Some(Ordering::Greater));
-        assert_eq!(compare_semver("0.12.0-beta", "0.12.0"), Some(Ordering::Less));
+        assert_eq!(
+            compare_semver("0.12.0-beta", "0.12.0"),
+            Some(Ordering::Less)
+        );
         assert_eq!(compare_semver("bad", "0.12.0"), None);
     }
 }

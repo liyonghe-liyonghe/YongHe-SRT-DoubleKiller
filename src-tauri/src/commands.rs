@@ -46,7 +46,11 @@ pub struct DirAddResult {
 }
 
 #[tauri::command]
-pub fn dirs_add(app: AppHandle, state: State<'_, Arc<AppState>>, paths: Vec<String>) -> DirAddResult {
+pub fn dirs_add(
+    app: AppHandle,
+    state: State<'_, Arc<AppState>>,
+    paths: Vec<String>,
+) -> DirAddResult {
     let mut added = 0usize;
     let mut skipped = 0usize;
     let mut errors = 0usize;
@@ -58,10 +62,13 @@ pub fn dirs_add(app: AppHandle, state: State<'_, Arc<AppState>>, paths: Vec<Stri
                 errors += 1;
                 continue;
             }
-            let dup = cfg
-                .dirs
-                .iter()
-                .any(|x| if cfg!(windows) { x.to_lowercase() == d.to_lowercase() } else { *x == d });
+            let dup = cfg.dirs.iter().any(|x| {
+                if cfg!(windows) {
+                    x.to_lowercase() == d.to_lowercase()
+                } else {
+                    *x == d
+                }
+            });
             if dup {
                 skipped += 1;
                 continue;
@@ -79,7 +86,12 @@ pub fn dirs_add(app: AppHandle, state: State<'_, Arc<AppState>>, paths: Vec<Stri
     if added > 0 {
         let _ = persist_config(&app, &state);
     }
-    DirAddResult { dirs: state.config.read().dirs.clone(), added, skipped, errors }
+    DirAddResult {
+        dirs: state.config.read().dirs.clone(),
+        added,
+        skipped,
+        errors,
+    }
 }
 
 #[tauri::command]
@@ -142,11 +154,18 @@ pub fn scan_start(app: AppHandle, state: State<'_, Arc<AppState>>) -> AppResult<
             st2.finish_task(&app2, ctl.id);
             return;
         }
-        st2.log_line(&app2, "SUCCESS", &format!("扫描完成，共 {} 个字幕文件", count));
+        st2.log_line(
+            &app2,
+            "SUCCESS",
+            &format!("扫描完成，共 {} 个字幕文件", count),
+        );
         if count > 0 {
             let (concurrency, limit) = {
                 let cfg = st2.config.read();
-                (cfg.analysis_concurrency.clamp(1, 8) as usize, cfg.analyze_limit.max(0) as usize)
+                (
+                    cfg.analysis_concurrency.clamp(1, 8) as usize,
+                    cfg.analyze_limit.max(0) as usize,
+                )
             };
             run_analyze(&app2, &st2, &ctl, concurrency, limit);
         }
@@ -177,7 +196,10 @@ pub fn analyze_start(
     }
     let (c, l) = {
         let cfg = state.config.read();
-        (cfg.analysis_concurrency.clamp(1, 8) as usize, cfg.analyze_limit.max(0) as usize)
+        (
+            cfg.analysis_concurrency.clamp(1, 8) as usize,
+            cfg.analyze_limit.max(0) as usize,
+        )
     };
     let ctl = state.begin_task(&app, "analyze")?;
     let task_id = ctl.id;
@@ -246,7 +268,10 @@ pub fn files_list(
 ) -> FilesListResult {
     let files = state.files.read();
     let total = files.len();
-    let modified = files.iter().filter(|f| f.status == "scanned_modified").count();
+    let modified = files
+        .iter()
+        .filter(|f| f.status == "scanned_modified")
+        .count();
     let errors = files.iter().filter(|f| f.status == "error").count();
     let kw = keyword.unwrap_or_default().to_lowercase();
     let qf = quick.unwrap_or_default();
@@ -304,7 +329,12 @@ pub fn files_list(
             r
         }
     });
-    FilesListResult { files: list, total, modified, errors }
+    FilesListResult {
+        files: list,
+        total,
+        modified,
+        errors,
+    }
 }
 
 #[tauri::command]
@@ -333,7 +363,11 @@ pub fn files_refresh(app: AppHandle, state: State<'_, Arc<AppState>>) -> AppResu
 // ============================== 预览 / 审阅 ==============================
 
 #[tauri::command]
-pub fn preview_get(app: AppHandle, state: State<'_, Arc<AppState>>, idx: usize) -> AppResult<PreviewModel> {
+pub fn preview_get(
+    app: AppHandle,
+    state: State<'_, Arc<AppState>>,
+    idx: usize,
+) -> AppResult<PreviewModel> {
     build_preview(&app, state.inner(), idx)
 }
 
@@ -353,7 +387,10 @@ pub fn review_set(
             .ok_or_else(|| AppError::recoverable("E_INDEX", "文件索引无效"))?;
         let cur = f.review.get(&sub_idx).cloned();
         let act = action.as_str();
-        if act == "toggle-off" || (act == "approve" && cur == Some(Review::Approved)) || (act == "reject" && cur == Some(Review::Rejected)) {
+        if act == "toggle-off"
+            || (act == "approve" && cur == Some(Review::Approved))
+            || (act == "reject" && cur == Some(Review::Rejected))
+        {
             f.review.remove(&sub_idx);
             action_label = "恢复自动处理";
         } else if act == "approve" {
@@ -366,7 +403,11 @@ pub fn review_set(
     }
     let st = state.inner().clone();
     let model = build_preview(&app, &st, idx)?;
-    st.log_line(&app, "INFO", &format!("审阅条目 #{}: {}", sub_idx + 1, action_label));
+    st.log_line(
+        &app,
+        "INFO",
+        &format!("审阅条目 #{}: {}", sub_idx + 1, action_label),
+    );
     Ok(model)
 }
 
@@ -401,7 +442,14 @@ pub fn batch_save_copy(
     if paths.is_empty() {
         return Err(AppError::recoverable("E_EMPTY", "请先选择文件"));
     }
-    spawn_batch(&app, state.inner(), BatchOp::SaveCopy, paths, start_index.unwrap_or(0), false)
+    spawn_batch(
+        &app,
+        state.inner(),
+        BatchOp::SaveCopy,
+        paths,
+        start_index.unwrap_or(0),
+        false,
+    )
 }
 
 #[tauri::command]
@@ -414,12 +462,20 @@ pub fn batch_overwrite(
     if paths.is_empty() {
         return Err(AppError::recoverable("E_EMPTY", "请先选择文件"));
     }
-    spawn_batch(&app, state.inner(), BatchOp::Overwrite, paths, start_index.unwrap_or(0), false)
+    spawn_batch(
+        &app,
+        state.inner(),
+        BatchOp::Overwrite,
+        paths,
+        start_index.unwrap_or(0),
+        false,
+    )
 }
 
 #[tauri::command]
 pub fn batch_resume(app: AppHandle, state: State<'_, Arc<AppState>>) -> AppResult<u64> {
-    let snap = batch::read_snapshot(&state).ok_or_else(|| AppError::recoverable("E_SNAP", "缺少文件选择信息"))?;
+    let snap = batch::read_snapshot(&state)
+        .ok_or_else(|| AppError::recoverable("E_SNAP", "缺少文件选择信息"))?;
     if let Err(reason) = batch::validate_snapshot(&state, &snap) {
         return Err(AppError::recoverable("E_SNAP_MISMATCH", reason));
     }
@@ -446,7 +502,11 @@ pub fn snapshot_discard(app: AppHandle, state: State<'_, Arc<AppState>>) {
 }
 
 #[tauri::command]
-pub fn batch_report_export(app: AppHandle, state: State<'_, Arc<AppState>>, path: String) -> AppResult<()> {
+pub fn batch_report_export(
+    app: AppHandle,
+    state: State<'_, Arc<AppState>>,
+    path: String,
+) -> AppResult<()> {
     batch::export_report_csv(state.inner(), &path)?;
     state.log_line(&app, "SUCCESS", &format!("批量报告已导出: {}", path));
     Ok(())
@@ -455,7 +515,11 @@ pub fn batch_report_export(app: AppHandle, state: State<'_, Arc<AppState>>, path
 // ============================== 删除 / 重命名 / 撤销重做 ==============================
 
 #[tauri::command]
-pub fn file_delete(app: AppHandle, state: State<'_, Arc<AppState>>, idxs: Vec<usize>) -> MutationOutcome {
+pub fn file_delete(
+    app: AppHandle,
+    state: State<'_, Arc<AppState>>,
+    idxs: Vec<usize>,
+) -> MutationOutcome {
     undo::delete_files(&app, state.inner(), idxs)
 }
 
@@ -470,7 +534,11 @@ pub fn file_rename(
 }
 
 #[tauri::command]
-pub fn undo(app: AppHandle, state: State<'_, Arc<AppState>>, conflict: Option<String>) -> UndoResult {
+pub fn undo(
+    app: AppHandle,
+    state: State<'_, Arc<AppState>>,
+    conflict: Option<String>,
+) -> UndoResult {
     undo::undo_last(&app, state.inner(), conflict)
 }
 
@@ -496,7 +564,11 @@ pub fn config_save(
     let saved = ConfigService::save(&state.dirs_info.config_dir, &cfg)?;
     *state.config.write() = saved.clone();
     if !quiet.unwrap_or(false) {
-        state.log_line(&app, "SUCCESS", &format!("配置已保存（含 {} 个符号）", saved.symbols.len()));
+        state.log_line(
+            &app,
+            "SUCCESS",
+            &format!("配置已保存（含 {} 个符号）", saved.symbols.len()),
+        );
     }
     Ok(saved)
 }
@@ -529,18 +601,35 @@ pub fn config_backup_info(state: State<'_, Arc<AppState>>) -> Option<String> {
 }
 
 #[tauri::command]
-pub fn config_export(app: AppHandle, state: State<'_, Arc<AppState>>, path: String, cfg: Config) -> AppResult<()> {
+pub fn config_export(
+    app: AppHandle,
+    state: State<'_, Arc<AppState>>,
+    path: String,
+    cfg: Config,
+) -> AppResult<()> {
     ConfigService::export(&path, &cfg)?;
     let n = cfg.symbols.len();
-    state.log_line(&app, "SUCCESS", &format!("配置已导出: {}（含 {} 个符号）", path, n));
+    state.log_line(
+        &app,
+        "SUCCESS",
+        &format!("配置已导出: {}（含 {} 个符号）", path, n),
+    );
     Ok(())
 }
 
 #[tauri::command]
-pub fn config_import(app: AppHandle, state: State<'_, Arc<AppState>>, path: String) -> AppResult<Config> {
+pub fn config_import(
+    app: AppHandle,
+    state: State<'_, Arc<AppState>>,
+    path: String,
+) -> AppResult<Config> {
     let cfg = ConfigService::import(&state.dirs_info.config_dir, &path)?;
     *state.config.write() = cfg.clone();
-    state.log_line(&app, "SUCCESS", &format!("配置已导入并持久化（符号: {} 个）", cfg.symbols.len()));
+    state.log_line(
+        &app,
+        "SUCCESS",
+        &format!("配置已导入并持久化（符号: {} 个）", cfg.symbols.len()),
+    );
     Ok(cfg)
 }
 
@@ -566,8 +655,13 @@ pub struct SymbolResult {
 }
 
 #[tauri::command]
-pub fn symbols_import(app: AppHandle, state: State<'_, Arc<AppState>>, path: String) -> AppResult<SymbolResult> {
-    let bytes = fs::read(&path).map_err(|e| AppError::fatal("E_READ", format!("读取符号文件失败: {}", e)))?;
+pub fn symbols_import(
+    app: AppHandle,
+    state: State<'_, Arc<AppState>>,
+    path: String,
+) -> AppResult<SymbolResult> {
+    let bytes = fs::read(&path)
+        .map_err(|e| AppError::fatal("E_READ", format!("读取符号文件失败: {}", e)))?;
     let (text, _info) = decode_with_detection(&bytes);
     let norm = text.replace("\r\n", "\n").replace('\r', "\n");
     let mut added = 0usize;
@@ -593,13 +687,24 @@ pub fn symbols_import(app: AppHandle, state: State<'_, Arc<AppState>>, path: Str
     state.log_line(
         &app,
         "SUCCESS",
-        &format!("符号导入完成: 新增 {} 个，跳过已存在 {} 个（来源 {}）", added, dup, path),
+        &format!(
+            "符号导入完成: 新增 {} 个，跳过已存在 {} 个（来源 {}）",
+            added, dup, path
+        ),
     );
-    Ok(SymbolResult { symbols, added, dup })
+    Ok(SymbolResult {
+        symbols,
+        added,
+        dup,
+    })
 }
 
 #[tauri::command]
-pub fn symbols_export(app: AppHandle, state: State<'_, Arc<AppState>>, path: String) -> AppResult<()> {
+pub fn symbols_export(
+    app: AppHandle,
+    state: State<'_, Arc<AppState>>,
+    path: String,
+) -> AppResult<()> {
     let symbols = state.config.read().symbols.clone();
     let mut bytes: Vec<u8> = vec![0xEF, 0xBB, 0xBF];
     if !symbols.is_empty() {
@@ -607,12 +712,20 @@ pub fn symbols_export(app: AppHandle, state: State<'_, Arc<AppState>>, path: Str
         bytes.extend_from_slice(body.as_bytes());
     }
     fs::write(&path, &bytes).map_err(|e| AppError::fatal("E_WRITE", format!("导出失败: {}", e)))?;
-    state.log_line(&app, "SUCCESS", &format!("符号列表已导出: {}（{} 个）", path, symbols.len()));
+    state.log_line(
+        &app,
+        "SUCCESS",
+        &format!("符号列表已导出: {}（{} 个）", path, symbols.len()),
+    );
     Ok(())
 }
 
 #[tauri::command]
-pub fn symbols_add_block(app: AppHandle, state: State<'_, Arc<AppState>>, block_ids: Vec<usize>) -> SymbolResult {
+pub fn symbols_add_block(
+    app: AppHandle,
+    state: State<'_, Arc<AppState>>,
+    block_ids: Vec<usize>,
+) -> SymbolResult {
     let mut added = 0usize;
     let mut dup = 0usize;
     let mut blocks = 0usize;
@@ -643,9 +756,16 @@ pub fn symbols_add_block(app: AppHandle, state: State<'_, Arc<AppState>>, block_
     state.log_line(
         &app,
         "SUCCESS",
-        &format!("Unicode 区块导入完成: 选择 {} 个区块，新增 {} 个符号，跳过已存在 {} 个", blocks, added, dup),
+        &format!(
+            "Unicode 区块导入完成: 选择 {} 个区块，新增 {} 个符号，跳过已存在 {} 个",
+            blocks, added, dup
+        ),
     );
-    SymbolResult { symbols, added, dup }
+    SymbolResult {
+        symbols,
+        added,
+        dup,
+    }
 }
 
 // ============================== 备份清理 / 内存释放 ==============================
@@ -683,7 +803,10 @@ pub fn backups_scan(state: State<'_, Arc<AppState>>) -> BackupScan {
         if bd.exists() {
             let sz = dir_size(&bd);
             out.total_size += sz;
-            out.dirs.push(BackupDir { path: bd.to_string_lossy().to_string(), size: sz });
+            out.dirs.push(BackupDir {
+                path: bd.to_string_lossy().to_string(),
+                size: sz,
+            });
         }
     }
     out
@@ -718,7 +841,11 @@ pub fn backups_clean(app: AppHandle, state: State<'_, Arc<AppState>>) -> AppResu
     let st2 = state.inner().clone();
     thread::spawn(move || {
         let total = targets.len();
-        st2.log_line(&app2, "INFO", &format!("开始清理字幕备份: {} 个目录", total));
+        st2.log_line(
+            &app2,
+            "INFO",
+            &format!("开始清理字幕备份: {} 个目录", total),
+        );
         let mut ok = 0usize;
         let mut fail = 0usize;
         let mut stopped = false;
@@ -727,7 +854,14 @@ pub fn backups_clean(app: AppHandle, state: State<'_, Arc<AppState>>) -> AppResu
                 stopped = true;
                 break;
             }
-            let _ = app2.emit("task://progress", TaskProgress { done: i, total, title: "清理字幕备份中...".into() });
+            let _ = app2.emit(
+                "task://progress",
+                TaskProgress {
+                    done: i,
+                    total,
+                    title: "清理字幕备份中...".into(),
+                },
+            );
             match fs::remove_dir_all(t) {
                 Ok(_) => {
                     ok += 1;
@@ -739,9 +873,20 @@ pub fn backups_clean(app: AppHandle, state: State<'_, Arc<AppState>>) -> AppResu
                 }
             }
         }
-        let _ = app2.emit("task://progress", TaskProgress { done: ok + fail, total, title: "清理字幕备份中...".into() });
+        let _ = app2.emit(
+            "task://progress",
+            TaskProgress {
+                done: ok + fail,
+                total,
+                title: "清理字幕备份中...".into(),
+            },
+        );
         if stopped {
-            st2.log_line(&app2, "WARN", &format!("用户中断备份清理（已完成 {}/{}）", ok + fail, total));
+            st2.log_line(
+                &app2,
+                "WARN",
+                &format!("用户中断备份清理（已完成 {}/{}）", ok + fail, total),
+            );
         } else {
             let mut msg = format!("备份清理完成: 成功 {} 个", ok);
             if fail > 0 {
@@ -796,7 +941,9 @@ pub fn open_file(path: String) -> AppResult<()> {
             std::process::Command::new("gio")
                 .args(["open", &path])
                 .spawn()
-                .map_err(|e2| AppError::recoverable("E_OPEN", format!("打开失败: {} ({})", e, e2)))?;
+                .map_err(|e2| {
+                    AppError::recoverable("E_OPEN", format!("打开失败: {} ({})", e, e2))
+                })?;
         }
     }
     Ok(())
@@ -821,13 +968,22 @@ pub fn reveal_in_folder(path: String) -> AppResult<()> {
     }
     #[cfg(all(unix, not(target_os = "macos")))]
     {
-        let parent = Path::new(&path).parent().map(|p| p.to_string_lossy().to_string()).unwrap_or_default();
-        let target = if parent.is_empty() { path.clone() } else { parent };
+        let parent = Path::new(&path)
+            .parent()
+            .map(|p| p.to_string_lossy().to_string())
+            .unwrap_or_default();
+        let target = if parent.is_empty() {
+            path.clone()
+        } else {
+            parent
+        };
         if let Err(e) = std::process::Command::new("xdg-open").arg(&target).spawn() {
             std::process::Command::new("gio")
                 .args(["open", &target])
                 .spawn()
-                .map_err(|e2| AppError::recoverable("E_OPEN", format!("打开文件夹失败: {} ({})", e, e2)))?;
+                .map_err(|e2| {
+                    AppError::recoverable("E_OPEN", format!("打开文件夹失败: {} ({})", e, e2))
+                })?;
         }
     }
     Ok(())
@@ -873,8 +1029,16 @@ pub struct PresetLoadResult {
 pub fn preset_validate_file(path: String) -> PresetLoadResult {
     match fs::read(&path) {
         Ok(bytes) => match srtkiller_core::preset::parse_preset_bytes(&bytes, APP_VERSION) {
-            Ok(p) => PresetLoadResult { ok: true, preset: Some(p), error: None },
-            Err(e) => PresetLoadResult { ok: false, preset: None, error: Some(e) },
+            Ok(p) => PresetLoadResult {
+                ok: true,
+                preset: Some(p),
+                error: None,
+            },
+            Err(e) => PresetLoadResult {
+                ok: false,
+                preset: None,
+                error: Some(e),
+            },
         },
         Err(e) => PresetLoadResult {
             ok: false,
@@ -890,7 +1054,8 @@ pub fn preset_validate_file(path: String) -> PresetLoadResult {
 /// 校验后写出预设文件（GUI“导出当前为预设”走同一校验口径，保证导出即可被 CLI `presets validate` 接受）。
 #[tauri::command]
 pub fn preset_save_file(path: String, preset_json: String) -> Result<(), String> {
-    let p = srtkiller_core::preset::parse_preset_str(&preset_json, APP_VERSION).map_err(|e| e.to_string())?;
+    let p = srtkiller_core::preset::parse_preset_str(&preset_json, APP_VERSION)
+        .map_err(|e| e.to_string())?;
     let mut text = p.to_json_pretty().map_err(|e| e.to_string())?;
     text.push('\n');
     fs::write(&path, text.as_bytes()).map_err(|e| format!("写入预设文件失败 {}: {}", path, e))

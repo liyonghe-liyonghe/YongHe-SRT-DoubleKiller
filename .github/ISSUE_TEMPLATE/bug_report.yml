@@ -1,0 +1,73 @@
+name: 缺陷报告（Bug report）
+description: 报告程序行为异常、崩溃或结果不符预期
+title: "[bug] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        感谢反馈！提交前请确认使用的是最新版本（见仓库 README 版本行），并已阅读 `SECURITY.md`（安全漏洞请走私密渠道，不要发公开 Issue）。
+  - type: input
+    id: version
+    attributes:
+      label: 版本与版本文件夹
+      description: 例如 0.13.0（SRT字幕重复清理工具-tauri-V0.13.0）或 CLI `srtkiller --version`
+      placeholder: "0.13.0 / srtkiller 0.13.0"
+    validations:
+      required: true
+  - type: dropdown
+    id: platform
+    attributes:
+      label: 平台
+      options:
+        - Windows 10/11 (x64)
+        - Linux (Ubuntu 22.04)
+        - Linux (Ubuntu 24.04)
+        - Linux 其他发行版
+        - 其他
+    validations:
+      required: true
+  - type: dropdown
+    id: entry
+    attributes:
+      label: 入口
+      options:
+        - GUI（Tauri 桌面程序）
+        - CLI srtkiller（scan / clean / watch / presets）
+        - 其他（请说明）
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: 复现步骤
+      description: 尽量给出最小步骤；可附脱敏后的字幕样本（删除个人内容/敏感台词）
+      placeholder: |
+        1. 添加目录 ...
+        2. 勾选/设置 ...
+        3. 点击扫描/批量另存 ...
+        4. 观察到 ...
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: 期望结果 vs 实际结果
+    validations:
+      required: true
+  - type: input
+    id: logpath
+    attributes:
+      label: 日志/配置路径（可选）
+      description: 仅填路径，不要粘贴密钥；日志默认在 app_log_dir/logs（7 天轮转）
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: 自查
+      options:
+        - label: 已确认不是安全漏洞（安全漏洞按 SECURITY.md 私密报告）
+          required: true
+        - label: 已搜索现有 Issue 避免重复
+          required: true
+        - label: 已确认不是使用旧版本导致（最新版本仍可复现）
+          required: true

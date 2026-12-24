@@ -15,21 +15,8 @@ pub const SCHEMA_VERSION: &str = "3.0.0";
 pub const MAX_CFG_BACKUP: usize = 5;
 /// 界面语言白名单（与前端 i18n.ts 的 Lang 联合类型保持一致）
 pub const SUPPORTED_LANGS: [&str; 15] = [
-    "zh-CN",
-    "zh-HK",
-    "zh-TW",
-    "en-US",
-    "fr-FR",
-    "es-ES",
-    "pt-BR",
-    "ru-RU",
-    "el-GR",
-    "de-DE",
-    "it-IT",
-    "ja-JP",
-    "ko-KR",
-    "ar-SA",
-    "th-TH",
+    "zh-CN", "zh-HK", "zh-TW", "en-US", "fr-FR", "es-ES", "pt-BR", "ru-RU", "el-GR", "de-DE",
+    "it-IT", "ja-JP", "ko-KR", "ar-SA", "th-TH",
 ];
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
@@ -127,7 +114,10 @@ impl Config {
             if self.schema_version == "2.0.0" {
                 repairs.push("schema_version(2.0.0->3.0.0)".into());
             } else if !self.schema_version.is_empty() {
-                repairs.push(format!("schema_version({}->{})", self.schema_version, SCHEMA_VERSION));
+                repairs.push(format!(
+                    "schema_version({}->{})",
+                    self.schema_version, SCHEMA_VERSION
+                ));
             }
             self.schema_version = SCHEMA_VERSION.to_string();
         }
@@ -137,7 +127,9 @@ impl Config {
             let trimmed = self.active_preset.trim().to_string();
             let valid = trimmed.is_empty()
                 || (trimmed.chars().count() <= 64
-                    && trimmed.chars().all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == '-' || c == '_'));
+                    && trimmed.chars().all(|c| {
+                        c.is_ascii_lowercase() || c.is_ascii_digit() || c == '-' || c == '_'
+                    }));
             if !valid {
                 repairs.push("active_preset(invalid)".into());
                 self.active_preset = String::new();
@@ -156,7 +148,13 @@ impl Config {
         };
         {
             let mut concurrency = self.analysis_concurrency as f64;
-            fix_num("analysis_concurrency", &mut concurrency, 1.0, 8.0, &mut repairs);
+            fix_num(
+                "analysis_concurrency",
+                &mut concurrency,
+                1.0,
+                8.0,
+                &mut repairs,
+            );
             self.analysis_concurrency = concurrency.round() as i64;
         }
         {
@@ -166,9 +164,27 @@ impl Config {
         }
         fix_num("ui_scale", &mut self.ui_scale, 1.0, 2.0, &mut repairs);
         self.ui_scale = (self.ui_scale * 100.0).round() / 100.0;
-        fix_num("split_left_pct", &mut self.split_left_pct, 0.0, 100.0, &mut repairs);
-        fix_num("split_right_pct", &mut self.split_right_pct, 0.0, 100.0, &mut repairs);
-        fix_num("dir_item_width", &mut self.dir_item_width, 0.0, 2000.0, &mut repairs);
+        fix_num(
+            "split_left_pct",
+            &mut self.split_left_pct,
+            0.0,
+            100.0,
+            &mut repairs,
+        );
+        fix_num(
+            "split_right_pct",
+            &mut self.split_right_pct,
+            0.0,
+            100.0,
+            &mut repairs,
+        );
+        fix_num(
+            "dir_item_width",
+            &mut self.dir_item_width,
+            0.0,
+            2000.0,
+            &mut repairs,
+        );
         self.dir_item_width = if self.dir_item_width > 0.0 {
             self.dir_item_width.clamp(60.0, 1000.0).round()
         } else {
@@ -213,7 +229,11 @@ impl Config {
             if norm.is_empty() {
                 continue;
             }
-            let key = if cfg!(windows) { norm.to_lowercase() } else { norm.clone() };
+            let key = if cfg!(windows) {
+                norm.to_lowercase()
+            } else {
+                norm.clone()
+            };
             if seen_dirs.insert(key) {
                 dirs.push(norm);
             }
@@ -222,7 +242,6 @@ impl Config {
         repairs
     }
 }
-
 
 pub struct ConfigService;
 
@@ -261,7 +280,8 @@ impl ConfigService {
             rand::random::<u32>() % 100000
         ));
         let data = serde_json::to_string_pretty(&normalized)?;
-        fs::write(&tmp, data.as_bytes()).map_err(|e| AppError::fatal("E_WRITE", format!("配置写入失败: {}", e)))?;
+        fs::write(&tmp, data.as_bytes())
+            .map_err(|e| AppError::fatal("E_WRITE", format!("配置写入失败: {}", e)))?;
         if p.exists() {
             let _ = fs::remove_file(&p);
         }
@@ -314,7 +334,9 @@ impl ConfigService {
         let last = (next + MAX_CFG_BACKUP - 1) % MAX_CFG_BACKUP;
         let raw = fs::read_to_string(bdir.join(format!("slot_{}.json", last))).ok()?;
         let v: Value = serde_json::from_str(&raw).ok()?;
-        v.get("time").and_then(|t| t.as_str()).map(|s| s.to_string())
+        v.get("time")
+            .and_then(|t| t.as_str())
+            .map(|s| s.to_string())
     }
 
     /// 从最近一次自动备份恢复配置并持久化
@@ -355,13 +377,15 @@ impl ConfigService {
         let mut c = cfg.clone();
         c.normalize();
         let data = serde_json::to_string_pretty(&c)?;
-        fs::write(path, data.as_bytes()).map_err(|e| AppError::fatal("E_WRITE", format!("导出失败: {}", e)))
+        fs::write(path, data.as_bytes())
+            .map_err(|e| AppError::fatal("E_WRITE", format!("导出失败: {}", e)))
     }
 
     /// 导入：兼容扁平 snake_case / camelCase 与旧版 {version, schemaVersion, directories, recursive, rules:{...}} 结构；
     /// 统一走 migrate + validate，成功后立即持久化
     pub fn import(dir: &Path, path: &str) -> AppResult<Config> {
-        let bytes = fs::read(path).map_err(|e| AppError::fatal("E_READ", format!("读取配置失败: {}", e)))?;
+        let bytes = fs::read(path)
+            .map_err(|e| AppError::fatal("E_READ", format!("读取配置失败: {}", e)))?;
         let (text, _enc) = decode_with_detection(&bytes);
         let val: Value = serde_json::from_str(&text)
             .map_err(|e| AppError::recoverable("E_CONFIG", format!("配置解析失败: {}", e)))?;
@@ -420,7 +444,10 @@ fn apply_value(cfg: &mut Config, val: &Value) {
         pick(root, names)
     };
     if let Some(v) = pick(root, &["directories", "dirs"]).and_then(|v| v.as_array()) {
-        cfg.dirs = v.iter().filter_map(|x| x.as_str().map(|s| s.to_string())).collect();
+        cfg.dirs = v
+            .iter()
+            .filter_map(|x| x.as_str().map(|s| s.to_string()))
+            .collect();
     }
     if let Some(v) = get(&["recursive"]).and_then(as_bool) {
         cfg.recursive = v;
@@ -450,7 +477,10 @@ fn apply_value(cfg: &mut Config, val: &Value) {
     set_bool!(time_overlap, &["time_overlap", "timeOverlap"]);
     set_bool!(consecutive, &["consecutive"]);
     set_bool!(char_repeat, &["char_repeat", "charRepeat"]);
-    set_bool!(symbols_enabled, &["symbols_enabled", "symbolsEnabled", "removeSymbols"]);
+    set_bool!(
+        symbols_enabled,
+        &["symbols_enabled", "symbolsEnabled", "removeSymbols"]
+    );
     set_bool!(append_spaces, &["append_spaces", "appendSpaces"]);
     set_i64!(keep_repeats, &["keep_repeats", "keepRepeats"]);
     set_bool!(keep_bom, &["keep_bom", "keepBOM"]);
@@ -461,7 +491,10 @@ fn apply_value(cfg: &mut Config, val: &Value) {
     if let Some(v) = get(&["active_preset", "activePreset"]).and_then(|v| v.as_str()) {
         cfg.active_preset = v.to_string();
     }
-    set_i64!(analysis_concurrency, &["analysis_concurrency", "analysisConcurrency"]);
+    set_i64!(
+        analysis_concurrency,
+        &["analysis_concurrency", "analysisConcurrency"]
+    );
     set_i64!(analyze_limit, &["analyze_limit", "analyzeLimit"]);
     if let Some(v) = get(&["diff_strategy", "diffStrategy"]).and_then(|v| v.as_str()) {
         cfg.diff_strategy = v.to_string();
@@ -485,7 +518,10 @@ fn apply_value(cfg: &mut Config, val: &Value) {
         cfg.lang = v.to_string();
     }
     if let Some(v) = get(&["symbols"]).and_then(|v| v.as_array()) {
-        cfg.symbols = v.iter().filter_map(|x| x.as_str().map(|s| s.to_string())).collect();
+        cfg.symbols = v
+            .iter()
+            .filter_map(|x| x.as_str().map(|s| s.to_string()))
+            .collect();
     }
     set_num!(split_left_pct, &["split_left_pct", "splitLeftPct"]);
     set_num!(split_right_pct, &["split_right_pct", "splitRightPct"]);
@@ -528,7 +564,8 @@ mod tests {
 
     #[test]
     fn save_backup_restore_export_import_cycle() {
-        let dir = std::env::temp_dir().join(format!("srtcleaner_cfg_test_{}", rand::random::<u32>()));
+        let dir =
+            std::env::temp_dir().join(format!("srtcleaner_cfg_test_{}", rand::random::<u32>()));
         let _ = fs::remove_dir_all(&dir);
         let mut c = Config::default();
         c.symbols = vec!["★".into(), "★".into(), "".into()];
@@ -611,7 +648,8 @@ mod tests {
 
     #[test]
     fn migrate_schema_2_to_3_lossless() {
-        let dir = std::env::temp_dir().join(format!("srtcleaner_cfg_migrate_{}", rand::random::<u32>()));
+        let dir =
+            std::env::temp_dir().join(format!("srtcleaner_cfg_migrate_{}", rand::random::<u32>()));
         let _ = fs::remove_dir_all(&dir);
         fs::create_dir_all(&dir).unwrap();
         // v0.10.0（schema 2.0.0）扁平配置样例：全部字段取非默认值，验证迁移无损
@@ -620,7 +658,13 @@ mod tests {
         let (cfg, repairs) = ConfigService::load(&dir);
         assert_eq!(SCHEMA_VERSION, "3.0.0");
         assert_eq!(cfg.schema_version, "3.0.0");
-        assert!(repairs.iter().any(|r| r.contains("schema_version(2.0.0->3.0.0)")), "{:?}", repairs);
+        assert!(
+            repairs
+                .iter()
+                .any(|r| r.contains("schema_version(2.0.0->3.0.0)")),
+            "{:?}",
+            repairs
+        );
         // 清理规则全字段无损
         assert!(!cfg.exact);
         assert!(!cfg.time_overlap);

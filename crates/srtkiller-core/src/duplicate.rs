@@ -36,7 +36,11 @@ pub fn find_longest_repeat(chars: &[char], min_run: usize) -> Option<RepeatMatch
         for k in 0..max_cmp {
             ops.set(ops.get() + 1);
             if chars[a + k] != chars[b + k] {
-                return if chars[a + k] < chars[b + k] { Ordering::Less } else { Ordering::Greater };
+                return if chars[a + k] < chars[b + k] {
+                    Ordering::Less
+                } else {
+                    Ordering::Greater
+                };
             }
         }
         rem_a.cmp(&rem_b)
@@ -117,7 +121,12 @@ pub fn find_longest_repeat(chars: &[char], min_run: usize) -> Option<RepeatMatch
                 Some(b) => lcp > b.length || (lcp == b.length && count > b.count),
             };
             if better {
-                best = Some(RepeatMatch { start: pos, length: lcp, count, end });
+                best = Some(RepeatMatch {
+                    start: pos,
+                    length: lcp,
+                    count,
+                    end,
+                });
             }
         }
     }
@@ -191,7 +200,11 @@ pub fn detect_time_overlap(entries: &[DetectEntry]) -> Vec<Overlap> {
                 if !a_entry.text.is_empty() && a_entry.text == b_entry.text {
                     let a = act.0.min(cur.0);
                     let b = act.0.max(cur.0);
-                    overlaps.push(Overlap { a, b, text: a_entry.text.clone() });
+                    overlaps.push(Overlap {
+                        a,
+                        b,
+                        text: a_entry.text.clone(),
+                    });
                 }
             }
         }
@@ -273,12 +286,93 @@ mod tests {
         ];
         assert_eq!(detect_time_overlap(&diff).len(), 0);
         // 非法时间过滤
-        let bad = vec![mk("bad", "bad", "A"), mk("00:00:01,000", "00:00:02,000", "A")];
+        let bad = vec![
+            mk("bad", "bad", "A"),
+            mk("00:00:01,000", "00:00:02,000", "A"),
+        ];
         assert_eq!(detect_time_overlap(&bad).len(), 0);
         // 连续重复
-        let consec = vec![mk("00:00:01,000", "00:00:02,000", "A"), mk("00:00:03,000", "00:00:04,000", "A"), mk("00:00:05,000", "00:00:06,000", "")];
+        let consec = vec![
+            mk("00:00:01,000", "00:00:02,000", "A"),
+            mk("00:00:03,000", "00:00:04,000", "A"),
+            mk("00:00:05,000", "00:00:06,000", ""),
+        ];
         let rep = detect_consecutive(&consec);
         assert_eq!(rep.len(), 1);
         assert_eq!((rep[0].a, rep[0].b), (0, 1));
+    }
+}
+
+#[cfg(test)]
+mod stage4_tests {
+    use super::*;
+
+    #[test]
+    fn longest_repeat_limits_and_budget() {
+        let chars: Vec<char> = "ababab".chars().collect();
+        let m = find_longest_repeat(&chars, 3).unwrap();
+        assert_eq!(m.length, 2);
+        assert!(m.count >= 3);
+        let too_long: Vec<char> = std::iter::repeat('x')
+            .take(REPEAT_MAX_LINE_LEN + 1)
+            .collect();
+        assert!(find_longest_repeat(&too_long, 2).is_none());
+        assert!(find_longest_repeat(&['a', 'b'], 3).is_none());
+    }
+
+    #[test]
+    fn keep_semantics_zero_one_two() {
+        assert_eq!(compress_repeats("你好你好你好", 0), "你好你好你好");
+        assert_eq!(compress_repeats("你好你好你好", 1), "你好");
+        assert_eq!(compress_repeats("你好你好你好", 2), "你好你好");
+        assert_eq!(compress_repeats("哈", 2), "哈");
+    }
+
+    #[test]
+    fn compress_multiple_sites_and_mixed_text() {
+        assert_eq!(
+            compress_repeats("前缀：快来快来快来！中间 哈哈哈 尾巴", 2),
+            "前缀：快来快来！中间 哈哈 尾巴"
+        );
+        assert_eq!(compress_repeats("　　", 2), "　　");
+        assert_eq!(compress_repeats("", 2), "");
+    }
+
+    #[test]
+    fn overlap_pairs_include_multiple_active_and_are_sorted() {
+        let mk = |s: &str, e: &str, t: &str| DetectEntry {
+            time_start: s.into(),
+            time_end: e.into(),
+            text: t.into(),
+        };
+        let entries = vec![
+            mk("00:00:01,000", "00:00:09,000", "A"),
+            mk("00:00:03,000", "00:00:07,000", "A"),
+            mk("00:00:05,000", "00:00:08,000", "A"),
+            mk("00:00:06,000", "00:00:07,000", "B"),
+        ];
+        let ov = detect_time_overlap(&entries);
+        let pairs: Vec<(usize, usize)> = ov.iter().map(|o| (o.a, o.b)).collect();
+        assert_eq!(pairs, vec![(0, 1), (0, 2), (1, 2)]);
+    }
+
+    #[test]
+    fn consecutive_and_overlap_skip_empty_and_bad_times() {
+        let mk = |s: &str, e: &str, t: &str| DetectEntry {
+            time_start: s.into(),
+            time_end: e.into(),
+            text: t.into(),
+        };
+        let entries = vec![mk("", "", ""), mk("", "", "")];
+        assert!(detect_consecutive(&entries).is_empty());
+        let bad = vec![mk("bad", "bad", "A"), mk("bad", "bad", "A")];
+        assert!(detect_time_overlap(&bad).is_empty());
+        let consec = vec![
+            mk("00:00:01,000", "00:00:02,000", "A"),
+            mk("00:00:03,000", "00:00:04,000", "A"),
+        ];
+        assert_eq!(detect_consecutive(&consec).len(), 1);
+        let one = vec![mk("00:00:01,000", "00:00:02,000", "A")];
+        assert!(detect_consecutive(&one).is_empty());
     }
 }

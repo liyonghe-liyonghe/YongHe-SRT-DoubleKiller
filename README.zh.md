@@ -23,9 +23,9 @@
 
 *图 4：内置帮助中心 —— “普通说明 / 详细说明”双视图与全文搜索，逐项说明规则、按钮与选项。*
 
-- 版本：`0.12.0`
+- 版本：`0.13.0`
 - 许可：MIT（见 `LICENSE`）
-- 本次公开发布标签：`v0.12.0`
+- 本次公开发布标签：`v0.13.0`
 - 支持平台：Windows / Linux
 - 变更日志：[CHANGELOG.zh.md](CHANGELOG.zh.md)
 - GitHub 主页：https://github.com/liyonghe-liyonghe/YongHe-SRT-DoubleKiller
@@ -47,9 +47,9 @@
 
 ## 运行
 
-方式一（Windows）：下载 Release 附件中的 `YongHe-SRT-DoubleKiller_0.12.0_x64-setup.exe`（安装包）或 `yonghe-srt-doublekiller.exe`（绿色版），按需安装或直接运行（绿色版 exe 无需安装）。
+方式一（Windows）：下载 Release 附件中的 `YongHe-SRT-DoubleKiller_0.13.0_x64-setup.exe`（安装包）或 `yonghe-srt-doublekiller.exe`（绿色版），按需安装或直接运行（绿色版 exe 无需安装）。
 
-方式二（Linux）：下载 Release 附件中的 `YongHe-SRT-DoubleKiller_0.12.0_amd64.deb` 或 `YongHe-SRT-DoubleKiller_0.12.0_amd64.AppImage`；`.deb` 用 `sudo apt install ./YongHe-SRT-DoubleKiller_0.12.0_amd64.deb` 安装，`.AppImage` 赋予可执行权限后直接运行（`chmod +x YongHe-SRT-DoubleKiller_0.12.0_amd64.AppImage && ./YongHe-SRT-DoubleKiller_0.12.0_amd64.AppImage`）。Linux 版与 Windows 版同源同版本号。
+方式二（Linux）：下载 Release 附件中的 `YongHe-SRT-DoubleKiller_0.13.0_amd64.deb` 或 `YongHe-SRT-DoubleKiller_0.13.0_amd64.AppImage`；`.deb` 用 `sudo apt install ./YongHe-SRT-DoubleKiller_0.13.0_amd64.deb` 安装，`.AppImage` 赋予可执行权限后直接运行（`chmod +x YongHe-SRT-DoubleKiller_0.13.0_amd64.AppImage && ./YongHe-SRT-DoubleKiller_0.13.0_amd64.AppImage`）。Linux 版与 Windows 版同源同版本号。
 
 方式三：从源码构建后运行（见下节）。
 
@@ -84,7 +84,7 @@ cd src-tauri
 cargo test
 ```
 
-现查 `#[test]` 用例 25 个（分布于 `src-tauri/src/core/` 与 `src-tauri/src/services/`）。前端类型检查与构建：`npm run build`（`tsc --noEmit && vite build`）。Rust 测试与前端构建均在 Windows 与 Linux（Ubuntu 24.04）上执行验证。
+现查 `#[test]` 用例 87 项（`crates/srtkiller-core` 65、`crates/srtkiller-cli` 集成 14、`src-tauri` 8；`cargo test --workspace` 运行）。前端类型检查与构建：`npm run build`（`tsc --noEmit && vite build`）。本地等价 CI：`python scripts/ci_local.py`（含 `cargo fmt --check`、`cargo clippy --workspace --all-targets -- -D warnings`、15 语缺键检查、benchmark/预设/黄金闸门、`scripts/bump_version.mjs --check`）；CI 流水线见 `.github/workflows/ci.yml`，E2E 走查见 `e2e/cdp/`，架构/发布/贡献文档见 `docs/ARCHITECTURE.md`、`docs/RELEASING.md`、`CONTRIBUTING.md`。
 
 ## 效果基准（Benchmark）
 

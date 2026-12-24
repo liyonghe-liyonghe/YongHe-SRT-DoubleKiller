@@ -101,18 +101,29 @@ fn review_str(r: Option<&Review>) -> Option<String> {
     }
 }
 
-pub fn build_preview(app: &AppHandle, state: &Arc<AppState>, idx: usize) -> AppResult<PreviewModel> {
+pub fn build_preview(
+    app: &AppHandle,
+    state: &Arc<AppState>,
+    idx: usize,
+) -> AppResult<PreviewModel> {
     let eff = ensure_processed(app, state, idx)?;
     let (name, format, review_map, summary) = {
         let files = state.files.read();
-        let f = files
-            .get(idx)
-            .ok_or_else(|| crate::error::AppError::recoverable("E_INDEX", format!("文件索引无效: {}", idx)))?;
-        (f.name.clone(), f.format.clone(), f.review.clone(), f.summary.clone())
+        let f = files.get(idx).ok_or_else(|| {
+            crate::error::AppError::recoverable("E_INDEX", format!("文件索引无效: {}", idx))
+        })?;
+        (
+            f.name.clone(),
+            f.format.clone(),
+            f.review.clone(),
+            f.summary.clone(),
+        )
     };
     let cfg = state.config.read().clone();
     let preview_proc = if cfg.append_spaces {
-        PREVIEW_TRAILING_WS.replace_all(&eff.processed, "").into_owned()
+        PREVIEW_TRAILING_WS
+            .replace_all(&eff.processed, "")
+            .into_owned()
     } else {
         eff.processed.clone()
     };
@@ -139,8 +150,14 @@ pub fn build_preview(app: &AppHandle, state: &Arc<AppState>, idx: usize) -> AppR
             } else {
                 None
             };
-            let index_label = o_entries.get(i).map(|e| e.raw_index.clone()).unwrap_or_default();
-            let time_display = o_entries.get(i).map(|e| e.raw_time.clone()).unwrap_or_default();
+            let index_label = o_entries
+                .get(i)
+                .map(|e| e.raw_index.clone())
+                .unwrap_or_default();
+            let time_display = o_entries
+                .get(i)
+                .map(|e| e.raw_time.clone())
+                .unwrap_or_default();
             let review = review_str(review_map.get(&i));
             let lines = build_lines(&o_text, &p_text, &cfg.diff_strategy);
             entries.push(PreviewEntry {
@@ -175,7 +192,10 @@ pub fn build_preview(app: &AppHandle, state: &Arc<AppState>, idx: usize) -> AppR
                 .get(i)
                 .map(|e| e.display_idx.to_string())
                 .unwrap_or_else(|| (i + 1).to_string());
-            let time_display = oe.get(i).map(|e| e.display_time.clone()).unwrap_or_default();
+            let time_display = oe
+                .get(i)
+                .map(|e| e.display_time.clone())
+                .unwrap_or_default();
             let review = review_str(review_map.get(&i));
             let lines = build_lines(&o_text, &p_text, &cfg.diff_strategy);
             entries.push(PreviewEntry {

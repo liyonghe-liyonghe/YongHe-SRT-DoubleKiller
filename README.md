@@ -23,9 +23,9 @@ Supported platforms: Windows and Linux editions built from the same source at th
 
 *Figure 4: Built-in Help Center — dual views (Normal / Detailed) with full-text search, explaining rules, buttons, and options item by item.*
 
-- Version: `0.12.0`
+- Version: `0.13.0`
 - License: MIT (see `LICENSE`)
-- Public release tag: `v0.12.0`
+- Public release tag: `v0.13.0`
 - Supported platforms: Windows / Linux
 - Changelog: [CHANGELOG.md](CHANGELOG.md)
 - GitHub Homepage: https://github.com/liyonghe-liyonghe/YongHe-SRT-DoubleKiller
@@ -47,9 +47,9 @@ Supported platforms: Windows and Linux editions built from the same source at th
 
 ## Running
 
-Option 1 (Windows): download `YongHe-SRT-DoubleKiller_0.12.0_x64-setup.exe` (installer) or `yonghe-srt-doublekiller.exe` (portable) from the Release attachments and install or run it directly (the portable executable needs no installation).
+Option 1 (Windows): download `YongHe-SRT-DoubleKiller_0.13.0_x64-setup.exe` (installer) or `yonghe-srt-doublekiller.exe` (portable) from the Release attachments and install or run it directly (the portable executable needs no installation).
 
-Option 2 (Linux): download `YongHe-SRT-DoubleKiller_0.12.0_amd64.deb` or `YongHe-SRT-DoubleKiller_0.12.0_amd64.AppImage` from the Release attachments. Install the `.deb` with `sudo apt install ./YongHe-SRT-DoubleKiller_0.12.0_amd64.deb`, or make the `.AppImage` executable and run it directly (`chmod +x YongHe-SRT-DoubleKiller_0.12.0_amd64.AppImage && ./YongHe-SRT-DoubleKiller_0.12.0_amd64.AppImage`). The Linux build shares the same source and version number as the Windows build.
+Option 2 (Linux): download `YongHe-SRT-DoubleKiller_0.13.0_amd64.deb` or `YongHe-SRT-DoubleKiller_0.13.0_amd64.AppImage` from the Release attachments. Install the `.deb` with `sudo apt install ./YongHe-SRT-DoubleKiller_0.13.0_amd64.deb`, or make the `.AppImage` executable and run it directly (`chmod +x YongHe-SRT-DoubleKiller_0.13.0_amd64.AppImage && ./YongHe-SRT-DoubleKiller_0.13.0_amd64.AppImage`). The Linux build shares the same source and version number as the Windows build.
 
 Option 3: build from source and run (see the next section).
 
@@ -84,7 +84,7 @@ cd src-tauri
 cargo test
 ```
 
-There are currently 25 `#[test]` cases (distributed across `src-tauri/src/core/` and `src-tauri/src/services/`). Frontend type check and build: `npm run build` (`tsc --noEmit && vite build`). Both the Rust tests and the frontend build are run on Windows and on Linux (Ubuntu 24.04).
+There are currently 87 `#[test]` cases (`crates/srtkiller-core` 65, `crates/srtkiller-cli` integration 14, `src-tauri` 8; run with `cargo test --workspace`). Frontend type check and build: `npm run build` (`tsc --noEmit && vite build`). Local equivalent CI: `python scripts/ci_local.py` (includes `cargo fmt --check`, `cargo clippy --workspace --all-targets -- -D warnings`, 15-language missing-key check, benchmark/preset/golden gates, `scripts/bump_version.mjs --check`); CI pipeline: `.github/workflows/ci.yml`; E2E walkthrough: `e2e/cdp/`; architecture/releasing/contributing docs: `docs/ARCHITECTURE.md`, `docs/RELEASING.md`, `CONTRIBUTING.md`.
 
 ## Benchmark
 

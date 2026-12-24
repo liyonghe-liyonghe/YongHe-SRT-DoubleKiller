@@ -1,6 +1,6 @@
 [package]
 name = "srtkiller-core"
-version = "0.12.0"
+version = "0.13.0"
 edition = "2021"
 description = "Pure subtitle cleaning core library (parsers, duplicate detection, encoding, pipeline; no Tauri/GUI dependency)"
 
@@ -10,3 +10,6 @@ serde_json = "1"
 encoding_rs = "0.8"
 chardetng = "0.1"
 regex = "1"
+
+[lints]
+workspace = true

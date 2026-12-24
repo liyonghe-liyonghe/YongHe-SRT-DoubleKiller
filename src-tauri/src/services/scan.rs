@@ -9,7 +9,12 @@ use std::sync::Arc;
 use std::time::{Duration, Instant, UNIX_EPOCH};
 use tauri::{AppHandle, Emitter};
 
-const EXCLUDE_DIRS_WIN: [&str; 4] = ["C:\\WINDOWS", "C:\\PROGRAM FILES", "C:\\PROGRAM FILES (X86)", "C:\\PROGRAMDATA"];
+const EXCLUDE_DIRS_WIN: [&str; 4] = [
+    "C:\\WINDOWS",
+    "C:\\PROGRAM FILES",
+    "C:\\PROGRAM FILES (X86)",
+    "C:\\PROGRAMDATA",
+];
 
 fn is_system_or_internal_dir(path: &str) -> bool {
     let p = Path::new(path);
@@ -69,7 +74,11 @@ fn mtime_ms(meta: &fs::Metadata) -> i64 {
 
 pub fn make_entry(path: &Path) -> Option<FileEntry> {
     let name = path.file_name()?.to_string_lossy().to_string();
-    let ext = Path::new(&name).extension().and_then(|s| s.to_str()).unwrap_or("").to_lowercase();
+    let ext = Path::new(&name)
+        .extension()
+        .and_then(|s| s.to_str())
+        .unwrap_or("")
+        .to_lowercase();
     if !SUPPORTED_FORMATS.contains(&ext.as_str()) {
         return None;
     }
@@ -80,7 +89,10 @@ pub fn make_entry(path: &Path) -> Option<FileEntry> {
     let size = meta.len();
     let mt = mtime_ms(&meta);
     let clean_path = path.to_string_lossy().to_string();
-    let dir = path.parent().map(|p| p.to_string_lossy().to_string()).unwrap_or_default();
+    let dir = path
+        .parent()
+        .map(|p| p.to_string_lossy().to_string())
+        .unwrap_or_default();
     let format = format_from_path(&clean_path);
     let fp = fingerprint_of(&clean_path, size, mt);
     Some(FileEntry {
@@ -136,7 +148,11 @@ fn walk_dir(
             files.push(p);
         }
     }
-    let key = |p: &std::path::PathBuf| p.file_name().map(|s| s.to_string_lossy().to_lowercase()).unwrap_or_default();
+    let key = |p: &std::path::PathBuf| {
+        p.file_name()
+            .map(|s| s.to_string_lossy().to_lowercase())
+            .unwrap_or_default()
+    };
     files.sort_by_key(key);
     subdirs.sort_by_key(key);
     for p in files {
@@ -190,7 +206,14 @@ pub fn scan_dirs<F: FnMut(usize, usize, usize)>(
                 on_progress(di, total_dirs, f);
             }
         };
-        walk_dir(Path::new(d), recursive, &mut entries, is_cancelled, &mut on_file, &mut found);
+        walk_dir(
+            Path::new(d),
+            recursive,
+            &mut entries,
+            is_cancelled,
+            &mut on_file,
+            &mut found,
+        );
         on_progress(di + 1, total_dirs, found);
     }
     let cancelled = is_cancelled();
@@ -205,7 +228,11 @@ struct ScanProgress {
 }
 
 /// 扫描（供 scan_start 任务线程调用）：更新 state.files 并发出进度/完成事件
-pub fn scan_all(app: &AppHandle, state: &Arc<AppState>, ctl: &crate::state::TaskCtl) -> (Vec<FileEntry>, bool) {
+pub fn scan_all(
+    app: &AppHandle,
+    state: &Arc<AppState>,
+    ctl: &crate::state::TaskCtl,
+) -> (Vec<FileEntry>, bool) {
     let (dirs, recursive) = {
         let cfg = state.config.read();
         (cfg.dirs.clone(), cfg.recursive)
@@ -217,12 +244,25 @@ pub fn scan_all(app: &AppHandle, state: &Arc<AppState>, ctl: &crate::state::Task
     let is_cancelled = move || ctl2.is_cancelled();
     let app2 = app.clone();
     let mut on_progress = |done: usize, total: usize, found: usize| {
-        let _ = app2.emit("scan://progress", ScanProgress { done_dirs: done, total_dirs: total, found });
+        let _ = app2.emit(
+            "scan://progress",
+            ScanProgress {
+                done_dirs: done,
+                total_dirs: total,
+                found,
+            },
+        );
     };
     let mut log_warn = |msg: String| {
         state.log_line(app, "WARN", &msg);
     };
-    scan_dirs(&dirs, recursive, &is_cancelled, &mut on_progress, &mut log_warn)
+    scan_dirs(
+        &dirs,
+        recursive,
+        &is_cancelled,
+        &mut on_progress,
+        &mut log_warn,
+    )
 }
 
 /// 静默扫描（不产生事件）：用于崩溃恢复时重建文件列表
@@ -233,7 +273,8 @@ pub fn silent_scan(state: &Arc<AppState>) -> Vec<FileEntry> {
     };
     let mut on_progress = |_a: usize, _b: usize, _c: usize| {};
     let mut log_warn = |_m: String| {};
-    let (entries, _cancelled) = scan_dirs(&dirs, recursive, &|| false, &mut on_progress, &mut log_warn);
+    let (entries, _cancelled) =
+        scan_dirs(&dirs, recursive, &|| false, &mut on_progress, &mut log_warn);
     entries
 }
 
@@ -291,7 +332,9 @@ pub fn refresh_files_diff(app: &AppHandle, state: &Arc<AppState>) {
                 None => {
                     if Path::new(&f.path).exists() {
                         // 仍存在（可能扫描目录已移除）——不改动
-                    } else if f.status != "error" || f.status_detail.as_deref() != Some("文件已不存在") {
+                    } else if f.status != "error"
+                        || f.status_detail.as_deref() != Some("文件已不存在")
+                    {
                         f.status = "error".into();
                         f.status_detail = Some("文件已不存在".into());
                         updated.push(f.to_meta(idx));
@@ -323,6 +366,13 @@ pub fn refresh_files_diff(app: &AppHandle, state: &Arc<AppState>) {
     }
     if !updated.is_empty() || !added.is_empty() {
         state.log_line(app, "INFO", "检测到文件变化，已自动刷新列表");
-        let _ = app.emit("files://changed", FilesChanged { updated, added, removed_paths: Vec::new() });
+        let _ = app.emit(
+            "files://changed",
+            FilesChanged {
+                updated,
+                added,
+                removed_paths: Vec::new(),
+            },
+        );
     }
 }
