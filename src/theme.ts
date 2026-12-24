@@ -111,7 +111,7 @@ export function applyUIScale(): void {
 
 export const COL_KEYS = ["chk", "status", "name", "dir", "size", "mtime"] as const;
 export const WRAP_COL_KEYS = ["status", "name", "dir", "size", "mtime"] as const;
-export const COL_DEFAULTS: Record<string, number> = { chk: 16, status: 18, name: 60, dir: 150, size: 60, mtime: 120 };
+export const COL_DEFAULTS: Record<string, number> = { chk: 16, status: 36, name: 60, dir: 150, size: 60, mtime: 120 };
 export const COL_MIN: Record<string, number> = { chk: 12, status: 12, name: 30, dir: 30, size: 24, mtime: 40 };
 export const DIR_ITEM_DEFAULT_WIDTH = 210;
 

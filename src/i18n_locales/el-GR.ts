@@ -65,7 +65,7 @@ export const DICT: Record<string, string> = {
   "drop.done": "Η μεταφορά ολοκληρώθηκε: {msg}",
   "drop.notRecognized": "Η μεταφορά δεν αναγνωρίστηκε - χρησιμοποιήστε το κουμπί «+ Προσθήκη»",
   "drop.noValidPath": "Δεν αναγνωρίστηκε έγκυρη διαδρομή",
-  "app.title": "YongHe-SRT-DoubleKiller",
+  "app.title": "泳和字幕内容重复清理（YongHe-SRT-DoubleKiller）",
   "mode.simple": "Απλή",
   "mode.normal": "Κανονική",
   "mode.advanced": "Σύνθετη",
@@ -199,6 +199,7 @@ export const DICT: Record<string, string> = {
   "help.close": "Κλείσιμο",
   "help.hitCount": "{n} αντιστοιχίες",
   "help.copied": "Αντιγράφηκε",
+  "help.github": "Σελίδα GitHub",
   // —— v0.8.0 动态界面文案补齐 ——
   "action.analyze": "Ανάλυση & προεπισκόπηση",
   "action.analyze.title": "Ανάλυση διπλοτύπων και προεπισκόπηση",

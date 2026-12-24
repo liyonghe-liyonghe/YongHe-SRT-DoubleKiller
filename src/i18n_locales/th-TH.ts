@@ -65,7 +65,7 @@ export const DICT: Record<string, string> = {
   "drop.done": "ลากและวางเสร็จ: {msg}",
   "drop.notRecognized": "ไม่รู้จักการลากและวาง - กรุณาใช้ปุ่ม '+ เพิ่ม'",
   "drop.noValidPath": "ไม่พบพาธที่ถูกต้องจากการลากและวาง",
-  "app.title": "YongHe-SRT-DoubleKiller",
+  "app.title": "泳和字幕内容重复清理（YongHe-SRT-DoubleKiller）",
   "mode.simple": "ง่าย",
   "mode.normal": "ปกติ",
   "mode.advanced": "ขั้นสูง",
@@ -199,6 +199,7 @@ export const DICT: Record<string, string> = {
   "help.close": "ปิด",
   "help.hitCount": "พบ {n} แห่ง",
   "help.copied": "คัดลอกแล้ว",
+  "help.github": "หน้าแรก GitHub",
   // —— v0.8.0 动态界面文案补齐 ——
   "action.analyze": "วิเคราะห์และดูตัวอย่าง",
   "action.analyze.title": "วิเคราะห์รายการซ้ำและแสดงตัวอย่าง",

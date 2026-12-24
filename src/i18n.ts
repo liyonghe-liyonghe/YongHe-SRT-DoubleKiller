@@ -106,7 +106,7 @@ const ZH: Record<string, string> = {
   "drop.notRecognized": "拖拽未识别 - 请使用'+添加'按钮",
   "drop.noValidPath": "拖拽未识别到有效路径",
   // —— 顶栏 / 模式 ——
-  "app.title": "泳和字幕内容重复清理",
+  "app.title": "泳和字幕内容重复清理（YongHe-SRT-DoubleKiller）",
   "mode.simple": "简单",
   "mode.normal": "普通",
   "mode.advanced": "高级",
@@ -246,6 +246,7 @@ const ZH: Record<string, string> = {
   "help.close": "关闭",
   "help.hitCount": "命中 {n} 处",
   "help.copied": "已复制",  // —— v0.8.0 动态界面文案补齐 ——
+  "help.github": "GitHub 主页",
   "action.analyze": "分析重复并预览",
   "action.analyze.title": "分析重复并预览",
   "batch.closeBtn": "关闭",
@@ -588,7 +589,7 @@ const EN: Record<string, string> = {
   "drop.done": "Drop finished: {msg}",
   "drop.notRecognized": "Drop not recognized - use the '+Add' button",
   "drop.noValidPath": "No valid path recognized from drop",
-  "app.title": "YongHe-SRT-DoubleKiller",
+  "app.title": "泳和字幕内容重复清理（YongHe-SRT-DoubleKiller）",
   "mode.simple": "Simple",
   "mode.normal": "Normal",
   "mode.advanced": "Advanced",
@@ -722,6 +723,7 @@ const EN: Record<string, string> = {
   "help.close": "Close",
   "help.hitCount": "{n} matches",
   "help.copied": "Copied",  // —— v0.8.0 动态界面文案补齐 ——
+  "help.github": "GitHub Homepage",
   "action.analyze": "Analyze & Preview",
   "action.analyze.title": "Analyze duplicates and preview",
   "batch.closeBtn": "Close",
@@ -998,7 +1000,7 @@ const EN: Record<string, string> = {
   "unit.sec": "{n} s",
 };;
 
-export const APP_VERSION = "0.8.0";
+export const APP_VERSION = "0.9.0";
 
 // 语言下拉框顺序（语言名用各语言自身写法，不随界面语言变化）
 export const LANGS: { code: Lang; label: string }[] = [

@@ -11,7 +11,7 @@ use tauri::{AppHandle, Emitter};
 
 const EXCLUDE_DIRS_WIN: [&str; 4] = ["C:\\WINDOWS", "C:\\PROGRAM FILES", "C:\\PROGRAM FILES (X86)", "C:\\PROGRAMDATA"];
 
-pub fn should_exclude_dir(path: &str) -> bool {
+fn is_system_or_internal_dir(path: &str) -> bool {
     let p = Path::new(path);
     if let Some(name) = p.file_name().and_then(|s| s.to_str()) {
         if name.eq_ignore_ascii_case(".fmg_bak") || name.eq_ignore_ascii_case(".fmg_trash_hidden") {
@@ -34,13 +34,29 @@ pub fn should_exclude_dir(path: &str) -> bool {
                 return true;
             }
         }
-        if let Some(name) = p.file_name().and_then(|s| s.to_str()) {
+    }
+    false
+}
+
+/// 递归遍历子目录时的排除规则（非 Windows 额外跳过隐藏目录，避免误扫 ~/.cache 等）
+pub fn should_exclude_dir(path: &str) -> bool {
+    if is_system_or_internal_dir(path) {
+        return true;
+    }
+    #[cfg(not(windows))]
+    {
+        if let Some(name) = Path::new(path).file_name().and_then(|s| s.to_str()) {
             if name.starts_with('.') {
                 return true;
             }
         }
     }
     false
+}
+
+/// 用户显式添加的顶层目录：仅排除系统目录与程序内部目录，不因点号前缀被忽略
+pub fn should_exclude_root_dir(path: &str) -> bool {
+    is_system_or_internal_dir(path)
 }
 
 fn mtime_ms(meta: &fs::Metadata) -> i64 {
@@ -164,7 +180,7 @@ pub fn scan_dirs<F: FnMut(usize, usize, usize)>(
             on_progress(di + 1, total_dirs, found);
             continue;
         }
-        if should_exclude_dir(d) {
+        if should_exclude_root_dir(d) {
             on_progress(di + 1, total_dirs, found);
             continue;
         }

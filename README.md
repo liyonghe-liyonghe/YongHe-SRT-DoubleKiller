@@ -1,10 +1,11 @@
 # YongHe — Subtitle Duplicate Content Cleaner
 
-[English](README.md) | [中文](README.zh.md)
+[English](README.md) | [中文](README.zh.md) | [Changelog](CHANGELOG.md) | [GitHub Homepage](https://github.com/liyonghe-liyonghe/YongHe-SRT-DoubleKiller)
 
 YongHe-SRT-DoubleKiller batch-scans, detects, and cleans duplicate content in SRT, ASS, SSA, VTT, and LRC subtitle files, compares original and processed results side by side, and saves cleaned copies or overwrites the originals; everything runs locally and no file is ever uploaded.
 Supports 15 interface languages: Simplified Chinese (简体中文), Traditional Chinese (Hong Kong) (繁體中文（香港）), Traditional Chinese (Taiwan) (繁體中文（台灣）), English, French (Français), Spanish (Español), Portuguese (Português), Russian (Русский), Greek (Ελληνικά), German (Deutsch), Italian (Italiano), Japanese (日本語), Korean (한국어), Arabic (العربية), and Thai (ไทย).
 Built with Tauri v2 + Rust, MIT licensed.
+Supported platforms: Windows and Linux editions built from the same source at the same version (Windows: NSIS installer / portable exe; Linux: `.deb` / `.AppImage`).
 
 ![main-window.png](README-resource/main-window.png)
 
@@ -22,10 +23,12 @@ Built with Tauri v2 + Rust, MIT licensed.
 
 *Figure 4: Built-in Help Center — dual views (Normal / Detailed) with full-text search, explaining rules, buttons, and options item by item.*
 
-- Version: `0.8.0`
+- Version: `0.9.0`
 - License: MIT (see `LICENSE`)
-- First public tag: `v0.8.0`
-- Repository URL: https://github.com/liyonghe-liyonghe/YongHe-SRT-DoubleKiller
+- Public release tag: `v0.9.0`
+- Supported platforms: Windows / Linux
+- Changelog: [CHANGELOG.md](CHANGELOG.md)
+- GitHub Homepage: https://github.com/liyonghe-liyonghe/YongHe-SRT-DoubleKiller
 
 ## Features
 
@@ -43,9 +46,11 @@ Built with Tauri v2 + Rust, MIT licensed.
 
 ## Running
 
-Option 1 (Windows): download the installer or executable from the Release attachments and install or run it directly (the portable executable needs no installation).
+Option 1 (Windows): download `YongHe-SRT-DoubleKiller_0.9.0_x64-setup.exe` (installer) or `yonghe-srt-doublekiller.exe` (portable) from the Release attachments and install or run it directly (the portable executable needs no installation).
 
-Option 2: build from source and run (see the next section).
+Option 2 (Linux): download `YongHe-SRT-DoubleKiller_0.9.0_amd64.deb` or `YongHe-SRT-DoubleKiller_0.9.0_amd64.AppImage` from the Release attachments. Install the `.deb` with `sudo apt install ./YongHe-SRT-DoubleKiller_0.9.0_amd64.deb`, or make the `.AppImage` executable and run it directly (`chmod +x YongHe-SRT-DoubleKiller_0.9.0_amd64.AppImage && ./YongHe-SRT-DoubleKiller_0.9.0_amd64.AppImage`). The Linux build shares the same source and version number as the Windows build.
+
+Option 3: build from source and run (see the next section).
 
 ## Building from Source
 
@@ -54,28 +59,31 @@ Prerequisites:
 - Rust (edition 2021; Tauri 2.x)
 - Tauri v2 desktop dependencies (Windows requires WebView2 and MSVC build tools)
 - Node.js (for Vite builds and the Tauri CLI; the frontend is TypeScript + Vite with no UI framework)
+- Linux only (Ubuntu/Debian): `sudo apt install build-essential curl wget file libwebkit2gtk-4.1-dev libgtk-3-dev libayatana-appindicator3-dev librsvg2-dev libxdo-dev libssl-dev patchelf`
 
 Steps:
 
-```powershell
+```bash
 npm install
 npm run tauri build
 ```
 
+On Windows this builds the NSIS installer (`src-tauri/tauri.conf.json`); on Linux it builds `.deb` and `.AppImage` bundles (`src-tauri/tauri.linux.conf.json`).
+
 Run in development mode:
 
-```powershell
+```bash
 npm run tauri dev
 ```
 
 ## Testing
 
-```powershell
+```bash
 cd src-tauri
 cargo test
 ```
 
-There are currently 25 `#[test]` cases (distributed across `src-tauri/src/core/` and `src-tauri/src/services/`). Frontend type check and build: `npm run build` (`tsc --noEmit && vite build`).
+There are currently 25 `#[test]` cases (distributed across `src-tauri/src/core/` and `src-tauri/src/services/`). Frontend type check and build: `npm run build` (`tsc --noEmit && vite build`). Both the Rust tests and the frontend build are run on Windows and on Linux (Ubuntu 24.04).
 
 ## Directory Structure
 
@@ -88,19 +96,25 @@ src-tauri/           Rust backend (Tauri v2)
   src/               Parsing, dedup, encoding, diff, batch, undo, config, watcher and command layer (core/services)
   capabilities/      Desktop permission configuration
   icons/             Application icons
+  tauri.linux.conf.json  Linux bundle targets (.deb / .AppImage), auto-merged on Linux builds
 scripts/             Mechanical extractor for legacy HTA assets (development aid, not a runtime dependency)
+CHANGELOG.md         Changelog (English)
+CHANGELOG.zh.md      Changelog (Chinese)
 ```
 
-For the shipped scope, see `.gitignore` (`node_modules/`, `dist/`, `src-tauri/target/`, and `src-tauri/gen/` are local build outputs and are not committed).
+For the shipped scope, see `.gitignore` (`node_modules/`, `dist/`, `src-tauri/target/`, and `src-tauri/gen/` are local build outputs, and `release/` holds local packaged release artifacts; none are committed — release packages live in GitHub Releases).
 
 ## License
 
-This project is MIT licensed; see `LICENSE` for details. There are 25 third-party components in total (18 direct Rust dependencies and 7 direct frontend npm dependencies); the full list is in the `Third-party components` section of `LICENSE`, and full license texts are archived in the `licenses/` directory. Among them, encoding_rs includes an additional BSD-3-Clause clause (`licenses/encoding_rs-LICENSE.txt`), notify is CC0-1.0 (`licenses/notify-LICENSE.txt`), and walkdir is dual-licensed under Unlicense/MIT (`licenses/walkdir-LICENSE.txt`). Version numbers are the locked versions in `src-tauri/Cargo.lock` and `package-lock.json` (verified 2026-12-23).
+This project is MIT licensed; see `LICENSE` for details. There are 25 third-party components in total (18 direct Rust dependencies and 7 direct frontend npm dependencies); the full list is in the `Third-party components` section of `LICENSE`, and full license texts are archived in the `licenses/` directory. Among them, encoding_rs includes an additional BSD-3-Clause clause (`licenses/encoding_rs-LICENSE.txt`), notify is CC0-1.0 (`licenses/notify-LICENSE.txt`), and walkdir is dual-licensed under Unlicense/MIT (`licenses/walkdir-LICENSE.txt`). Version numbers are the locked versions in `src-tauri/Cargo.lock` and `package-lock.json` (verified 2026-12-24); the built-in Help Center's Open-Source Acknowledgments tables in all 15 languages list the same 25 components item by item, including `tauri-build`, `rand`, and the `@tauri-apps/*` packages.
 
 ### Maintenance notes
 
 - Both README files change together: when either file adds or edits a section, mirror it in the other at the same position; the six level-2 sections stay mirrored in structure and order (Features / Running / Building from Source / Testing / Directory Structure / License).
-- Version lines stay in sync: when bumping the version, update the version line and the first-public-tag line in both files together.
+- Version lines stay in sync: when bumping the version, update the version line and the public-release-tag line in both files together.
+- GitHub homepage link: both README files and the built-in Help Center (15-language content and the footer link button) point to https://github.com/liyonghe-liyonghe/YongHe-SRT-DoubleKiller; the Windows and Linux editions share the same source and version.
+- Changelog sync: update both `CHANGELOG.md` and `CHANGELOG.zh.md` on every version change, with matching version sections.
+- Open-source acknowledgments sync: `LICENSE` and the Help Center acknowledgment tables (15 languages) must stay aligned on component list, versions, and licenses.
 - Image resources stay unified: new screenshots go to `README-resource/` and are referenced with relative paths in both files, with no absolute drive paths.
 - Per-language screenshots: `README.zh.md` references Chinese-interface screenshots and `README.md` references English-interface screenshots; a new language README must ship its own screenshots captured in that interface language, never reusing another language's set.
 - Language descriptions: wherever interface languages are mentioned, list every supported language one by one rather than stating only the count.

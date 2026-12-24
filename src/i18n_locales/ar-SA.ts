@@ -65,7 +65,7 @@ export const DICT: Record<string, string> = {
   "drop.done": "اكتمل الإسقاط: {msg}",
   "drop.notRecognized": "لم يتم التعرف على الإسقاط - استخدم زر «+ إضافة»",
   "drop.noValidPath": "لم يتم التعرف على مسار صالح عند الإسقاط",
-  "app.title": "YongHe-SRT-DoubleKiller",
+  "app.title": "泳和字幕内容重复清理（YongHe-SRT-DoubleKiller）",
   "mode.simple": "بسيط",
   "mode.normal": "عادي",
   "mode.advanced": "متقدم",
@@ -199,6 +199,7 @@ export const DICT: Record<string, string> = {
   "help.close": "إغلاق",
   "help.hitCount": "{n} نتيجة",
   "help.copied": "تم النسخ",
+  "help.github": "الصفحة الرئيسية على GitHub",
   // —— v0.8.0 动态界面文案补齐 ——
   "action.analyze": "تحليل ومعاينة",
   "action.analyze.title": "تحليل التكرارات والمعاينة",

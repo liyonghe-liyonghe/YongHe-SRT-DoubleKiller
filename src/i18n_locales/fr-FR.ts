@@ -65,7 +65,7 @@ export const DICT: Record<string, string> = {
   "drop.done": "Glisser-déposer terminé : {msg}",
   "drop.notRecognized": "Dépôt non reconnu - utilisez le bouton « + Ajouter »",
   "drop.noValidPath": "Aucun chemin valide reconnu lors du dépôt",
-  "app.title": "YongHe-SRT-DoubleKiller",
+  "app.title": "泳和字幕内容重复清理（YongHe-SRT-DoubleKiller）",
   "mode.simple": "Simple",
   "mode.normal": "Normal",
   "mode.advanced": "Avancé",
@@ -199,6 +199,7 @@ export const DICT: Record<string, string> = {
   "help.close": "Fermer",
   "help.hitCount": "{n} correspondances",
   "help.copied": "Copié",
+  "help.github": "Page GitHub",
   // —— v0.8.0 动态界面文案补齐 ——
   "action.analyze": "Analyser et prévisualiser",
   "action.analyze.title": "Analyser les doublons et prévisualiser",

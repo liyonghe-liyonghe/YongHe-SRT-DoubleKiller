@@ -14,7 +14,7 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::Arc;
 use tauri::{AppHandle, Emitter};
 
-pub const APP_VERSION: &str = "0.8.0";
+pub const APP_VERSION: &str = "0.9.0";
 
 /// 读取系统区域与语言设置（BCP-47 形式，如 zh-CN / fr-FR），用于首次启动自动选择界面语言
 /// 优先读取 Windows「首选显示语言」列表的第一项，失败时回退到区域格式（用户区域设置）
@@ -60,11 +60,21 @@ fn system_locale_opt() -> Option<String> {
 
 #[cfg(not(target_os = "windows"))]
 fn system_locale_opt() -> Option<String> {
-    for key in ["LC_ALL", "LC_MESSAGES", "LANG"] {
-        if let Ok(v) = std::env::var(key) {
-            let v = v.split('.').next().unwrap_or("").trim().replace('_', "-");
-            if !v.is_empty() && v != "C" && v != "POSIX" {
-                return Some(v);
+    for key in ["LANGUAGE", "LC_ALL", "LC_MESSAGES", "LANG", "LC_CTYPE"] {
+        if let Ok(raw) = std::env::var(key) {
+            for item in raw.split(':') {
+                let v = item
+                    .split('.')
+                    .next()
+                    .unwrap_or("")
+                    .split('@')
+                    .next()
+                    .unwrap_or("")
+                    .trim()
+                    .replace('_', "-");
+                if !v.is_empty() && v != "C" && v != "POSIX" {
+                    return Some(v);
+                }
             }
         }
     }

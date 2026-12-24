@@ -1,10 +1,11 @@
 # 泳和字幕内容重复清理
 
-[English](README.md) | [中文](README.zh.md)
+[English](README.md) | [中文](README.zh.md) | [变更日志](CHANGELOG.zh.md) | [GitHub 主页](https://github.com/liyonghe-liyonghe/YongHe-SRT-DoubleKiller)
 
 泳和字幕内容重复清理（YongHe-SRT-DoubleKiller）把 SRT、ASS、SSA、VTT、LRC 五种子幕文件批量扫描、重复检测与清理，原始与处理后左右对照预览，支持另存副本或覆盖原文件；全程本地运行，不上传任何文件。
 支持 15 种界面语言：简体中文、繁體中文（香港）、繁體中文（台灣）、English、Français、Español、Português、Русский、Ελληνικά、Deutsch、Italiano、日本語、한국어、العربية、ไทย。
 基于 Tauri v2 + Rust 构建，MIT 许可。
+支持 Windows 与 Linux 双平台版本，同源同版本（Windows：NSIS 安装包 / 绿色版 exe；Linux：`.deb` / `.AppImage`）。
 
 ![程序主页.png](README-resource/程序主页.png)
 
@@ -22,10 +23,12 @@
 
 *图 4：内置帮助中心 —— “普通说明 / 详细说明”双视图与全文搜索，逐项说明规则、按钮与选项。*
 
-- 版本：`0.8.0`
+- 版本：`0.9.0`
 - 许可：MIT（见 `LICENSE`）
-- 首个公开标签：`v0.8.0`
-- 仓库地址：https://github.com/liyonghe-liyonghe/YongHe-SRT-DoubleKiller
+- 本次公开发布标签：`v0.9.0`
+- 支持平台：Windows / Linux
+- 变更日志：[CHANGELOG.zh.md](CHANGELOG.zh.md)
+- GitHub 主页：https://github.com/liyonghe-liyonghe/YongHe-SRT-DoubleKiller
 
 ## 特性
 
@@ -43,9 +46,11 @@
 
 ## 运行
 
-方式一（Windows）：下载 Release 附件中的安装包或可执行文件，按需安装或直接运行（绿色版 exe 无需安装）。
+方式一（Windows）：下载 Release 附件中的 `YongHe-SRT-DoubleKiller_0.9.0_x64-setup.exe`（安装包）或 `yonghe-srt-doublekiller.exe`（绿色版），按需安装或直接运行（绿色版 exe 无需安装）。
 
-方式二：从源码构建后运行（见下节）。
+方式二（Linux）：下载 Release 附件中的 `YongHe-SRT-DoubleKiller_0.9.0_amd64.deb` 或 `YongHe-SRT-DoubleKiller_0.9.0_amd64.AppImage`；`.deb` 用 `sudo apt install ./YongHe-SRT-DoubleKiller_0.9.0_amd64.deb` 安装，`.AppImage` 赋予可执行权限后直接运行（`chmod +x YongHe-SRT-DoubleKiller_0.9.0_amd64.AppImage && ./YongHe-SRT-DoubleKiller_0.9.0_amd64.AppImage`）。Linux 版与 Windows 版同源同版本号。
+
+方式三：从源码构建后运行（见下节）。
 
 ## 从源码构建
 
@@ -54,28 +59,31 @@
 - Rust（edition 2021；Tauri 2.x）
 - Tauri v2 桌面依赖（Windows 需 WebView2、MSVC 构建工具）
 - Node.js（用于 Vite 构建与 Tauri CLI；前端为 TypeScript + Vite，无 UI 框架）
+- 仅 Linux（Ubuntu/Debian）：`sudo apt install build-essential curl wget file libwebkit2gtk-4.1-dev libgtk-3-dev libayatana-appindicator3-dev librsvg2-dev libxdo-dev libssl-dev patchelf`
 
 步骤：
 
-```powershell
+```bash
 npm install
 npm run tauri build
 ```
 
+Windows 上生成 NSIS 安装包（`src-tauri/tauri.conf.json`）；Linux 上生成 `.deb` 与 `.AppImage` 包（`src-tauri/tauri.linux.conf.json`）。
+
 开发模式运行：
 
-```powershell
+```bash
 npm run tauri dev
 ```
 
 ## 测试
 
-```powershell
+```bash
 cd src-tauri
 cargo test
 ```
 
-现查 `#[test]` 用例 25 个（分布于 `src-tauri/src/core/` 与 `src-tauri/src/services/`）。前端类型检查与构建：`npm run build`（`tsc --noEmit && vite build`）。
+现查 `#[test]` 用例 25 个（分布于 `src-tauri/src/core/` 与 `src-tauri/src/services/`）。前端类型检查与构建：`npm run build`（`tsc --noEmit && vite build`）。Rust 测试与前端构建均在 Windows 与 Linux（Ubuntu 24.04）上执行验证。
 
 ## 目录结构
 
@@ -88,19 +96,25 @@ src-tauri/           Rust 后端（Tauri v2）
   src/               解析、去重、编码、差异、批量、撤销、配置、监听等 core/services 与命令层
   capabilities/      桌面权限配置
   icons/             应用图标
+  tauri.linux.conf.json  Linux 打包目标（.deb / .AppImage），Linux 构建时自动合并
 scripts/             旧版 HTA 素材机械抽取脚本（开发辅助，非运行时依赖）
+CHANGELOG.md         变更日志（英文）
+CHANGELOG.zh.md      变更日志（中文）
 ```
 
-随库范围见 `.gitignore`（`node_modules/`、`dist/`、`src-tauri/target/`、`src-tauri/gen/` 为本地构建产物，不随库）。
+随库范围见 `.gitignore`（`node_modules/`、`dist/`、`src-tauri/target/`、`src-tauri/gen/` 为本地构建产物，`release/` 为本地打包发布产物，均不随库；发行包见 GitHub Releases）。
 
 ## 许可
 
-本项目 MIT 许可，详见 `LICENSE`。第三方组件共 25 项（Rust 直接依赖 18 项、前端 npm 直接依赖 7 项），清单见 `LICENSE` 的 `Third-party components` 小节，许可全文归档于 `licenses/` 目录。其中 encoding_rs 含 BSD-3-Clause 附加条款（`licenses/encoding_rs-LICENSE.txt`），notify 采用 CC0-1.0（`licenses/notify-LICENSE.txt`），walkdir 为 Unlicense/MIT 双许可（`licenses/walkdir-LICENSE.txt`）；版本号取自 `src-tauri/Cargo.lock` 与 `package-lock.json` 的锁定版本（核对日期 2026-12-23）。
+本项目 MIT 许可，详见 `LICENSE`。第三方组件共 25 项（Rust 直接依赖 18 项、前端 npm 直接依赖 7 项），清单见 `LICENSE` 的 `Third-party components` 小节，许可全文归档于 `licenses/` 目录。其中 encoding_rs 含 BSD-3-Clause 附加条款（`licenses/encoding_rs-LICENSE.txt`），notify 采用 CC0-1.0（`licenses/notify-LICENSE.txt`），walkdir 为 Unlicense/MIT 双许可（`licenses/walkdir-LICENSE.txt`）；版本号取自 `src-tauri/Cargo.lock` 与 `package-lock.json` 的锁定版本（核对日期 2026-12-24）；内置帮助中心 15 种语言的「开源组件致谢」表已按同一清单逐项列出全部 25 个组件（含 `tauri-build`、`rand` 与 `@tauri-apps/*` 各包）。
 
 ### 维护说明
 
 - 双件同增同改：任一件新增或修改章节，另一件同位同步；二级节结构与顺序保持 6 节镜像（特性 / 运行 / 从源码构建 / 测试 / 目录结构 / 许可）。
-- 版本行双件同步：每次抬版，双件版本行与首个公开标签行一起改。
+- 版本行双件同步：每次抬版，双件版本行与公开发布标签行一起改。
+- GitHub 主页链接：双件 README 与内置帮助中心（15 语正文与底部链接按钮）均指向 https://github.com/liyonghe-liyonghe/YongHe-SRT-DoubleKiller；Windows 版与 Linux 版同源同版本号。
+- 变更日志同步：每次版本变更同步更新 `CHANGELOG.md` 与 `CHANGELOG.zh.md`，版本节保持一致。
+- 开源组件致谢同步：`LICENSE` 与帮助中心 15 语致谢表须在组件清单、版本与许可证口径上保持一致。
 - 图片资源统一：新增配图一律落 `README-resource/`，双件一律相对路径引用，零绝对盘符路径。
 - 配图按语种分套：`README.zh.md` 引用中文界面配图，`README.md` 引用英文界面配图；新增语种 README 时同步新拍该语种界面配图，禁止跨语种复用。
 - 语种说明：任一处提及界面语种须逐语种全量列举，不得只写数量。

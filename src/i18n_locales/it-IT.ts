@@ -65,7 +65,7 @@ export const DICT: Record<string, string> = {
   "drop.done": "Trascinamento completato: {msg}",
   "drop.notRecognized": "Trascinamento non riconosciuto - usa il pulsante «+ Aggiungi»",
   "drop.noValidPath": "Nessun percorso valido riconosciuto dal trascinamento",
-  "app.title": "YongHe-SRT-DoubleKiller",
+  "app.title": "泳和字幕内容重复清理（YongHe-SRT-DoubleKiller）",
   "mode.simple": "Semplice",
   "mode.normal": "Normale",
   "mode.advanced": "Avanzato",
@@ -199,6 +199,7 @@ export const DICT: Record<string, string> = {
   "help.close": "Chiudi",
   "help.hitCount": "{n} corrispondenze",
   "help.copied": "Copiato",
+  "help.github": "Pagina GitHub",
   // —— v0.8.0 动态界面文案补齐 ——
   "action.analyze": "Analizza e anteprima",
   "action.analyze.title": "Analizza duplicati e mostra anteprima",

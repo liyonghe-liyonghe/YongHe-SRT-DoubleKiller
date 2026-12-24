@@ -187,8 +187,10 @@ function countWrappedLines(text: string, maxWidth: number, font: string): number
 
 function buildRowLayout(container: HTMLElement): RowLayout {
   const lm = getRowLineMetrics();
-  const fontMain = 'normal ' + lm.fontSize + 'px "Microsoft YaHei", "SimHei", sans-serif';
-  const fontSub = 'normal ' + lm.subFontSize + 'px "Microsoft YaHei", "SimHei", sans-serif';
+  const fontMain =
+    'normal ' + lm.fontSize + 'px "Microsoft YaHei", "SimHei", "Noto Sans CJK SC", "Noto Sans SC", "WenQuanYi Micro Hei", sans-serif';
+  const fontSub =
+    'normal ' + lm.subFontSize + 'px "Microsoft YaHei", "SimHei", "Noto Sans CJK SC", "Noto Sans SC", "WenQuanYi Micro Hei", sans-serif';
   const wrap = {
     status: getColWrap("status"),
     name: getColWrap("name"),

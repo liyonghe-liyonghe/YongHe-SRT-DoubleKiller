@@ -65,7 +65,7 @@ export const DICT: Record<string, string> = {
   "drop.done": "끌어다 놓기 완료: {msg}",
   "drop.notRecognized": "끌어다 놓기를 인식하지 못했습니다 - '+ 추가' 버튼을 사용하세요",
   "drop.noValidPath": "끌어다 놓기에서 유효한 경로를 찾지 못했습니다",
-  "app.title": "YongHe-SRT-DoubleKiller",
+  "app.title": "泳和字幕内容重复清理（YongHe-SRT-DoubleKiller）",
   "mode.simple": "간단",
   "mode.normal": "일반",
   "mode.advanced": "고급",
@@ -199,6 +199,7 @@ export const DICT: Record<string, string> = {
   "help.close": "닫기",
   "help.hitCount": "{n}건 일치",
   "help.copied": "복사됨",
+  "help.github": "GitHub 홈페이지",
   // —— v0.8.0 动态界面文案补齐 ——
   "action.analyze": "중복 분석 및 미리보기",
   "action.analyze.title": "중복 분석 및 미리보기",

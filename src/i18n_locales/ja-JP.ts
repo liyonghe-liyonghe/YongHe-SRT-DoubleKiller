@@ -65,7 +65,7 @@ export const DICT: Record<string, string> = {
   "drop.done": "ドロップ完了: {msg}",
   "drop.notRecognized": "ドロップを認識できません - 「+ 追加」ボタンを使用してください",
   "drop.noValidPath": "有効なパスが認識されませんでした",
-  "app.title": "YongHe-SRT-DoubleKiller",
+  "app.title": "泳和字幕内容重复清理（YongHe-SRT-DoubleKiller）",
   "mode.simple": "シンプル",
   "mode.normal": "標準",
   "mode.advanced": "詳細",
@@ -199,6 +199,7 @@ export const DICT: Record<string, string> = {
   "help.close": "閉じる",
   "help.hitCount": "{n} 件ヒット",
   "help.copied": "コピーしました",
+  "help.github": "GitHub ホームページ",
   // —— v0.8.0 动态界面文案补齐 ——
   "action.analyze": "重複を分析してプレビュー",
   "action.analyze.title": "重複を分析してプレビュー",

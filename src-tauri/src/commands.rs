@@ -792,10 +792,12 @@ pub fn open_file(path: String) -> AppResult<()> {
     }
     #[cfg(all(unix, not(target_os = "macos")))]
     {
-        std::process::Command::new("xdg-open")
-            .arg(&path)
-            .spawn()
-            .map_err(|e| AppError::recoverable("E_OPEN", format!("打开失败: {}", e)))?;
+        if let Err(e) = std::process::Command::new("xdg-open").arg(&path).spawn() {
+            std::process::Command::new("gio")
+                .args(["open", &path])
+                .spawn()
+                .map_err(|e2| AppError::recoverable("E_OPEN", format!("打开失败: {} ({})", e, e2)))?;
+        }
     }
     Ok(())
 }
@@ -820,10 +822,13 @@ pub fn reveal_in_folder(path: String) -> AppResult<()> {
     #[cfg(all(unix, not(target_os = "macos")))]
     {
         let parent = Path::new(&path).parent().map(|p| p.to_string_lossy().to_string()).unwrap_or_default();
-        std::process::Command::new("xdg-open")
-            .arg(parent)
-            .spawn()
-            .map_err(|e| AppError::recoverable("E_OPEN", format!("打开文件夹失败: {}", e)))?;
+        let target = if parent.is_empty() { path.clone() } else { parent };
+        if let Err(e) = std::process::Command::new("xdg-open").arg(&target).spawn() {
+            std::process::Command::new("gio")
+                .args(["open", &target])
+                .spawn()
+                .map_err(|e2| AppError::recoverable("E_OPEN", format!("打开文件夹失败: {} ({})", e, e2)))?;
+        }
     }
     Ok(())
 }

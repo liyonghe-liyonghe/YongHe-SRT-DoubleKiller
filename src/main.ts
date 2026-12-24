@@ -846,7 +846,8 @@ async function exportBatchReportCSV(): Promise<void> {
   try {
     const dir = g.dirs.length > 0 ? g.dirs[0] : "";
     const filename = `YongHe-SRT-DoubleKiller_${t("batch.reportFilename").replace(/\s+/g, "_")}_${stampNow()}.csv`;
-    const defaultPath = dir ? `${dir}\\${filename}` : filename;
+    const sep = dir.includes("\\") ? "\\" : "/";
+    const defaultPath = dir ? `${dir.replace(/[\\/]+$/, "")}${sep}${filename}` : filename;
     const path = await saveDialog({ defaultPath, filters: [{ name: t("file.csvFilter"), extensions: ["csv"] }] });
     if (!path) return;
     await api.batchReportExport(path);

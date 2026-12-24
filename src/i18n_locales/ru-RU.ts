@@ -65,7 +65,7 @@ export const DICT: Record<string, string> = {
   "drop.done": "Перетаскивание завершено: {msg}",
   "drop.notRecognized": "Перетаскивание не распознано — используйте кнопку «+ Добавить»",
   "drop.noValidPath": "Не найден допустимый путь при перетаскивании",
-  "app.title": "YongHe-SRT-DoubleKiller",
+  "app.title": "泳和字幕内容重复清理（YongHe-SRT-DoubleKiller）",
   "mode.simple": "Простой",
   "mode.normal": "Обычный",
   "mode.advanced": "Расширенный",
@@ -199,6 +199,7 @@ export const DICT: Record<string, string> = {
   "help.close": "Закрыть",
   "help.hitCount": "Найдено совпадений: {n}",
   "help.copied": "Скопировано",
+  "help.github": "Страница GitHub",
   // —— v0.8.0 动态界面文案补齐 ——
   "action.analyze": "Анализ и предпросмотр",
   "action.analyze.title": "Проанализировать дубликаты и показать предпросмотр",

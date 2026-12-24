@@ -65,6 +65,38 @@ body.theme-light #helpOverlay .modal-body .help-table td:first-child {
   color: #2E7D6B;
 }
 
+/* 帮助中心 GitHub 主页链接 */
+#helpOverlay .modal-body a.help-link {
+  color: #4a90d9;
+  text-decoration: underline;
+  cursor: pointer;
+  word-break: break-all;
+}
+body.theme-light #helpOverlay .modal-body a.help-link {
+  color: #2E7D6B;
+}
+#helpOverlay .modal-footer .help-github-btn {
+  margin-inline-end: auto;
+  color: #4a90d9;
+}
+body.theme-light #helpOverlay .modal-footer .help-github-btn {
+  color: #2E7D6B;
+}
+
+/* 下拉框：WebKitGTK 原生外观不采纳主题配色（浅色字落在白底上不可见），
+   统一关闭原生外观，背景/文字色/边框沿用主题规则，箭头用 currentColor 绘制 */
+body select {
+  -webkit-appearance: none;
+  appearance: none;
+  padding-right: 18px;
+  background-image: linear-gradient(45deg, transparent 50%, currentColor 50%),
+    linear-gradient(135deg, currentColor 50%, transparent 50%);
+  background-position: right 8px center, right 4px center;
+  background-size: 4px 4px, 4px 4px;
+  background-repeat: no-repeat;
+  cursor: pointer;
+}
+
 /* 模态框输入框（重命名） */
 #modalBody input[type="text"] {
   box-sizing: border-box;
@@ -116,6 +148,16 @@ body.theme-light #helpOverlay .modal-body .help-table td:first-child {
 /* 列头文字不换行 */
 .fl-colheader span {
   white-space: nowrap;
+}
+
+/* 状态列：默认宽度需容纳表头「状态」二字（行内仅状态图标）；表头居中，极窄时省略而不与邻列粘连 */
+.fl-colheader .fstatus {
+  text-align: center;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.vlist-item .fstatus {
+  overflow: hidden;
 }
 
 /* 主区域与底部日志栏的纵向衔接：折叠日志 22px + 状态栏 24px；展开日志 146px + 24px */

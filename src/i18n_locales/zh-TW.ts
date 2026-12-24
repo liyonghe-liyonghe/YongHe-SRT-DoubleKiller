@@ -65,7 +65,7 @@ export const DICT: Record<string, string> = {
   "drop.done": "拖放完成: {msg}",
   "drop.notRecognized": "無法識別拖放內容 - 請使用「+ 新增」按鈕",
   "drop.noValidPath": "拖放未識別到有效路徑",
-  "app.title": "泳和字幕內容重複清理",
+  "app.title": "泳和字幕內容重複清理（YongHe-SRT-DoubleKiller）",
   "mode.simple": "簡單",
   "mode.normal": "普通",
   "mode.advanced": "進階",
@@ -199,6 +199,7 @@ export const DICT: Record<string, string> = {
   "help.close": "關閉",
   "help.hitCount": "命中 {n} 處",
   "help.copied": "已複製",
+  "help.github": "GitHub 首頁",
   // —— v0.8.0 动态界面文案补齐 ——
   "action.analyze": "分析重複並預覽",
   "action.analyze.title": "分析重複並預覽",

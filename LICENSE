@@ -53,4 +53,4 @@ Frontend npm direct dependencies (7 items, declared in package.json; @tauri-apps
 - typescript 5.9.3 — Apache-2.0 — licenses/typescript-LICENSE.txt
 - vite 6.4.6 — MIT — licenses/vite-LICENSE.txt
 
-Full license texts are archived in the licenses/ directory. Version numbers are the locked versions in src-tauri/Cargo.lock and package-lock.json (verified 2026-12-23).
+Full license texts are archived in the licenses/ directory (25 files, one per component). Version numbers are the locked versions in src-tauri/Cargo.lock and package-lock.json (audited 2026-12-24); the built-in Help Center's Open-Source Acknowledgments tables in all 15 languages list the same 25 components (Rust 18 + npm 7), including tauri-build, rand, and the @tauri-apps/* packages.

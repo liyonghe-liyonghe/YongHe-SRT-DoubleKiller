@@ -3,6 +3,20 @@ import { HELP_I18N } from "./generated/help_i18n";
 import { I18N, t } from "./i18n";
 import { escapeHtml } from "./ass_render";
 import { copyText } from "./clipboard";
+import { openUrl } from "@tauri-apps/plugin-opener";
+
+export const GITHUB_HOMEPAGE_URL = "https://github.com/liyonghe-liyonghe/YongHe-SRT-DoubleKiller";
+
+function openExternal(url: string): void {
+  if (!/^https?:\/\//i.test(url)) return;
+  void openUrl(url).catch(() => {
+    try {
+      window.open(url, "_blank", "noopener,noreferrer");
+    } catch {
+      /* ignore */
+    }
+  });
+}
 
 interface HelpSection {
   h3: string;
@@ -95,6 +109,11 @@ function mdInline(s: string): string {
     .replace(/&lt;kbd&gt;/g, "<kbd>")
     .replace(/&lt;\/kbd&gt;/g, "</kbd>")
     .replace(/&lt;br\s*\/?&gt;/g, "<br>");
+  // Markdown 链接 [文本](https://...) → 可点击链接（点击后经系统默认浏览器打开）
+  t = t.replace(
+    /\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g,
+    (_m: string, label: string, url: string) => `<a href="#" class="help-link" data-href="${url}">${label}</a>`
+  );
   t = t.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
   t = t.replace(/`([^`]+)`/g, "<code>$1</code>");
   return t;
@@ -258,6 +277,8 @@ export function renderHelp(): void {
   if (copyBtn) copyBtn.textContent = t("help.copy");
   const closeBtn = document.getElementById("btnHelpClose");
   if (closeBtn) closeBtn.textContent = t("help.close");
+  const githubBtn = document.getElementById("btnHelpGithub");
+  if (githubBtn) githubBtn.textContent = t("help.github") + " ↗";
 }
 
 function scrollMarkIntoView(mark: HTMLElement): void {
@@ -355,8 +376,23 @@ export function bindHelpEvents(): void {
   overlay?.addEventListener("mousedown", (e) => {
     if (e.target === overlay) hideHelp();
   });
-  // 底部按钮：复制到剪贴板 / 关闭
+  // 帮助正文内的链接（如 GitHub 主页）经系统默认浏览器打开
+  body?.addEventListener("click", (e) => {
+    const target = e.target as HTMLElement | null;
+    const link = target ? (target.closest("a.help-link") as HTMLElement | null) : null;
+    if (!link) return;
+    e.preventDefault();
+    openExternal(link.getAttribute("data-href") || "");
+  });
+  // 底部按钮：GitHub 主页 / 复制到剪贴板 / 关闭
   if (footer && footer.childElementCount === 0) {
+    const githubBtn = document.createElement("button");
+    githubBtn.type = "button";
+    githubBtn.id = "btnHelpGithub";
+    githubBtn.className = "help-github-btn";
+    githubBtn.textContent = t("help.github") + " ↗";
+    githubBtn.title = GITHUB_HOMEPAGE_URL;
+    githubBtn.addEventListener("click", () => openExternal(GITHUB_HOMEPAGE_URL));
     const copyBtn = document.createElement("button");
     copyBtn.type = "button";
     copyBtn.id = "btnHelpCopy";
@@ -375,6 +411,7 @@ export function bindHelpEvents(): void {
     closeBtn.className = "primary";
     closeBtn.textContent = t("help.close");
     closeBtn.addEventListener("click", hideHelp);
+    footer.appendChild(githubBtn);
     footer.appendChild(copyBtn);
     footer.appendChild(closeBtn);
   }
