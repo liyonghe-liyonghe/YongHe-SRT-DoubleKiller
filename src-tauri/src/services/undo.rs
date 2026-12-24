@@ -594,6 +594,7 @@ pub fn redo_last(app: &AppHandle, state: &Arc<AppState>) -> UndoResult {
             // 重做删除必须重新走软删除（同盘 .fmg_trash_hidden），并重建可再次撤销的新 trash_path；
             // 旧版直接 trash::delete 到系统回收站，导致重做后再次撤销因旧 trash_path 不存在而失败（E2E 实测缺陷）。
             let mut new_items: Vec<UndoItem> = Vec::new();
+            let mut removed_paths: Vec<String> = Vec::new();
             for it in &items {
                 let mut restore_path = it.orig_path.clone();
                 if !Path::new(&restore_path).exists() {
@@ -612,6 +613,7 @@ pub fn redo_last(app: &AppHandle, state: &Arc<AppState>) -> UndoResult {
                 let (ok, item_opt, _fallback) = soft_delete_core(app, state, &restore_path);
                 if ok {
                     ok_cnt += 1;
+                    removed_paths.push(restore_path.clone());
                     state.log_line(app, "SUCCESS", &format!("重做删除: {}", restore_path));
                     if let Some(item) = item_opt {
                         new_items.push(item);
@@ -620,6 +622,11 @@ pub fn redo_last(app: &AppHandle, state: &Arc<AppState>) -> UndoResult {
                     fail_cnt += 1;
                     state.log_line(app, "ERROR", &format!("重做删除失败: {}", restore_path));
                 }
+            }
+            if !removed_paths.is_empty() {
+                // 与 delete_files 一致：重做删除成功的文件同步从内存列表移除，避免列表残留已删条目（E2E CI 实测缺陷）
+                let mut files = state.files.write();
+                files.retain(|f| !removed_paths.iter().any(|p| p == &f.path));
             }
             {
                 let mut u = state.undo.lock();

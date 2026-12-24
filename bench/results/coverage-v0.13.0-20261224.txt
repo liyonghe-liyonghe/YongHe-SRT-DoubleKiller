@@ -4,7 +4,7 @@
 
 结论：
 - 核心模块 srtkiller-core 行覆盖 93.52%（2743/2933；regions 94.97% / functions 94.68%）>= 85% 达标；
-- 全 Rust 行覆盖 73.49%（6427/8745；regions 74.61% / functions 76.56%）>= 70% 达标。
+- 全 Rust 行覆盖 72.71%（6364/8753；regions 73.85% / functions 75.95%）>= 70% 达标。
 
 复现：pwsh -File scripts/coverage_e2e.ps1 -Offline（Windows 桌面会话；需 llvm-tools-preview + cargo-llvm-cov）
 
@@ -24,21 +24,21 @@ crates\srtkiller-core\src\pipeline.rs           1183               117    90.11%
 crates\srtkiller-core\src\preset.rs              618                52    91.59%          32                 3    90.62%         381                48    87.40%           0                 0         -
 crates\srtkiller-core\src\process.rs              439                 7    98.41%          22                 1    95.45%         249                12    95.18%           0                 0         -
 crates\srtkiller-core\src\rules.rs              212                 4    98.11%          10                 0   100.00%         130                 5    96.15%           0                 0         -
-src-tauri\src\commands.rs                     1130               821    27.35%          71                50    29.58%         763               547    28.31%           0                 0         -
+src-tauri\src\commands.rs                     1130               903    20.09%          71                53    25.35%         763               598    21.63%           0                 0         -
 src-tauri\src\error.rs                          91                 0   100.00%           7                 0   100.00%          50                 0   100.00%           0                 0         -
 src-tauri\src\lib.rs                           118                20    83.05%           8                 3    62.50%          91                14    84.62%           0                 0         -
 src-tauri\src\main.rs                            3                 0   100.00%           1                 0   100.00%           3                 0   100.00%           0                 0         -
 src-tauri\src\services\analyze.rs              580               205    64.66%          11                 4    63.64%         397               146    63.22%           0                 0         -
 src-tauri\src\services\batch.rs               1113               550    50.58%          44                22    50.00%         718               358    50.14%           0                 0         -
-src-tauri\src\services\cache.rs                200                 6    97.00%          16                 0   100.00%         117                 1    99.15%           0                 0         -
+src-tauri\src\services\cache.rs                200                16    92.00%          16                 1    93.75%         117                 6    94.87%           0                 0         -
 src-tauri\src\services\config.rs              1113               114    89.76%          67                10    85.07%         588                48    91.84%           0                 0         -
 src-tauri\src\services\events.rs                27                12    55.56%           5                 2    60.00%          29                18    37.93%           0                 0         -
 src-tauri\src\services\log.rs                  182                49    73.08%          14                 4    71.43%         129                37    71.32%           0                 0         -
 src-tauri\src\services\preview.rs              317               317     0.00%          15                15     0.00%         172               172     0.00%           0                 0         -
-src-tauri\src\services\scan.rs                 474               106    77.64%          27                 4    85.19%         306                59    80.72%           0                 0         -
+src-tauri\src\services\scan.rs                 474               118    75.11%          27                 4    85.19%         306                66    78.43%           0                 0         -
 src-tauri\src\services\selftest.rs             319                30    90.60%          25                 0   100.00%         212                27    87.26%           0                 0         -
-src-tauri\src\services\undo.rs                 873               530    39.29%          38                19    50.00%         532               301    43.42%           0                 0         -
+src-tauri\src\services\undo.rs                 891               539    39.51%          40                19    52.50%         540               308    42.96%           0                 0         -
 src-tauri\src\services\watch.rs                139                41    70.50%           8                 0   100.00%          99                35    64.65%           0                 0         -
-src-tauri\src\state.rs                         226                33    85.40%          20                 2    90.00%         154                20    87.01%           0                 0         -
+src-tauri\src\state.rs                         226                36    84.07%          20                 3    85.00%         154                21    86.36%           0                 0         -
 ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
-TOTAL                                        14515              3685    74.61%         738               173    76.56%        8745              2318    73.49%           0                 0         -
+TOTAL                                        14533              3801    73.85%         740               178    75.95%        8753              2389    72.71%           0                 0         -
