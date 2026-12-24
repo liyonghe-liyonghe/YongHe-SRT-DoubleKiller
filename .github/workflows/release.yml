@@ -219,7 +219,9 @@ jobs:
           if [ -z "$BIN" ]; then echo "::error::installed binary not found in package $PKG"; exit 1; fi
           chmod +x "$APP"
           run_gui_smoke() {
-            local exe="$1" label="$2" log="$PWD/smoke-${label}.log"
+            local exe="$1"
+            local label="$2"
+            local log="$PWD/smoke-${label}.log"
             set +e
             timeout 20s xvfb-run -a env WEBKIT_DISABLE_COMPOSITING_MODE=1 WEBKIT_DISABLE_DMABUF_RENDERER=1 GDK_BACKEND=x11 LIBGL_ALWAYS_SOFTWARE=1 NO_AT_BRIDGE=1 "$exe" >"$log" 2>&1
             local rc=$?
@@ -270,7 +272,9 @@ jobs:
           if [ -z "$BIN" ]; then echo "::error::installed binary not found in package $PKG"; exit 1; fi
           chmod +x "$APP"
           run_gui_smoke() {
-            local exe="$1" label="$2" log="$PWD/smoke-${label}.log"
+            local exe="$1"
+            local label="$2"
+            local log="$PWD/smoke-${label}.log"
             set +e
             timeout 20s xvfb-run -a env WEBKIT_DISABLE_COMPOSITING_MODE=1 WEBKIT_DISABLE_DMABUF_RENDERER=1 GDK_BACKEND=x11 LIBGL_ALWAYS_SOFTWARE=1 NO_AT_BRIDGE=1 "$exe" >"$log" 2>&1
             local rc=$?
