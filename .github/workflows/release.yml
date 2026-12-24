@@ -133,7 +133,10 @@ jobs:
           ) | Where-Object { Test-Path $_ }
           $installed = $null
           foreach ($d in $cands) {
-            $installed = Get-ChildItem $d -Filter "*.exe" -Recurse -ErrorAction SilentlyContinue | Select-Object -First 1
+            $installed = Get-ChildItem $d -Filter "*.exe" -Recurse -ErrorAction SilentlyContinue |
+              Where-Object { $_.Name -notmatch '(?i)uninstall' } |
+              Sort-Object { $_.Name -match '(?i)yonghe|doublekiller|srt' } -Descending |
+              Select-Object -First 1
             if ($installed) { break }
           }
           if (-not $installed) { throw "installed exe not found after silent NSIS install" }
@@ -169,7 +172,7 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y build-essential curl wget file libwebkit2gtk-4.1-dev libgtk-3-dev \
-            libayatana-appindicator3-dev librsvg2-dev libxdo-dev libssl-dev patchelf libfuse2 xvfb
+            libayatana-appindicator3-dev librsvg2-dev libxdo-dev libssl-dev patchelf libfuse2 xvfb xauth
 
       - name: Install npm deps
         run: npm ci
@@ -211,13 +214,14 @@ jobs:
           DEB=$(ls release-assets/*.deb | head -n1)
           APP=$(ls release-assets/*.AppImage | head -n1)
           sudo apt-get install -y "$PWD/$DEB"
-          BIN=$(dpkg -L yonghe-srt-doublekiller | grep -E '^/usr/bin/' | head -n1 || true)
-          if [ -z "$BIN" ]; then echo "::error::installed binary not found"; exit 1; fi
+          PKG=$(dpkg-deb -f "$DEB" Package)
+          BIN=$(dpkg -L "$PKG" | grep -E '^/usr/bin/' | head -n1 || true)
+          if [ -z "$BIN" ]; then echo "::error::installed binary not found in package $PKG"; exit 1; fi
           chmod +x "$APP"
           run_gui_smoke() {
             local exe="$1" label="$2" log="$PWD/smoke-${label}.log"
             set +e
-            timeout 20s xvfb-run -a env WEBKIT_DISABLE_COMPOSITING_MODE=1 WEBKIT_DISABLE_DMABUF_RENDERER=1 "$exe" >"$log" 2>&1
+            timeout 20s xvfb-run -a env WEBKIT_DISABLE_COMPOSITING_MODE=1 WEBKIT_DISABLE_DMABUF_RENDERER=1 GDK_BACKEND=x11 LIBGL_ALWAYS_SOFTWARE=1 NO_AT_BRIDGE=1 "$exe" >"$log" 2>&1
             local rc=$?
             set -e
             echo "$label exit=$rc"
@@ -247,10 +251,10 @@ jobs:
           name: linux-assets
           path: release-assets
 
-      - name: Install xvfb and FUSE
+      - name: Install xvfb, xauth and FUSE
         run: |
           sudo apt-get update
-          sudo apt-get install -y xvfb libfuse2
+          sudo apt-get install -y xvfb xauth libfuse2
 
       - name: Smoke test .deb and AppImage on ubuntu-24.04
         shell: bash
@@ -261,13 +265,14 @@ jobs:
           DEB=$(ls release-assets/*.deb | head -n1)
           APP=$(ls release-assets/*.AppImage | head -n1)
           sudo apt-get install -y "$PWD/$DEB"
-          BIN=$(dpkg -L yonghe-srt-doublekiller | grep -E '^/usr/bin/' | head -n1 || true)
-          if [ -z "$BIN" ]; then echo "::error::installed binary not found"; exit 1; fi
+          PKG=$(dpkg-deb -f "$DEB" Package)
+          BIN=$(dpkg -L "$PKG" | grep -E '^/usr/bin/' | head -n1 || true)
+          if [ -z "$BIN" ]; then echo "::error::installed binary not found in package $PKG"; exit 1; fi
           chmod +x "$APP"
           run_gui_smoke() {
             local exe="$1" label="$2" log="$PWD/smoke-${label}.log"
             set +e
-            timeout 20s xvfb-run -a env WEBKIT_DISABLE_COMPOSITING_MODE=1 WEBKIT_DISABLE_DMABUF_RENDERER=1 "$exe" >"$log" 2>&1
+            timeout 20s xvfb-run -a env WEBKIT_DISABLE_COMPOSITING_MODE=1 WEBKIT_DISABLE_DMABUF_RENDERER=1 GDK_BACKEND=x11 LIBGL_ALWAYS_SOFTWARE=1 NO_AT_BRIDGE=1 "$exe" >"$log" 2>&1
             local rc=$?
             set -e
             echo "$label exit=$rc"
