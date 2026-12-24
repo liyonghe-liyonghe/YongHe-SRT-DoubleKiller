@@ -1,0 +1,32 @@
+{
+  "$schema": "../../schema/srtpreset.schema.json",
+  "id": "community-example",
+  "name": {
+    "zh": "社区示例预设（模板）",
+    "en": "Community example preset (template)"
+  },
+  "description": {
+    "zh": "用于演示社区预设提交格式的模板：保持默认清理规则（行内压缩保留 2 份、全部检测开启）。请复制后按自己的场景修改 id、名称、描述与规则，并附上参数依据。",
+    "en": "Template showing the community preset submission format: uses the default cleaning rules (keep 2 inline repeats, all detectors on). Copy it, change id/name/description/rules for your scenario, and include your tuning rationale."
+  },
+  "version": "1.0.0",
+  "author": "community",
+  "license": "MIT",
+  "minAppVersion": "0.12.0",
+  "tags": ["community", "example"],
+  "rules": {
+    "exact": true,
+    "time_overlap": true,
+    "consecutive": true,
+    "char_repeat": true,
+    "symbols_enabled": true,
+    "symbols": [],
+    "append_spaces": true,
+    "keep_repeats": 2,
+    "keep_bom": true,
+    "force_utf8_no_bom": true,
+    "target_encoding": "",
+    "recursive": true
+  },
+  "notes": "社区预设模板：不得与内置/已合并预设 id 重复；提交前运行 srtkiller presets validate。"
+}

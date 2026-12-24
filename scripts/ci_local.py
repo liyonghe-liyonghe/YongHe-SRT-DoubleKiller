@@ -84,9 +84,14 @@ def main():
         sys.exit(1)
     print(f"[ci] CLI-INDEP: PASS（cargo tree -p srtkiller-cli 共 {len(names)} 个 crate，无 tauri/webkit/gtk 依赖）")
 
-    # 6/7) 基准与黄金等价性
+    # 6) 15 语缺键检查（阶段三并入 CI）
+    run("locale missing-key check", ["node", "scripts/check_locales.mjs"])
+
+    # 7) 基准、预设定型/断言与黄金等价性（顺序：benchmark 重生 RESULTS.md → tune/verify 追加标记节 → golden）
     py = sys.executable
     run("benchmark --gate", [py, "bench/run_benchmark.py", "--gate"])
+    run("preset tuning --gate", [py, "bench/tune_presets.py", "--gate"])
+    run("preset assertions --gate", [py, "bench/verify_presets.py", "--gate"])
     run("cli golden --gate", [py, "bench/verify_cli_golden.py", "--gate"])
 
     print("\n[ci] LOCAL-CI: PASS")

@@ -1,0 +1,36 @@
+{
+  "$schema": "../schema/srtpreset.schema.json",
+  "id": "safe-clean",
+  "name": {
+    "zh": "保守基线（最小改动）",
+    "en": "Safe clean (minimal change)"
+  },
+  "description": {
+    "zh": "只做行内连续重复压缩（保留 2 份，≥3 连复制才触发），关闭全部检测信号与符号删除、不清行尾空白；适合对照与回退。",
+    "en": "Inline repeat compression only (keep 2 copies; triggers on 3+ consecutive repeats); all detectors and symbol removal disabled, trailing whitespace preserved. For comparison and rollback."
+  },
+  "tags": [
+    "safe",
+    "baseline",
+    "minimal"
+  ],
+  "rules": {
+    "exact": false,
+    "time_overlap": false,
+    "consecutive": false,
+    "char_repeat": true,
+    "symbols_enabled": false,
+    "symbols": [],
+    "append_spaces": false,
+    "keep_repeats": 2,
+    "keep_bom": true,
+    "force_utf8_no_bom": true,
+    "target_encoding": "",
+    "recursive": true
+  },
+  "notes": "最小改动基线：不做符号删除、不改行尾空白、只保留行内压缩。参数源于阶段一网格搜索（bench/results/preset-tuning-*.json）。",
+  "version": "1.0.0",
+  "author": "YongHe",
+  "license": "MIT",
+  "minAppVersion": "0.12.0"
+}

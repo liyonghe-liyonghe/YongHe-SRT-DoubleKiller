@@ -1,0 +1,36 @@
+{
+  "$schema": "../schema/srtpreset.schema.json",
+  "id": "short-drama",
+  "name": {
+    "zh": "短剧字幕（激进）",
+    "en": "Short drama (aggressive)"
+  },
+  "description": {
+    "zh": "面向短剧/剧情类字幕：行内压缩 + 连续重复 + 时间重叠 + 精确匹配全部开启，并清理行尾空白；检出优先于保守。",
+    "en": "For short-drama subtitles: inline compression plus consecutive, time-overlap and exact detectors all enabled, trailing whitespace cleaned; detection-leaning profile."
+  },
+  "tags": [
+    "short-drama",
+    "aggressive",
+    "overlap"
+  ],
+  "rules": {
+    "exact": true,
+    "time_overlap": true,
+    "consecutive": true,
+    "char_repeat": true,
+    "symbols_enabled": true,
+    "symbols": [],
+    "append_spaces": true,
+    "keep_repeats": 2,
+    "keep_bom": true,
+    "force_utf8_no_bom": true,
+    "target_encoding": "",
+    "recursive": true
+  },
+  "notes": "激进策略：保留份数仍为 2（keep_repeats=1 在 clean-control 上会把自然叠字误删，被网格搜索与零误改闸门否决）。",
+  "version": "1.0.0",
+  "author": "YongHe",
+  "license": "MIT",
+  "minAppVersion": "0.12.0"
+}

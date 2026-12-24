@@ -23,9 +23,9 @@
 
 *图 4：内置帮助中心 —— “普通说明 / 详细说明”双视图与全文搜索，逐项说明规则、按钮与选项。*
 
-- 版本：`0.11.0`
+- 版本：`0.12.0`
 - 许可：MIT（见 `LICENSE`）
-- 本次公开发布标签：`v0.11.0`
+- 本次公开发布标签：`v0.12.0`
 - 支持平台：Windows / Linux
 - 变更日志：[CHANGELOG.zh.md](CHANGELOG.zh.md)
 - GitHub 主页：https://github.com/liyonghe-liyonghe/YongHe-SRT-DoubleKiller
@@ -41,14 +41,15 @@
 - **大列表与实时刷新**：文件列表采用虚拟滚动，流畅处理上千文件；目录变更经 500ms 防抖自动刷新（平台不支持时回退低频轮询）。
 - **三种模式与双主题**：简单 / 普通 / 高级三模式渐进披露；深色为默认主题，另提供浅色（奶油暖调）护眼主题；界面字体 100%~200% 可调。
 - **多语言界面**：提供 15 种界面语言：简体中文、繁體中文（香港）、繁體中文（台灣）、English、Français、Español、Português、Русский、Ελληνικά、Deutsch、Italiano、日本語、한국어、العربية、ไทย；界面与内置帮助均提供这 15 种语言，缺失词条按回退链回退。界面语言可随时切换；字幕正文语种由素材决定，程序不翻译字幕正文。
+- **场景预设与规则包**：内置 4 个场景预设（`safe-clean` / `asr-repeat` / `bilingual-merge` / `short-drama`，schema v1 `*.srtpreset.json`），可在顶部工具栏选择套用；「规则包」面板支持导入本地预设、导出当前规则为预设、校验、恢复默认规则与查看差异；CLI 提供 `--preset` 与 `srtkiller presets list|show|validate`；预设只做本地文件导入，不联网下载（详见 `docs/presets.md`）。
 - **并行处理与本地运行**：Rust 后端使用 rayon 按并发数并行分析；全程本地运行，不上传任何文件。
 - **便携与可配置**：配置、日志、备份均为本地 JSON / 文本文件；配置支持保存、导出、导入、自动备份恢复（保留最近 5 份）与清理字幕备份。
 
 ## 运行
 
-方式一（Windows）：下载 Release 附件中的 `YongHe-SRT-DoubleKiller_0.11.0_x64-setup.exe`（安装包）或 `yonghe-srt-doublekiller.exe`（绿色版），按需安装或直接运行（绿色版 exe 无需安装）。
+方式一（Windows）：下载 Release 附件中的 `YongHe-SRT-DoubleKiller_0.12.0_x64-setup.exe`（安装包）或 `yonghe-srt-doublekiller.exe`（绿色版），按需安装或直接运行（绿色版 exe 无需安装）。
 
-方式二（Linux）：下载 Release 附件中的 `YongHe-SRT-DoubleKiller_0.11.0_amd64.deb` 或 `YongHe-SRT-DoubleKiller_0.11.0_amd64.AppImage`；`.deb` 用 `sudo apt install ./YongHe-SRT-DoubleKiller_0.11.0_amd64.deb` 安装，`.AppImage` 赋予可执行权限后直接运行（`chmod +x YongHe-SRT-DoubleKiller_0.11.0_amd64.AppImage && ./YongHe-SRT-DoubleKiller_0.11.0_amd64.AppImage`）。Linux 版与 Windows 版同源同版本号。
+方式二（Linux）：下载 Release 附件中的 `YongHe-SRT-DoubleKiller_0.12.0_amd64.deb` 或 `YongHe-SRT-DoubleKiller_0.12.0_amd64.AppImage`；`.deb` 用 `sudo apt install ./YongHe-SRT-DoubleKiller_0.12.0_amd64.deb` 安装，`.AppImage` 赋予可执行权限后直接运行（`chmod +x YongHe-SRT-DoubleKiller_0.12.0_amd64.AppImage && ./YongHe-SRT-DoubleKiller_0.12.0_amd64.AppImage`）。Linux 版与 Windows 版同源同版本号。
 
 方式三：从源码构建后运行（见下节）。
 

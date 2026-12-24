@@ -4,6 +4,31 @@
 
 本文件记录泳和字幕内容重复清理（YongHe-SRT-DoubleKiller）的显著变更；版本号与程序版本一致。
 
+## v0.12.0 — 2026-12-24
+
+### 新增
+
+- 场景预设（规则包）schema v1：`schema/srtpreset.schema.json` + `srtkiller-core::preset`（`Preset` 结构 `deny_unknown_fields`、字段级错误 `{field,message}`、`id` 小写连字符、语义化版本、`minAppVersion` 高于当前版本时拒绝加载、`rules` 仅允许 CleanRules 字段、`keep_repeats 0..=10` / `target_encoding` 边界与 `Config::normalize` 同源），支持 `*.srtpreset.json` 文件合法性校验与 UTF-8 严格编码检查。
+- 4 个内置场景预设（`presets/`，附 `presets/index.json` 清单与 sha256）：`safe-clean`（保守基线）、`asr-repeat`（ASR 复读清理，关闭时间重叠）、`bilingual-merge`（双语合并去重，保守）、`short-drama`（短剧字幕，全部检测开启）；参数由 `bench/tune_presets.py` 在阶段一合成语料上网格搜索定型（每场景 16 组合，结果写入 `bench/RESULTS.md` 第 8 节与 `bench/results/preset-tuning-v0.12.0-*.json`）。
+- 预设质量断言：`bench/verify_presets.py --gate` 对 4 个内置预设逐一验证目标类别 P≥0.98 / R≥0.95 且 clean-control 零误改，写入 `bench/RESULTS.md` 第 9 节与 `bench/results/preset-assertions-v0.12.0-*.json`。
+- CLI 预设支持：`srtkiller presets list|show|validate`、`scan/clean/watch --preset <内置名称|*.srtpreset.json 文件>`（`default` 别名保留）；显式规则参数可覆盖预设字段；内置预设编译期内嵌，外部文件按路径解析并校验。
+- GUI 场景预设与规则包管理：顶部工具栏新增「场景预设」下拉（`safe-clean` / `asr-repeat` / `bilingual-merge` / `short-drama` / 自定义）；内联「规则包」面板（三模式均可见、不新增弹窗层级）支持导入本地预设、导出当前规则为预设、校验预设、恢复默认规则、查看与当前差异；手动改动任一清理规则自动回到自定义；新增后端命令 `preset_validate_file`、`preset_save_file`（导出前后端再次校验，保证 CLI 可直接 validate）。
+- 配置 schema 3.0.0 新增 `active_preset` 字段（缺失无损迁移为 `""`，非法值自动修复为空）。
+- 多语与帮助：15 语界面新增 19 个预设词条；帮助中心 15 语补「场景预设（规则包）」小节；新增 `scripts/check_locales.mjs` 缺键检查并入本地 CI（`LOCALE-CHECK: PASS（15 语缺键 0）`）。
+- 轻生态与文档：`docs/presets.md`、`presets/community/`（README + `example.srtpreset.json` 模板）、`.github/PRESET_SUBMISSION_TEMPLATE.md`、`.github/workflows/preset-validate.yml`（社区预设校验 CI 示例）。
+
+### 质量与闸门
+
+- 测试：`cargo test --workspace` 共 47 项全绿（srtkiller-core 31、srtkiller-cli 集成 8、src-tauri 8；含 schema 各类非法用例 ≥2 例、配置 2.0.0→3.0.0 迁移、GUI 导出预设往返校验与等价参数逐字节一致、原 25 项单测保留）。
+- 预设定型与断言：`python bench/tune_presets.py --gate` → `PRESET-TUNING: PASS`（4 场景选中参数与内置预设一致）；`python bench/verify_presets.py --gate` → `PRESET-ASSERTIONS: PASS`（4 预设目标 P=1.0000 / R=1.0000，clean-control 误改 0）。
+- 回归：`python bench/run_benchmark.py --gate` → `BENCH-GATE: PASS`；`python bench/verify_cli_golden.py --gate` → `CLI-GOLDEN: PASS`（81 文件逐字节一致）；`node scripts/check_locales.mjs` → `LOCALE-CHECK: PASS`；`python scripts/ci_local.py --offline` → `LOCAL-CI: PASS`（Windows）。
+- 未完成项：GitHub push / Release 打包待凭据与外部条件；Linux 侧本地 CI 与 GUI 运行时目视点验未在本机执行。
+
+### 更新
+
+- 版本号全量抬升至 `0.12.0`（`package.json`、`package-lock.json`、三个 crate 的 `Cargo.toml`、`Cargo.lock`、`tauri.conf.json`、`index.html`、前后端版本常量、帮助中心 15 语、双语 README）；目录为 `SRT字幕重复清理工具-tauri-V0.12.0`（由 V0.11.0 派生），V0.11.0 及更早目录冻结。
+- README 双语「特性」新增场景预设与规则包说明；`docs/cli.md` 相关预设用法见 `docs/presets.md`。
+
 ## v0.11.0 — 2026-12-24
 
 ### 新增

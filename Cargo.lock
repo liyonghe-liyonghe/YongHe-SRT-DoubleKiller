@@ -3418,7 +3418,7 @@ dependencies = [
 
 [[package]]
 name = "srtkiller-cli"
-version = "0.11.0"
+version = "0.12.0"
 dependencies = [
  "chrono",
  "libc",
@@ -3430,7 +3430,7 @@ dependencies = [
 
 [[package]]
 name = "srtkiller-core"
-version = "0.11.0"
+version = "0.12.0"
 dependencies = [
  "chardetng",
  "encoding_rs",
@@ -5146,7 +5146,7 @@ dependencies = [
 
 [[package]]
 name = "yonghe-srt-doublekiller"
-version = "0.11.0"
+version = "0.12.0"
 dependencies = [
  "chardetng",
  "chrono",

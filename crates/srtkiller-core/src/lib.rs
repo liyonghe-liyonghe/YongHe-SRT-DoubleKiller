@@ -7,5 +7,6 @@ pub mod events;
 pub mod health;
 pub mod parsers;
 pub mod pipeline;
+pub mod preset;
 pub mod process;
 pub mod rules;

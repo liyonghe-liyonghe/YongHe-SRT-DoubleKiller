@@ -1,0 +1,36 @@
+{
+  "$schema": "../schema/srtpreset.schema.json",
+  "id": "asr-repeat",
+  "name": {
+    "zh": "ASR 复读清理",
+    "en": "ASR repeat cleanup"
+  },
+  "description": {
+    "zh": "面向 Whisper/faster-whisper 等 ASR 字幕：行内压缩 + 连续重复 + 精确匹配，关闭易误伤的时间重叠检测；清行尾空白、不启用符号删除。",
+    "en": "For Whisper/faster-whisper ASR subtitles: inline compression + consecutive repeats + exact match, with time-overlap detection disabled; trailing whitespace cleaned, symbol removal unused."
+  },
+  "tags": [
+    "asr",
+    "whisper",
+    "repeat"
+  ],
+  "rules": {
+    "exact": true,
+    "time_overlap": false,
+    "consecutive": true,
+    "char_repeat": true,
+    "symbols_enabled": true,
+    "symbols": [],
+    "append_spaces": true,
+    "keep_repeats": 2,
+    "keep_bom": true,
+    "force_utf8_no_bom": true,
+    "target_encoding": "",
+    "recursive": true
+  },
+  "notes": "关闭时间重叠策略（ASR 时间轴抖动易误报）；行内压缩保留 2 份。",
+  "version": "1.0.0",
+  "author": "YongHe",
+  "license": "MIT",
+  "minAppVersion": "0.12.0"
+}

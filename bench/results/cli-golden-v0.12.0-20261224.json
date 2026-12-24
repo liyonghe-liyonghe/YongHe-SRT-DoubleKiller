@@ -1,0 +1,585 @@
+{
+  "check": "cli-golden-equivalence",
+  "version": "0.12.0",
+  "date": "2026-12-24 05:25:54",
+  "corpus_files": 81,
+  "compared": 81,
+  "mismatch_count": 0,
+  "mismatches": [],
+  "cli_summary": {
+    "total": 81,
+    "success": 81,
+    "failed": 0,
+    "changed_files": 70,
+    "changed_entries": 933
+  },
+  "files": [
+    {
+      "file": "sintel_en.srt",
+      "bytes": 1507,
+      "sha256_headless": "830b8e56ca04649aa88f16e629124ab26881e1f206701c9b7267a9b801be59e7",
+      "sha256_cli": "830b8e56ca04649aa88f16e629124ab26881e1f206701c9b7267a9b801be59e7",
+      "identical": true
+    },
+    {
+      "file": "sintel_de.srt",
+      "bytes": 1646,
+      "sha256_headless": "d93bf113692d0117c186817d18f2b028b67b6b613e4a0ad15c5c1bab663ef597",
+      "sha256_cli": "d93bf113692d0117c186817d18f2b028b67b6b613e4a0ad15c5c1bab663ef597",
+      "identical": true
+    },
+    {
+      "file": "TOS-en.srt",
+      "bytes": 4413,
+      "sha256_headless": "c1bde4155ad6299934f26f24ff0553c8c4b17283e398459082508b1db3625ee6",
+      "sha256_cli": "c1bde4155ad6299934f26f24ff0553c8c4b17283e398459082508b1db3625ee6",
+      "identical": true
+    },
+    {
+      "file": "TOS-de.srt",
+      "bytes": 4826,
+      "sha256_headless": "30bf5a8cd1c7d0f390cdeb9263f3bf79b8a9c40076a2eb6ac83375bbd4304331",
+      "sha256_cli": "30bf5a8cd1c7d0f390cdeb9263f3bf79b8a9c40076a2eb6ac83375bbd4304331",
+      "identical": true
+    },
+    {
+      "file": "asr-repeat-10.vtt",
+      "bytes": 3009,
+      "sha256_headless": "ff39b0dfbb1a0141f32b63c2c55219c8872abacce27753d3e7392b181933ba3f",
+      "sha256_cli": "ff39b0dfbb1a0141f32b63c2c55219c8872abacce27753d3e7392b181933ba3f",
+      "identical": true
+    },
+    {
+      "file": "asr-repeat-09.vtt",
+      "bytes": 3012,
+      "sha256_headless": "c139fca8552df7ebdc8dbbd34626b20bf104480716e0b87c2a6c172f027d6bfc",
+      "sha256_cli": "c139fca8552df7ebdc8dbbd34626b20bf104480716e0b87c2a6c172f027d6bfc",
+      "identical": true
+    },
+    {
+      "file": "asr-repeat-08.srt",
+      "bytes": 3157,
+      "sha256_headless": "2fc15e1a2b1fbff34e0855cd38c6074ab054d13921304c4b044ab94896566daa",
+      "sha256_cli": "2fc15e1a2b1fbff34e0855cd38c6074ab054d13921304c4b044ab94896566daa",
+      "identical": true
+    },
+    {
+      "file": "asr-repeat-07.srt",
+      "bytes": 3121,
+      "sha256_headless": "c18bbe5a5c09f3b0a35d612b00a5623dcc498effc3e399c735ebb7abc22c488e",
+      "sha256_cli": "c18bbe5a5c09f3b0a35d612b00a5623dcc498effc3e399c735ebb7abc22c488e",
+      "identical": true
+    },
+    {
+      "file": "asr-repeat-06.srt",
+      "bytes": 3115,
+      "sha256_headless": "99c1b9008edc7e11c494128ddb514a78981c2c0f39c8c1a1ce22e74a7fc3c303",
+      "sha256_cli": "99c1b9008edc7e11c494128ddb514a78981c2c0f39c8c1a1ce22e74a7fc3c303",
+      "identical": true
+    },
+    {
+      "file": "asr-repeat-05.srt",
+      "bytes": 3175,
+      "sha256_headless": "168eae50be16461103509aca2bc39528372f5b71abb58f0afd01583c34489335",
+      "sha256_cli": "168eae50be16461103509aca2bc39528372f5b71abb58f0afd01583c34489335",
+      "identical": true
+    },
+    {
+      "file": "asr-repeat-04.srt",
+      "bytes": 3130,
+      "sha256_headless": "252c24f8ba3f4d38851c8f999455064126ec3e403f77e76e8301b61a5aa7ba0f",
+      "sha256_cli": "252c24f8ba3f4d38851c8f999455064126ec3e403f77e76e8301b61a5aa7ba0f",
+      "identical": true
+    },
+    {
+      "file": "asr-repeat-03.srt",
+      "bytes": 3124,
+      "sha256_headless": "68649e8b9b22665caa4e99dfa8e270a126a67a4122e2bfdadde539ee0819301b",
+      "sha256_cli": "68649e8b9b22665caa4e99dfa8e270a126a67a4122e2bfdadde539ee0819301b",
+      "identical": true
+    },
+    {
+      "file": "asr-repeat-02.srt",
+      "bytes": 3187,
+      "sha256_headless": "3365c7cb4c5f497d2d32832b775e8bc2c822d549d74ed90e57788fe357cb7a48",
+      "sha256_cli": "3365c7cb4c5f497d2d32832b775e8bc2c822d549d74ed90e57788fe357cb7a48",
+      "identical": true
+    },
+    {
+      "file": "asr-repeat-01.srt",
+      "bytes": 3166,
+      "sha256_headless": "cf7c0be550d35fb3dffe72e04a6a6be8753098498b8de1e3014cf06847978b6d",
+      "sha256_cli": "cf7c0be550d35fb3dffe72e04a6a6be8753098498b8de1e3014cf06847978b6d",
+      "identical": true
+    },
+    {
+      "file": "bilingual-merge-08.ssa",
+      "bytes": 6060,
+      "sha256_headless": "c29b6ce7bc57f73d179c01ac73b339dd196f0509a1315d26d6211e38d879c3cb",
+      "sha256_cli": "c29b6ce7bc57f73d179c01ac73b339dd196f0509a1315d26d6211e38d879c3cb",
+      "identical": true
+    },
+    {
+      "file": "bilingual-merge-07.ass",
+      "bytes": 5863,
+      "sha256_headless": "7302bb051057376de9a2596849e4ee6323650b8b64fe1b9a8f513fef9a6108c8",
+      "sha256_cli": "7302bb051057376de9a2596849e4ee6323650b8b64fe1b9a8f513fef9a6108c8",
+      "identical": true
+    },
+    {
+      "file": "bilingual-merge-06.vtt",
+      "bytes": 4390,
+      "sha256_headless": "5e4a7fec13f57e3ae22c81a1e0c7b5d3b8d9e43bdadca17b6d94a4b226007ba9",
+      "sha256_cli": "5e4a7fec13f57e3ae22c81a1e0c7b5d3b8d9e43bdadca17b6d94a4b226007ba9",
+      "identical": true
+    },
+    {
+      "file": "bilingual-merge-05.vtt",
+      "bytes": 4419,
+      "sha256_headless": "92a4109eb3ddb10f31ae530da393dc419e9a6e537eac597e2b7e65296770e21a",
+      "sha256_cli": "92a4109eb3ddb10f31ae530da393dc419e9a6e537eac597e2b7e65296770e21a",
+      "identical": true
+    },
+    {
+      "file": "bilingual-merge-04.srt",
+      "bytes": 4481,
+      "sha256_headless": "dd3b7490549e6f11df1c25c0801bf337dbdb09fd32fc4f955c68069f90e717fa",
+      "sha256_cli": "dd3b7490549e6f11df1c25c0801bf337dbdb09fd32fc4f955c68069f90e717fa",
+      "identical": true
+    },
+    {
+      "file": "bilingual-merge-03.srt",
+      "bytes": 4510,
+      "sha256_headless": "8f999722a26a17255911d23aa4beae092fd6efaaf306959a86f1518f7afcf1b0",
+      "sha256_cli": "8f999722a26a17255911d23aa4beae092fd6efaaf306959a86f1518f7afcf1b0",
+      "identical": true
+    },
+    {
+      "file": "bilingual-merge-02.srt",
+      "bytes": 4520,
+      "sha256_headless": "795fb9e93866dd1909ccbae1cda1f00590c36caaaac4c1993051c4bd6674e892",
+      "sha256_cli": "795fb9e93866dd1909ccbae1cda1f00590c36caaaac4c1993051c4bd6674e892",
+      "identical": true
+    },
+    {
+      "file": "bilingual-merge-01.srt",
+      "bytes": 4480,
+      "sha256_headless": "7413227ac9169dd5546c05b5938c80b59af15b3d1018674bd74dc803b71fe4a1",
+      "sha256_cli": "7413227ac9169dd5546c05b5938c80b59af15b3d1018674bd74dc803b71fe4a1",
+      "identical": true
+    },
+    {
+      "file": "clean-control-10.lrc",
+      "bytes": 2097,
+      "sha256_headless": "9437a07621b0edd4db184e10e67697871b8fb62425250e63fbf357cd433128f2",
+      "sha256_cli": "9437a07621b0edd4db184e10e67697871b8fb62425250e63fbf357cd433128f2",
+      "identical": true
+    },
+    {
+      "file": "clean-control-09.lrc",
+      "bytes": 2266,
+      "sha256_headless": "8d6664cbf47dc63356e9cc15242d0f01b3f2a94a4f9cbd4336eaca8b0f185500",
+      "sha256_cli": "8d6664cbf47dc63356e9cc15242d0f01b3f2a94a4f9cbd4336eaca8b0f185500",
+      "identical": true
+    },
+    {
+      "file": "clean-control-08.vtt",
+      "bytes": 3074,
+      "sha256_headless": "a5fe043a5b0c95da82dc259f832a0768585a3e13d863d080076ea63342e2ea45",
+      "sha256_cli": "a5fe043a5b0c95da82dc259f832a0768585a3e13d863d080076ea63342e2ea45",
+      "identical": true
+    },
+    {
+      "file": "clean-control-07.vtt",
+      "bytes": 3624,
+      "sha256_headless": "c58fe09b2534f4660dd2656f82755740c788110dc38bb92eb7dbc69503fd4b52",
+      "sha256_cli": "c58fe09b2534f4660dd2656f82755740c788110dc38bb92eb7dbc69503fd4b52",
+      "identical": true
+    },
+    {
+      "file": "clean-control-06.ssa",
+      "bytes": 4734,
+      "sha256_headless": "dc2b3668d0b6711592e9935ee27e5104a5c28c13224ea9cfa79e77a9a392b981",
+      "sha256_cli": "dc2b3668d0b6711592e9935ee27e5104a5c28c13224ea9cfa79e77a9a392b981",
+      "identical": true
+    },
+    {
+      "file": "clean-control-05.ass",
+      "bytes": 4473,
+      "sha256_headless": "397f3847ec6e6fd05388e3054a8364e4f1f7dd8d82048581947394119da47c9e",
+      "sha256_cli": "397f3847ec6e6fd05388e3054a8364e4f1f7dd8d82048581947394119da47c9e",
+      "identical": true
+    },
+    {
+      "file": "clean-control-04.srt",
+      "bytes": 3213,
+      "sha256_headless": "d543b49d27dca8c1c7f8e9405348b379f36ffe25310f15bdc6a1e000af498ba0",
+      "sha256_cli": "d543b49d27dca8c1c7f8e9405348b379f36ffe25310f15bdc6a1e000af498ba0",
+      "identical": true
+    },
+    {
+      "file": "clean-control-03.srt",
+      "bytes": 3215,
+      "sha256_headless": "83c0a9508670aa6e29287fbbe2c5ba1753f4ec92d7b3cc14cad75d6631b9113a",
+      "sha256_cli": "83c0a9508670aa6e29287fbbe2c5ba1753f4ec92d7b3cc14cad75d6631b9113a",
+      "identical": true
+    },
+    {
+      "file": "clean-control-02.srt",
+      "bytes": 3196,
+      "sha256_headless": "2864326fb39d2089ab327dfcb0612b9def004bf0982a123f2178ef980334acfb",
+      "sha256_cli": "2864326fb39d2089ab327dfcb0612b9def004bf0982a123f2178ef980334acfb",
+      "identical": true
+    },
+    {
+      "file": "clean-control-01.srt",
+      "bytes": 3206,
+      "sha256_headless": "fd04682a52be7418280a4d202032c7a8958cd03d13acf0ca1ee50b51fda2b011",
+      "sha256_cli": "fd04682a52be7418280a4d202032c7a8958cd03d13acf0ca1ee50b51fda2b011",
+      "identical": true
+    },
+    {
+      "file": "edge-09-known-miss.srt",
+      "bytes": 129,
+      "sha256_headless": "3ea5b47ba075d075e60d6d32dac8fa784bddf994c80601adb77f14276ce231ae",
+      "sha256_cli": "3ea5b47ba075d075e60d6d32dac8fa784bddf994c80601adb77f14276ce231ae",
+      "identical": true
+    },
+    {
+      "file": "edge-08-lrc-multi.lrc",
+      "bytes": 452,
+      "sha256_headless": "23d0a45c3a13c8639c6f47fc7898978d2285821d163d1491e006e1882b2f1ed5",
+      "sha256_cli": "23d0a45c3a13c8639c6f47fc7898978d2285821d163d1491e006e1882b2f1ed5",
+      "identical": true
+    },
+    {
+      "file": "edge-07-ass-comma-text.ass",
+      "bytes": 1386,
+      "sha256_headless": "b5626e9dad0be61110863f8e7bd45899c7905258dc35a62a4fa4f5031aecaa72",
+      "sha256_cli": "b5626e9dad0be61110863f8e7bd45899c7905258dc35a62a4fa4f5031aecaa72",
+      "identical": true
+    },
+    {
+      "file": "edge-06-dot-time.srt",
+      "bytes": 805,
+      "sha256_headless": "12befec6adea8d6b07b25bdc2c7c720d1e0285c7df866f8022723caa79e690ff",
+      "sha256_cli": "12befec6adea8d6b07b25bdc2c7c720d1e0285c7df866f8022723caa79e690ff",
+      "identical": true
+    },
+    {
+      "file": "edge-05-bad-blocks.srt",
+      "bytes": 181,
+      "sha256_headless": "72f2c8c62b8022befb7a7709cae94d0503bfcf7ffdadfc49c1a0e8ba6608a42a",
+      "sha256_cli": "72f2c8c62b8022befb7a7709cae94d0503bfcf7ffdadfc49c1a0e8ba6608a42a",
+      "identical": true
+    },
+    {
+      "file": "edge-04-long-line.srt",
+      "bytes": 6812,
+      "sha256_headless": "669d4e5705a68b722a608860a9e70eb46f44f02924986204e0b80113504f3758",
+      "sha256_cli": "669d4e5705a68b722a608860a9e70eb46f44f02924986204e0b80113504f3758",
+      "identical": true
+    },
+    {
+      "file": "edge-03-reversed-time.srt",
+      "bytes": 633,
+      "sha256_headless": "e6bb8a30216c7d86813f095eedcb58754809f6a45fb7d6643d9f53f0b0b7241d",
+      "sha256_cli": "e6bb8a30216c7d86813f095eedcb58754809f6a45fb7d6643d9f53f0b0b7241d",
+      "identical": true
+    },
+    {
+      "file": "edge-02-index-gap.srt",
+      "bytes": 647,
+      "sha256_headless": "a66399842264c90712b2d889aecb98ed11153e85b9e6431eb01afc0e85aa52e8",
+      "sha256_cli": "a66399842264c90712b2d889aecb98ed11153e85b9e6431eb01afc0e85aa52e8",
+      "identical": true
+    },
+    {
+      "file": "edge-01-empty-entry.srt",
+      "bytes": 472,
+      "sha256_headless": "3d61e1e9ed510ddbdfdca4ac4f2cb47805621cc1f66a6fcaa467971b985c4f45",
+      "sha256_cli": "3d61e1e9ed510ddbdfdca4ac4f2cb47805621cc1f66a6fcaa467971b985c4f45",
+      "identical": true
+    },
+    {
+      "file": "encoding-matrix-utf8bom-lf.srt",
+      "bytes": 3069,
+      "sha256_headless": "fcf752c9461feab85def9cf39165a9f4e9cbedaafbfe00cbfe8587b400a440f2",
+      "sha256_cli": "fcf752c9461feab85def9cf39165a9f4e9cbedaafbfe00cbfe8587b400a440f2",
+      "identical": true
+    },
+    {
+      "file": "encoding-matrix-utf8bom-crlf.srt",
+      "bytes": 3120,
+      "sha256_headless": "9f63c43cce454c8a99c638c64a3d24a0af31d2edb53c58ca3fa89c07c3207a8d",
+      "sha256_cli": "9f63c43cce454c8a99c638c64a3d24a0af31d2edb53c58ca3fa89c07c3207a8d",
+      "identical": true
+    },
+    {
+      "file": "encoding-matrix-utf8-lf.srt",
+      "bytes": 3099,
+      "sha256_headless": "14cae3d09ed2397399974d6f1e9de98e7f0e1172a95151e29ff8841432259a6a",
+      "sha256_cli": "14cae3d09ed2397399974d6f1e9de98e7f0e1172a95151e29ff8841432259a6a",
+      "identical": true
+    },
+    {
+      "file": "encoding-matrix-utf8-crlf.srt",
+      "bytes": 3036,
+      "sha256_headless": "aeb45b5f9eeea8faf890893e033fe4342b90c222c307d55da73c225b71ee672f",
+      "sha256_cli": "aeb45b5f9eeea8faf890893e033fe4342b90c222c307d55da73c225b71ee672f",
+      "identical": true
+    },
+    {
+      "file": "encoding-matrix-utf16le-lf.srt",
+      "bytes": 3120,
+      "sha256_headless": "e53f1d9150ccd2794973dd1114b79f8358100aee4e7a153ecc9ddcf8086906b4",
+      "sha256_cli": "e53f1d9150ccd2794973dd1114b79f8358100aee4e7a153ecc9ddcf8086906b4",
+      "identical": true
+    },
+    {
+      "file": "encoding-matrix-utf16le-crlf.srt",
+      "bytes": 3093,
+      "sha256_headless": "581374079cf2c74b495629e7cce1d69e184ac74f250bd4d1d4308c66e5230728",
+      "sha256_cli": "581374079cf2c74b495629e7cce1d69e184ac74f250bd4d1d4308c66e5230728",
+      "identical": true
+    },
+    {
+      "file": "encoding-matrix-utf16be-lf.srt",
+      "bytes": 3078,
+      "sha256_headless": "dcc01ad9ccbaa31094e171c033a2110dbcccf34421153d50809893c6e35672d0",
+      "sha256_cli": "dcc01ad9ccbaa31094e171c033a2110dbcccf34421153d50809893c6e35672d0",
+      "identical": true
+    },
+    {
+      "file": "encoding-matrix-utf16be-crlf.srt",
+      "bytes": 3111,
+      "sha256_headless": "368942ca9d58c46d7dda9d97275cd3e19eb3f6df17d6d40b4283386e11c46096",
+      "sha256_cli": "368942ca9d58c46d7dda9d97275cd3e19eb3f6df17d6d40b4283386e11c46096",
+      "identical": true
+    },
+    {
+      "file": "encoding-matrix-gbk-lf.srt",
+      "bytes": 3096,
+      "sha256_headless": "9a062bf0c483c9131b771f926c0f3030e83adf981dd63b7957541a033670e67a",
+      "sha256_cli": "9a062bf0c483c9131b771f926c0f3030e83adf981dd63b7957541a033670e67a",
+      "identical": true
+    },
+    {
+      "file": "encoding-matrix-gbk-crlf.srt",
+      "bytes": 3042,
+      "sha256_headless": "26d513601c5e5c9d41191f924c3f2ce7f591070a129dffb210ebfeb36ff746c3",
+      "sha256_cli": "26d513601c5e5c9d41191f924c3f2ce7f591070a129dffb210ebfeb36ff746c3",
+      "identical": true
+    },
+    {
+      "file": "encoding-matrix-gb18030-lf.srt",
+      "bytes": 3141,
+      "sha256_headless": "abc2c876a728dd638217b5b44065240f97d992db617e3165e4cdd74863d3f200",
+      "sha256_cli": "abc2c876a728dd638217b5b44065240f97d992db617e3165e4cdd74863d3f200",
+      "identical": true
+    },
+    {
+      "file": "encoding-matrix-gb18030-crlf.srt",
+      "bytes": 3087,
+      "sha256_headless": "806482e3ac8c7d75440c3fd3952498bc5ce172cb293bc397c33059703b2a7f92",
+      "sha256_cli": "806482e3ac8c7d75440c3fd3952498bc5ce172cb293bc397c33059703b2a7f92",
+      "identical": true
+    },
+    {
+      "file": "formats-10-lrc.lrc",
+      "bytes": 1769,
+      "sha256_headless": "c5d6b8de39b299974124c7d71dd39b1acc369ea03c9d4604471f439a160a1297",
+      "sha256_cli": "c5d6b8de39b299974124c7d71dd39b1acc369ea03c9d4604471f439a160a1297",
+      "identical": true
+    },
+    {
+      "file": "formats-09-lrc.lrc",
+      "bytes": 1844,
+      "sha256_headless": "37e8b1a83e7e17a50ff0094fb3b040e6ac9f7eff43d0cad3f7db2d0efaf5f506",
+      "sha256_cli": "37e8b1a83e7e17a50ff0094fb3b040e6ac9f7eff43d0cad3f7db2d0efaf5f506",
+      "identical": true
+    },
+    {
+      "file": "formats-08-vtt.vtt",
+      "bytes": 2682,
+      "sha256_headless": "80207aa378c049d5bfc7188c16863c2c6f0af54f4ea4677213fa3c71f627ee55",
+      "sha256_cli": "80207aa378c049d5bfc7188c16863c2c6f0af54f4ea4677213fa3c71f627ee55",
+      "identical": true
+    },
+    {
+      "file": "formats-07-vtt.vtt",
+      "bytes": 3182,
+      "sha256_headless": "46943d5acf4fcc909da9b1850b6d8895afc6fc7206e239b850ccdf31d8b6f6c0",
+      "sha256_cli": "46943d5acf4fcc909da9b1850b6d8895afc6fc7206e239b850ccdf31d8b6f6c0",
+      "identical": true
+    },
+    {
+      "file": "formats-06-ssa.ssa",
+      "bytes": 4222,
+      "sha256_headless": "26a4d47984ff8dd8522bffed4fa19dd20f91fc5ac994b0d18eece67c6fcdbd91",
+      "sha256_cli": "26a4d47984ff8dd8522bffed4fa19dd20f91fc5ac994b0d18eece67c6fcdbd91",
+      "identical": true
+    },
+    {
+      "file": "formats-05-ssa.ssa",
+      "bytes": 4219,
+      "sha256_headless": "7c3ccddcc92dc851e7df5074f505347c3c897b19023bd37bdf4d85c2cc8000ad",
+      "sha256_cli": "7c3ccddcc92dc851e7df5074f505347c3c897b19023bd37bdf4d85c2cc8000ad",
+      "identical": true
+    },
+    {
+      "file": "formats-04-ass.ass",
+      "bytes": 4201,
+      "sha256_headless": "db06bac1e488332e8277f58b788536900e40b8e2c5834e90039539b9c647eb43",
+      "sha256_cli": "db06bac1e488332e8277f58b788536900e40b8e2c5834e90039539b9c647eb43",
+      "identical": true
+    },
+    {
+      "file": "formats-03-ass.ass",
+      "bytes": 4203,
+      "sha256_headless": "b2e4d27f59ec68690bff84532432ee3fff8e737c6fbf9f1037d25acdc33cae61",
+      "sha256_cli": "b2e4d27f59ec68690bff84532432ee3fff8e737c6fbf9f1037d25acdc33cae61",
+      "identical": true
+    },
+    {
+      "file": "formats-02-srt.srt",
+      "bytes": 3086,
+      "sha256_headless": "681494ace272dca27324aad454a52b9b2382908fbb769a47714f39933bf4dd4d",
+      "sha256_cli": "681494ace272dca27324aad454a52b9b2382908fbb769a47714f39933bf4dd4d",
+      "identical": true
+    },
+    {
+      "file": "formats-01-srt.srt",
+      "bytes": 2686,
+      "sha256_headless": "388b8a13ad768420c8274445b115faf5d08e70b8060c479cc335e4c8dcbb24e1",
+      "sha256_cli": "388b8a13ad768420c8274445b115faf5d08e70b8060c479cc335e4c8dcbb24e1",
+      "identical": true
+    },
+    {
+      "file": "short-drama-10.ass",
+      "bytes": 3993,
+      "sha256_headless": "c1708007ab50058a8d5e1cdb4ba745321cfe98da393430976d06092966498257",
+      "sha256_cli": "c1708007ab50058a8d5e1cdb4ba745321cfe98da393430976d06092966498257",
+      "identical": true
+    },
+    {
+      "file": "short-drama-09.ass",
+      "bytes": 3975,
+      "sha256_headless": "ca768c087fa07228bdd7175d214d3f358114fb6f4d4e49744d0b8e5eb609aa63",
+      "sha256_cli": "ca768c087fa07228bdd7175d214d3f358114fb6f4d4e49744d0b8e5eb609aa63",
+      "identical": true
+    },
+    {
+      "file": "short-drama-08.srt",
+      "bytes": 2682,
+      "sha256_headless": "2e746a739d36b265e5077b38cad67c755144ff2fad7c8b99b45c348a5dcb2b16",
+      "sha256_cli": "2e746a739d36b265e5077b38cad67c755144ff2fad7c8b99b45c348a5dcb2b16",
+      "identical": true
+    },
+    {
+      "file": "short-drama-07.srt",
+      "bytes": 2664,
+      "sha256_headless": "29f4f166a338ca42eeba1d355a9a9ee6f71225d837ccf4944ec3520b5cbf46ea",
+      "sha256_cli": "29f4f166a338ca42eeba1d355a9a9ee6f71225d837ccf4944ec3520b5cbf46ea",
+      "identical": true
+    },
+    {
+      "file": "short-drama-06.srt",
+      "bytes": 2670,
+      "sha256_headless": "3cb46ffc1fd3260aef4bef79e9e92f6333a6902760a55fa404cd265b84ccad78",
+      "sha256_cli": "3cb46ffc1fd3260aef4bef79e9e92f6333a6902760a55fa404cd265b84ccad78",
+      "identical": true
+    },
+    {
+      "file": "short-drama-05.srt",
+      "bytes": 2718,
+      "sha256_headless": "5316f12a27242989d2b22552ef8886c7d3dcf86032563627d7bf9651f43ad34f",
+      "sha256_cli": "5316f12a27242989d2b22552ef8886c7d3dcf86032563627d7bf9651f43ad34f",
+      "identical": true
+    },
+    {
+      "file": "short-drama-04.srt",
+      "bytes": 2661,
+      "sha256_headless": "fb9f231c97d6cb30a393d84eaddee7d4169577060d2a8817645eb1370150b4f6",
+      "sha256_cli": "fb9f231c97d6cb30a393d84eaddee7d4169577060d2a8817645eb1370150b4f6",
+      "identical": true
+    },
+    {
+      "file": "short-drama-03.srt",
+      "bytes": 2655,
+      "sha256_headless": "9c3d8e13fe2ddd7c1b2ff6b1c096eabbf240fd555f1ef70bddbdd705a88e8214",
+      "sha256_cli": "9c3d8e13fe2ddd7c1b2ff6b1c096eabbf240fd555f1ef70bddbdd705a88e8214",
+      "identical": true
+    },
+    {
+      "file": "short-drama-02.srt",
+      "bytes": 2679,
+      "sha256_headless": "540414ac04cdd531ab4a203fdcdf8c76fac0bbf74970ec3e407b2d33fd7fce32",
+      "sha256_cli": "540414ac04cdd531ab4a203fdcdf8c76fac0bbf74970ec3e407b2d33fd7fce32",
+      "identical": true
+    },
+    {
+      "file": "short-drama-01.srt",
+      "bytes": 2688,
+      "sha256_headless": "7e919ce6746096143b25e3a26b04a35c020e3b165011d3e578479824a0c6c6a1",
+      "sha256_cli": "7e919ce6746096143b25e3a26b04a35c020e3b165011d3e578479824a0c6c6a1",
+      "identical": true
+    },
+    {
+      "file": "translation-qa-08.lrc",
+      "bytes": 1968,
+      "sha256_headless": "8bd7c12071268175fc61054e35b31b0d6324a2c6051f0433e8d2fac2575cdad1",
+      "sha256_cli": "8bd7c12071268175fc61054e35b31b0d6324a2c6051f0433e8d2fac2575cdad1",
+      "identical": true
+    },
+    {
+      "file": "translation-qa-07.ass",
+      "bytes": 4296,
+      "sha256_headless": "6e26c1f17482d4d8eb2eca9307fb93705c063bc97ace567d60220440fad3d5ff",
+      "sha256_cli": "6e26c1f17482d4d8eb2eca9307fb93705c063bc97ace567d60220440fad3d5ff",
+      "identical": true
+    },
+    {
+      "file": "translation-qa-06.vtt",
+      "bytes": 2911,
+      "sha256_headless": "7938228673c856fda92b399dc3cdffc85d89b53e53180ab66cd7ed950b2df6ac",
+      "sha256_cli": "7938228673c856fda92b399dc3cdffc85d89b53e53180ab66cd7ed950b2df6ac",
+      "identical": true
+    },
+    {
+      "file": "translation-qa-05.vtt",
+      "bytes": 2908,
+      "sha256_headless": "2abaf893d33b7792cbcbe040d029ffaeeba5df94f838823ffb27a1a0edf45897",
+      "sha256_cli": "2abaf893d33b7792cbcbe040d029ffaeeba5df94f838823ffb27a1a0edf45897",
+      "identical": true
+    },
+    {
+      "file": "translation-qa-04.srt",
+      "bytes": 3044,
+      "sha256_headless": "ece12a36d71cc6d1961839ad4f372632dbc770bb32e09bd7a21c341df6b6b5c9",
+      "sha256_cli": "ece12a36d71cc6d1961839ad4f372632dbc770bb32e09bd7a21c341df6b6b5c9",
+      "identical": true
+    },
+    {
+      "file": "translation-qa-03.srt",
+      "bytes": 2999,
+      "sha256_headless": "6a346e2a409b698b1959414f1ead91f0ec1e2c871aaf63e37f6e669ffd9c28ba",
+      "sha256_cli": "6a346e2a409b698b1959414f1ead91f0ec1e2c871aaf63e37f6e669ffd9c28ba",
+      "identical": true
+    },
+    {
+      "file": "translation-qa-02.srt",
+      "bytes": 2999,
+      "sha256_headless": "a9801c92fe9d7c2962244fa9ee7624659be9d073715ba96838c5641a6108d0c5",
+      "sha256_cli": "a9801c92fe9d7c2962244fa9ee7624659be9d073715ba96838c5641a6108d0c5",
+      "identical": true
+    },
+    {
+      "file": "translation-qa-01.srt",
+      "bytes": 2999,
+      "sha256_headless": "200874990352d49b368539f09e5b6d38b4fab798013dac4921b4377d95b50c23",
+      "sha256_cli": "200874990352d49b368539f09e5b6d38b4fab798013dac4921b4377d95b50c23",
+      "identical": true
+    }
+  ]
+}

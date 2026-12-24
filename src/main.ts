@@ -43,6 +43,15 @@ import {
 } from "./file_list";
 import { bindHelpEvents, hideHelp, isHelpOpen, renderHelp, showHelp } from "./help";
 import { applyI18n, detectSystemLang, I18N, LANGS, setLang, t, type Lang } from "./i18n";
+import {
+  applyRulesToConfig,
+  buildExportPreset,
+  DEFAULT_CLEAN_RULES,
+  getPreset,
+  presetDescription,
+  presetName,
+  rulesDiff,
+} from "./presets";
 import { appendLogEntry, bindLogPanel, hydrateLogHistory, syncLogToggleIcon } from "./logs";
 import {
   applyPreviewModel,
@@ -167,6 +176,7 @@ function syncControls(): void {
   $id<HTMLInputElement>("chkRenderASS").checked = c.render_ass;
   $id<HTMLInputElement>("chkDiffOnly").checked = c.show_diff_only;
   $id<HTMLInputElement>("chkSyncScroll").checked = c.sync_scroll;
+  refreshPresetDesc();
   const fmtWrap = $id("flFmtFilters");
   fmtWrap.querySelectorAll<HTMLInputElement>("input[data-fmt]").forEach((box) => {
     const fmt = box.getAttribute("data-fmt")!;
@@ -177,6 +187,27 @@ function syncControls(): void {
 function updateLangButton(): void {
   const sel = $id<HTMLSelectElement>("selLang");
   if (sel) sel.value = I18N.lang;
+}
+
+// ============================== 场景预设 / 规则包 ==============================
+
+function refreshPresetDesc(): void {
+  const c = g.cfg;
+  if (!c) return;
+  const p = getPreset(c.active_preset);
+  const sel = document.getElementById("selPreset") as HTMLSelectElement | null;
+  if (sel) sel.value = p ? p.id : "";
+  const el = document.getElementById("presetDesc");
+  if (el) el.textContent = p ? `${presetName(p)}：${presetDescription(p)}` : t("preset.customDesc");
+}
+
+/** 手动改动任一清理规则后回到“自定义”（active_preset 清空）。 */
+function markCustomPreset(): void {
+  if (!g.cfg) return;
+  if (g.cfg.active_preset) {
+    g.cfg.active_preset = "";
+    refreshPresetDesc();
+  }
 }
 
 function setAdvCollapsed(collapsed: boolean, persist = true): void {
@@ -616,6 +647,7 @@ function bindSymbolPanel(): void {
   $id<HTMLInputElement>("chkRemoveSymbols").addEventListener("change", async (e) => {
     if (!g.cfg) return;
     g.cfg.symbols_enabled = (e.target as HTMLInputElement).checked;
+    markCustomPreset();
     const stateTxt = g.cfg.symbols_enabled ? t("sym.stateOn") : t("sym.stateOff");
     await jsLog("INFO", t("sym.enabledLog", { state: g.cfg.symbols_enabled ? t("common.on") : t("common.off") }));
     showToast(t("sym.enabledToast", { state: stateTxt }));
@@ -625,8 +657,111 @@ function bindSymbolPanel(): void {
   $id<HTMLInputElement>("chkAppendSpaces").addEventListener("change", async (e) => {
     if (!g.cfg) return;
     g.cfg.append_spaces = (e.target as HTMLInputElement).checked;
+    markCustomPreset();
     await jsLog("INFO", t("log.appendSpacesLog", { state: g.cfg.append_spaces ? t("common.on") : t("common.off") }));
     void saveConfig(true);
+  });
+}
+
+// ============================== 场景预设 / 规则包 UI 绑定 ==============================
+
+function bindPresetUi(): void {
+  $id<HTMLSelectElement>("selPreset").addEventListener("change", (e) => {
+    if (!g.cfg) return;
+    const id = (e.target as HTMLSelectElement).value;
+    if (!id) {
+      g.cfg.active_preset = "";
+      refreshPresetDesc();
+      void saveConfig(true);
+      return;
+    }
+    const p = getPreset(id);
+    if (!p) return;
+    applyRulesToConfig(g.cfg, p.rules);
+    g.cfg.active_preset = p.id;
+    syncControls();
+    refreshPresetDesc();
+    showToast(t("preset.appliedToast", { name: presetName(p) }));
+    void saveConfig(true);
+  });
+  $id("btnPresetPanel").addEventListener("click", () => {
+    const panel = $id("presetPanel");
+    panel.style.display = panel.style.display === "none" ? "" : "none";
+    refreshPresetDesc();
+  });
+  $id("btnPresetRestore").addEventListener("click", () => {
+    if (!g.cfg) return;
+    applyRulesToConfig(g.cfg, DEFAULT_CLEAN_RULES);
+    g.cfg.active_preset = "";
+    syncControls();
+    refreshPresetDesc();
+    showToast(t("preset.restoredToast"));
+    void saveConfig(true);
+  });
+  $id("btnPresetDiff").addEventListener("click", () => {
+    if (!g.cfg) return;
+    const p = getPreset(g.cfg.active_preset);
+    const base = p ? p.rules : DEFAULT_CLEAN_RULES;
+    const rows = rulesDiff(base, g.cfg);
+    $id("presetDiffOut").textContent = rows.length
+      ? rows.map((r) => `${r.field}: ${r.preset} → ${r.current}`).join("; ")
+      : t("preset.noDiff");
+  });
+  $id("btnPresetValidate").addEventListener("click", () => {
+    void (async () => {
+      try {
+        const picked = await openDialog({ multiple: false, filters: [{ name: t("preset.validate"), extensions: ["json"] }] });
+        if (!picked || Array.isArray(picked)) return;
+        const res = await api.presetValidateFile(picked);
+        if (res.ok && res.preset) {
+          showToast(t("preset.validateOk", { name: presetName(res.preset), version: res.preset.version }));
+        } else {
+          const e = res.error;
+          showToast(t("preset.validateFail", { msg: e ? `${e.field}: ${e.message}` : "unknown" }));
+        }
+      } catch (e) {
+        showToast(t("preset.validateFail", { msg: errMessage(e) }));
+      }
+    })();
+  });
+  $id("btnPresetImport").addEventListener("click", () => {
+    void (async () => {
+      try {
+        const picked = await openDialog({ multiple: false, filters: [{ name: t("preset.import"), extensions: ["json"] }] });
+        if (!picked || Array.isArray(picked) || !g.cfg) return;
+        const res = await api.presetValidateFile(picked);
+        if (!res.ok || !res.preset) {
+          const e = res.error;
+          showToast(t("preset.importFail", { msg: e ? `${e.field}: ${e.message}` : "unknown" }));
+          return;
+        }
+        applyRulesToConfig(g.cfg, res.preset.rules);
+        g.cfg.active_preset = getPreset(res.preset.id) ? res.preset.id : "";
+        syncControls();
+        refreshPresetDesc();
+        showToast(t("preset.importedToast", { name: presetName(res.preset) }));
+        void saveConfig(true);
+      } catch (e) {
+        showToast(t("preset.importFail", { msg: errMessage(e) }));
+      }
+    })();
+  });
+  $id("btnPresetExport").addEventListener("click", () => {
+    void (async () => {
+      try {
+        if (!g.cfg) return;
+        const path = await saveDialog({
+          defaultPath: `custom_${stampNow()}.srtpreset.json`,
+          filters: [{ name: t("preset.export"), extensions: ["json"] }],
+        });
+        if (!path) return;
+        const preset = buildExportPreset(g.cfg);
+        await api.presetSaveFile(path, JSON.stringify(preset, null, 2));
+        showToast(t("preset.exportedToast"));
+      } catch (e) {
+        showToast(t("preset.exportFail", { msg: errMessage(e) }));
+      }
+    })();
   });
 }
 
@@ -1601,6 +1736,7 @@ function bindTopbarAndSettings(): void {
     $id<HTMLInputElement>(id).addEventListener("change", (e) => {
       if (!g.cfg) return;
       (g.cfg as unknown as Record<string, unknown>)[key as string] = (e.target as HTMLInputElement).checked;
+      if (key !== "ui_scale" && (key as string) !== "lang") markCustomPreset();
       void saveConfig(true);
     });
   };
@@ -1614,6 +1750,7 @@ function bindTopbarAndSettings(): void {
   $id<HTMLSelectElement>("selKeepRepeats").addEventListener("change", (e) => {
     if (!g.cfg) return;
     g.cfg.keep_repeats = parseInt((e.target as HTMLSelectElement).value, 10) || 0;
+    markCustomPreset();
     void saveConfig(true);
   });
   $id<HTMLSelectElement>("selFontSize").addEventListener("change", (e) => {
@@ -1629,6 +1766,7 @@ function bindTopbarAndSettings(): void {
   $id<HTMLSelectElement>("selTargetEnc").addEventListener("change", (e) => {
     if (!g.cfg) return;
     g.cfg.target_encoding = (e.target as HTMLSelectElement).value;
+    markCustomPreset();
     void saveConfig(true);
   });
   $id<HTMLInputElement>("numConcurrency").addEventListener("change", (e) => {
@@ -1703,6 +1841,7 @@ async function init(): Promise<void> {
   bindFileListKeyboard();
   bindPreviewEvents();
   bindTopbarAndSettings();
+  bindPresetUi();
   bindSymbolPanel();
   setupSplitters();
   setupGlobalShortcuts();

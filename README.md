@@ -23,9 +23,9 @@ Supported platforms: Windows and Linux editions built from the same source at th
 
 *Figure 4: Built-in Help Center — dual views (Normal / Detailed) with full-text search, explaining rules, buttons, and options item by item.*
 
-- Version: `0.11.0`
+- Version: `0.12.0`
 - License: MIT (see `LICENSE`)
-- Public release tag: `v0.11.0`
+- Public release tag: `v0.12.0`
 - Supported platforms: Windows / Linux
 - Changelog: [CHANGELOG.md](CHANGELOG.md)
 - GitHub Homepage: https://github.com/liyonghe-liyonghe/YongHe-SRT-DoubleKiller
@@ -41,14 +41,15 @@ Supported platforms: Windows and Linux editions built from the same source at th
 - **Large lists and live refresh**: virtual scrolling handles thousands of files smoothly; directory changes trigger a debounced (500 ms) auto-refresh via the notify watcher, with a low-frequency polling fallback where unsupported.
 - **Three UI modes and two themes**: Simple / Normal / Advanced progressive disclosure; dark is the default theme with an additional light (warm cream) eye-care theme; UI font size is adjustable from 100% to 200%.
 - **Multilingual interface**: 15 interface languages: Simplified Chinese (简体中文), Traditional Chinese (Hong Kong) (繁體中文（香港）), Traditional Chinese (Taiwan) (繁體中文（台灣）), English, French (Français), Spanish (Español), Portuguese (Português), Russian (Русский), Greek (Ελληνικά), German (Deutsch), Italian (Italiano), Japanese (日本語), Korean (한국어), Arabic (العربية), and Thai (ไทย); the UI and built-in Help are both provided in all 15 languages, with missing entries resolved through the fallback chain. The interface language can be switched at any time; the language of subtitle body text is determined by the source material — the program does not translate it.
+- **Scene presets & rule packs**: four built-in scene presets (`safe-clean` / `asr-repeat` / `bilingual-merge` / `short-drama`, schema v1 `*.srtpreset.json`) selectable from the top toolbar; the Rule packs panel imports local presets, exports current rules as a preset, validates presets, restores default rules, and shows the diff against current rules; the CLI offers `--preset` and `srtkiller presets list|show|validate`; presets are imported from local files only — no network downloads (see `docs/presets.md`).
 - **Parallel processing and local-only operation**: the Rust backend analyzes files in parallel with rayon; everything runs locally and nothing is uploaded.
 - **Portable and configurable**: configuration, logs, and backups are local JSON / text files; configuration supports save, export, import, automatic backup restore (last 5 kept), and subtitle backup cleanup.
 
 ## Running
 
-Option 1 (Windows): download `YongHe-SRT-DoubleKiller_0.11.0_x64-setup.exe` (installer) or `yonghe-srt-doublekiller.exe` (portable) from the Release attachments and install or run it directly (the portable executable needs no installation).
+Option 1 (Windows): download `YongHe-SRT-DoubleKiller_0.12.0_x64-setup.exe` (installer) or `yonghe-srt-doublekiller.exe` (portable) from the Release attachments and install or run it directly (the portable executable needs no installation).
 
-Option 2 (Linux): download `YongHe-SRT-DoubleKiller_0.11.0_amd64.deb` or `YongHe-SRT-DoubleKiller_0.11.0_amd64.AppImage` from the Release attachments. Install the `.deb` with `sudo apt install ./YongHe-SRT-DoubleKiller_0.11.0_amd64.deb`, or make the `.AppImage` executable and run it directly (`chmod +x YongHe-SRT-DoubleKiller_0.11.0_amd64.AppImage && ./YongHe-SRT-DoubleKiller_0.11.0_amd64.AppImage`). The Linux build shares the same source and version number as the Windows build.
+Option 2 (Linux): download `YongHe-SRT-DoubleKiller_0.12.0_amd64.deb` or `YongHe-SRT-DoubleKiller_0.12.0_amd64.AppImage` from the Release attachments. Install the `.deb` with `sudo apt install ./YongHe-SRT-DoubleKiller_0.12.0_amd64.deb`, or make the `.AppImage` executable and run it directly (`chmod +x YongHe-SRT-DoubleKiller_0.12.0_amd64.AppImage && ./YongHe-SRT-DoubleKiller_0.12.0_amd64.AppImage`). The Linux build shares the same source and version number as the Windows build.
 
 Option 3: build from source and run (see the next section).
 

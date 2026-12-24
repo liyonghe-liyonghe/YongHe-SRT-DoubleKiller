@@ -5,6 +5,7 @@
 //!   srtkiller presets list|show|validate
 //!
 //! 退出码契约：0 正常/无待改；1 --check 发现需清理内容；2 用法/配置/预设错误；3 I/O 或部分文件失败；4 守护致命错误。
+mod presets;
 mod watch;
 
 use srtkiller_core::encoding::decode_with_detection;
@@ -48,14 +49,14 @@ pub struct Options {
     pub report_format: String,
     pub json: bool,
     pub quiet: bool,
-    pub recursive: bool,
+    pub recursive: Option<bool>,
     pub keep_repeats: Option<i64>,
-    pub char_repeat: bool,
-    pub time_overlap: bool,
-    pub consecutive: bool,
-    pub exact: bool,
-    pub symbols_enabled: bool,
-    pub append_spaces: bool,
+    pub char_repeat: Option<bool>,
+    pub time_overlap: Option<bool>,
+    pub consecutive: Option<bool>,
+    pub exact: Option<bool>,
+    pub symbols_enabled: Option<bool>,
+    pub append_spaces: Option<bool>,
     pub debounce_ms: u64,
     pub once: bool,
     pub log_file: Option<String>,
@@ -79,14 +80,14 @@ impl Default for Options {
             report_format: "json".into(),
             json: false,
             quiet: false,
-            recursive: true,
+            recursive: None,
             keep_repeats: None,
-            char_repeat: true,
-            time_overlap: true,
-            consecutive: true,
-            exact: true,
-            symbols_enabled: true,
-            append_spaces: true,
+            char_repeat: None,
+            time_overlap: None,
+            consecutive: None,
+            exact: None,
+            symbols_enabled: None,
+            append_spaces: None,
             debounce_ms: 500,
             once: false,
             log_file: None,
@@ -99,7 +100,7 @@ impl Default for Options {
 fn usage_text(cmd: Option<Cmd>) -> &'static str {
     match cmd {
         None => {
-            "用法:\n  srtkiller scan <输入...> [--recursive|--no-recursive] [--preset default] [--json] [规则参数]\n  srtkiller clean <输入...> --out <copy|overwrite|out-dir> [--out-dir <目录>] [--dry-run] [--check] [--report <路径>] [--report-format json|csv] [--json] [--quiet] [选项]\n  srtkiller watch <目录...> --out <copy|out-dir> [--out-dir <目录>] [--debounce-ms 500] [--once] [--log-file <jsonl>] [选项]\n  srtkiller presets list|show <名称>|validate <文件>\n选项:\n  --preset <名称|文件>     阶段二仅支持 default（预设包在 v0.12.0 提供）\n  --symbols <文件>         按行读取要删除的特定字符/串（UTF-8/自动识别编码）\n  --encoding <auto|keep|utf-8|utf-8-bom>  输出编码策略（默认 auto 与 GUI 默认一致：UTF-8 无 BOM）\n  --jobs <N>               并行处理的文件数（默认 1）\n  --keep-repeats <0..10>   行内连续重复保留份数（默认 2）\n  --no-char-repeat / --no-time-overlap / --no-consecutive / --no-exact / --no-symbols / --no-append-spaces / --no-recursive\n  -h, --help；-V, --version\n退出码: 0 正常/无待改；1 --check 发现需清理；2 用法/配置/预设错误；3 I/O 或部分失败；4 守护致命错误"
+            "用法:\n  srtkiller scan <输入...> [--recursive|--no-recursive] [--preset default] [--json] [规则参数]\n  srtkiller clean <输入...> --out <copy|overwrite|out-dir> [--out-dir <目录>] [--dry-run] [--check] [--report <路径>] [--report-format json|csv] [--json] [--quiet] [选项]\n  srtkiller watch <目录...> --out <copy|out-dir> [--out-dir <目录>] [--debounce-ms 500] [--once] [--log-file <jsonl>] [选项]\n  srtkiller presets list|show <名称>|validate <文件>\n选项:\n  --preset <名称|文件>     内置场景预设（default / safe-clean / asr-repeat / bilingual-merge / short-drama）或 *.srtpreset.json 文件\n  --symbols <文件>         按行读取要删除的特定字符/串（UTF-8/自动识别编码）\n  --encoding <auto|keep|utf-8|utf-8-bom>  输出编码策略（默认 auto 与 GUI 默认一致：UTF-8 无 BOM）\n  --jobs <N>               并行处理的文件数（默认 1）\n  --keep-repeats <0..10>   行内连续重复保留份数（默认 2）\n  --no-char-repeat / --no-time-overlap / --no-consecutive / --no-exact / --no-symbols / --no-append-spaces / --no-recursive\n  -h, --help；-V, --version\n退出码: 0 正常/无待改；1 --check 发现需清理；2 用法/配置/预设错误；3 I/O 或部分失败；4 守护致命错误"
         }
         Some(Cmd::Scan) => "用法: srtkiller scan <输入文件或目录...> [--recursive|--no-recursive] [--preset default] [--json] [规则参数]",
         Some(Cmd::Clean) => "用法: srtkiller clean <输入文件或目录...> --out <copy|overwrite|out-dir> [--out-dir <目录>] [--preset default] [--symbols <文件>] [--encoding <auto|keep|utf-8|utf-8-bom>] [--jobs <N>] [--dry-run] [--check] [--report <路径>] [--report-format json|csv] [--json] [--quiet] [规则参数]",
@@ -138,14 +139,14 @@ fn parse_args(args: &[String], cmd: Cmd) -> Result<Options, String> {
             "--dry-run" => o.dry_run = true,
             "--check" => o.check = true,
             "--once" => o.once = true,
-            "--recursive" => o.recursive = true,
-            "--no-recursive" => o.recursive = false,
-            "--no-char-repeat" => o.char_repeat = false,
-            "--no-time-overlap" => o.time_overlap = false,
-            "--no-consecutive" => o.consecutive = false,
-            "--no-exact" => o.exact = false,
-            "--no-symbols" => o.symbols_enabled = false,
-            "--no-append-spaces" => o.append_spaces = false,
+            "--recursive" => o.recursive = Some(true),
+            "--no-recursive" => o.recursive = Some(false),
+            "--no-char-repeat" => o.char_repeat = Some(false),
+            "--no-time-overlap" => o.time_overlap = Some(false),
+            "--no-consecutive" => o.consecutive = Some(false),
+            "--no-exact" => o.exact = Some(false),
+            "--no-symbols" => o.symbols_enabled = Some(false),
+            "--no-append-spaces" => o.append_spaces = Some(false),
             "--out" => o.out = Some(next_val(&norm, &mut i, "--out")?),
             "--out-dir" => o.out_dir = Some(next_val(&norm, &mut i, "--out-dir")?),
             "--preset" => o.preset = Some(next_val(&norm, &mut i, "--preset")?),
@@ -229,22 +230,41 @@ fn load_symbols(path: &str) -> Result<Vec<String>, String> {
 }
 
 fn build_rules(o: &Options) -> Result<CleanRules, String> {
-    if let Some(p) = &o.preset {
-        if p != "default" {
-            return Err(format!(
-                "--preset {} 不可用：预设包（*.srtpreset.json）在 v0.12.0（阶段三）提供，本版仅支持 --preset default",
-                p
-            ));
-        }
+    let mut r = match &o.preset {
+        Some(p) if p != "default" => match presets::resolve_preset(p, VERSION) {
+            Ok(preset) => {
+                let rules = preset.normalized_rules();
+                rules
+                    .validate()
+                    .map_err(|e| format!("预设 {} 校验失败: {}", preset.id, e))?;
+                rules
+            }
+            Err(e) => return Err(format!("预设错误 {}", e)),
+        },
+        _ => CleanRules::default(),
+    };
+    // 显式命令行参数覆盖预设/默认值（未提及的字段沿用预设或默认）
+    if let Some(v) = o.exact {
+        r.exact = v;
     }
-    let mut r = CleanRules::default();
-    r.exact = o.exact;
-    r.time_overlap = o.time_overlap;
-    r.consecutive = o.consecutive;
-    r.char_repeat = o.char_repeat;
-    r.symbols_enabled = o.symbols_enabled;
-    r.append_spaces = o.append_spaces;
-    r.recursive = o.recursive;
+    if let Some(v) = o.time_overlap {
+        r.time_overlap = v;
+    }
+    if let Some(v) = o.consecutive {
+        r.consecutive = v;
+    }
+    if let Some(v) = o.char_repeat {
+        r.char_repeat = v;
+    }
+    if let Some(v) = o.symbols_enabled {
+        r.symbols_enabled = v;
+    }
+    if let Some(v) = o.append_spaces {
+        r.append_spaces = v;
+    }
+    if let Some(v) = o.recursive {
+        r.recursive = v;
+    }
     if let Some(k) = o.keep_repeats {
         r.keep_repeats = k;
     }
@@ -713,33 +733,80 @@ fn cmd_watch(o: &Options) -> i32 {
 
 // ---------------------------------------------------------------- presets
 
+fn builtin_list() -> Vec<String> {
+    let mut ids = vec!["default".to_string()];
+    ids.extend(presets::BUILTIN_IDS.iter().map(|s| s.to_string()));
+    ids
+}
+
 fn cmd_presets(o: &Options) -> i32 {
     let sub = o.positional.first().map(|s| s.as_str()).unwrap_or("");
-    if o.json && sub == "list" && o.positional.len() == 1 {
-        println!("{}", serde_json::json!({ "presets": ["default"] }));
-        return EXIT_OK;
-    }
     match sub {
         "list" => {
             if o.positional.len() != 1 {
                 eprintln!("{}", usage_text(Some(Cmd::Presets)));
                 return EXIT_USAGE;
             }
-            println!("default");
+            let ids = builtin_list();
+            if o.json {
+                println!("{}", serde_json::json!({ "presets": ids }));
+            } else {
+                for id in ids {
+                    println!("{}", id);
+                }
+            }
             EXIT_OK
         }
         "show" => {
-            let name = o.positional.get(1).map(|s| s.as_str()).unwrap_or("");
-            if name != "default" {
-                eprintln!("未知预设: {}（本版仅内置 default；预设包在 v0.12.0 提供）", name);
+            let spec = o.positional.get(1).map(|s| s.as_str()).unwrap_or("");
+            if spec.is_empty() {
+                eprintln!("{}", usage_text(Some(Cmd::Presets)));
                 return EXIT_USAGE;
             }
-            println!("{}", serde_json::to_string_pretty(&CleanRules::default()).unwrap());
-            EXIT_OK
+            match presets::show_preset(spec, VERSION) {
+                Ok(text) => {
+                    println!("{}", text);
+                    EXIT_OK
+                }
+                Err(e) => {
+                    eprintln!("预设错误 {}", e);
+                    EXIT_USAGE
+                }
+            }
         }
         "validate" => {
-            eprintln!("presets validate 在 v0.12.0（阶段三）提供；本版仅支持内置 default");
-            EXIT_USAGE
+            let file = match o.positional.get(1) {
+                Some(f) => f.as_str(),
+                None => {
+                    eprintln!("{}", usage_text(Some(Cmd::Presets)));
+                    return EXIT_USAGE;
+                }
+            };
+            let bytes = match fs::read(file) {
+                Ok(b) => b,
+                Err(e) => {
+                    eprintln!("[<file>] 读取预设文件失败 {}: {}", file, e);
+                    return EXIT_USAGE;
+                }
+            };
+            match srtkiller_core::preset::parse_preset_bytes(&bytes, VERSION) {
+                Ok(p) => {
+                    if o.json {
+                        println!("{}", serde_json::json!({
+                            "valid": true, "id": p.id, "version": p.version,
+                            "minAppVersion": p.min_app_version, "rules": p.rules
+                        }));
+                    } else {
+                        println!("VALID: id={} version={} minAppVersion={} rules.keep_repeats={}",
+                            p.id, p.version, p.min_app_version, p.rules.keep_repeats);
+                    }
+                    EXIT_OK
+                }
+                Err(e) => {
+                    eprintln!("预设校验失败 {}", e);
+                    EXIT_USAGE
+                }
+            }
         }
         _ => {
             eprintln!("{}", usage_text(Some(Cmd::Presets)));

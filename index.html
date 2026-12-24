@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>泳和字幕内容重复清理（YongHe-SRT-DoubleKiller） v0.11.0</title>
+    <title>泳和字幕内容重复清理（YongHe-SRT-DoubleKiller） v0.12.0</title>
   </head>
   <body>
     <!-- TOP TOOLBAR -->
@@ -29,6 +29,17 @@
           <option value="2">200%</option>
         </select>
       </label>
+      <label class="top-font" id="presetBar" data-i18n-title="preset.select.title" title="选择内置场景预设；应用后手动改动任一清理规则会回到自定义">
+        <span data-i18n="preset.select">场景预设</span>
+        <select id="selPreset">
+          <option value="" data-i18n="preset.custom">自定义</option>
+          <option value="safe-clean">safe-clean</option>
+          <option value="asr-repeat">asr-repeat</option>
+          <option value="bilingual-merge">bilingual-merge</option>
+          <option value="short-drama">short-drama</option>
+        </select>
+      </label>
+      <button id="btnPresetPanel" data-i18n="preset.panel" data-i18n-title="preset.panel.title" title="展开/收起规则包管理面板（导入/导出/校验/恢复默认/查看与当前差异）">规则包</button>
       <button id="btnHelp" class="top-help" data-i18n="action.help" data-i18n-title="action.help.title" title="查看帮助说明">帮助</button>
       <select id="selLang" data-i18n-title="lang.btn.title" title="切换界面语言">
         <option value="zh-CN">简体中文</option>
@@ -106,6 +117,17 @@
             <button id="btnRestoreConfig" data-i18n="adv.restoreConfig" data-i18n-title="set.restoreConfig.title" title="从自动备份恢复上一版配置（每次保存前自动备份，保留最近5份）">恢复配置</button>
           </span>
       </span>
+    </div>
+
+    <!-- RULE PACK / PRESET MANAGEMENT PANEL (inline, visible in all modes, no modal layer) -->
+    <div id="presetPanel" style="display: none">
+      <span id="presetDesc" class="preset-desc"></span>
+      <button id="btnPresetImport" data-i18n="preset.import">导入预设</button>
+      <button id="btnPresetExport" data-i18n="preset.export">导出当前为预设</button>
+      <button id="btnPresetValidate" data-i18n="preset.validate">校验预设</button>
+      <button id="btnPresetRestore" data-i18n="preset.restore">恢复默认规则</button>
+      <button id="btnPresetDiff" data-i18n="preset.diff">与当前差异</button>
+      <span id="presetDiffOut" class="preset-desc"></span>
     </div>
 
     <!-- MAIN BODY -->

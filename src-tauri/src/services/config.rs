@@ -39,6 +39,8 @@ pub struct Config {
     /// 清理规则：CleanRules 单源定义（srtkiller-core），serde flatten 后 JSON 字段名与 2.0.0 完全一致。
     #[serde(flatten)]
     pub rules: CleanRules,
+    /// 当前启用的场景预设 id（空字符串 = 自定义/未套用预设；旧配置缺省迁移为 ""）。
+    pub active_preset: String,
     // ---- 界面参数（UiConfig 语义；为保持前端 API 与配置导入导出兼容，仍平铺在 Config 上）----
     pub analysis_concurrency: i64,
     pub analyze_limit: i64,
@@ -72,6 +74,7 @@ impl Default for Config {
         Self {
             schema_version: SCHEMA_VERSION.to_string(),
             rules: CleanRules::default(),
+            active_preset: String::new(),
             analysis_concurrency: 3,
             analyze_limit: 0,
             diff_strategy: "char".to_string(),
@@ -129,6 +132,19 @@ impl Config {
             self.schema_version = SCHEMA_VERSION.to_string();
         }
         repairs.extend(self.rules.normalize());
+        // active_preset：空字符串 = 自定义；非空须为安全 id（小写字母/数字/连字符/下划线，长度 ≤ 64）
+        {
+            let trimmed = self.active_preset.trim().to_string();
+            let valid = trimmed.is_empty()
+                || (trimmed.chars().count() <= 64
+                    && trimmed.chars().all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == '-' || c == '_'));
+            if !valid {
+                repairs.push("active_preset(invalid)".into());
+                self.active_preset = String::new();
+            } else {
+                self.active_preset = trimmed;
+            }
+        }
         let fix_num = |name: &str, v: &mut f64, min: f64, max: f64, repairs: &mut Vec<String>| {
             if !v.is_finite() || *v < min {
                 repairs.push(format!("{}(below_min)", name));
@@ -442,6 +458,9 @@ fn apply_value(cfg: &mut Config, val: &Value) {
     if let Some(v) = get(&["target_encoding", "targetEncoding"]).and_then(|v| v.as_str()) {
         cfg.target_encoding = v.to_string();
     }
+    if let Some(v) = get(&["active_preset", "activePreset"]).and_then(|v| v.as_str()) {
+        cfg.active_preset = v.to_string();
+    }
     set_i64!(analysis_concurrency, &["analysis_concurrency", "analysisConcurrency"]);
     set_i64!(analyze_limit, &["analyze_limit", "analyzeLimit"]);
     if let Some(v) = get(&["diff_strategy", "diffStrategy"]).and_then(|v| v.as_str()) {
@@ -630,6 +649,21 @@ mod tests {
         assert_eq!(cfg2.schema_version, "3.0.0");
         assert!(repairs2.is_empty(), "{:?}", repairs2);
         assert_eq!(cfg2.clean_rules(), cfg.rules);
+        // 旧配置缺 active_preset → 迁移为 ""（自定义）；写入合法 id 后可往返
+        assert_eq!(cfg.active_preset, "");
+        let mut c3 = cfg2.clone();
+        c3.active_preset = "asr-repeat".into();
+        ConfigService::save(&dir, &c3).unwrap();
+        let (cfg3, _) = ConfigService::load(&dir);
+        assert_eq!(cfg3.active_preset, "asr-repeat");
+        // 非法 active_preset 被修复为空
+        let mut c4 = cfg3.clone();
+        c4.active_preset = "../bad path".into();
+        let rep = c4.normalize();
+        assert!(rep.iter().any(|r| r.contains("active_preset")));
+        assert_eq!(c4.active_preset, "");
+        // 旧版 2.0.0 缺 active_preset 时同样无损迁移为 ""
+        assert_eq!(cfg2.active_preset, "");
         let _ = fs::remove_dir_all(&dir);
     }
 }

@@ -120,6 +120,8 @@ pub fn run() {
             commands::reveal_in_folder,
             commands::app_info,
             commands::selftest_run,
+            commands::preset_validate_file,
+            commands::preset_save_file,
             commands::js_log,
         ])
         .run(tauri::generate_context!())

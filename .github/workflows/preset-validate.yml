@@ -1,0 +1,46 @@
+name: preset-validate
+
+# 社区预设校验 CI 示例（阶段三）：PR 修改 presets/**/*.srtpreset.json 时逐个用 srtkiller presets validate 校验。
+# 校验项：schema 字段与未知字段、id/版本/边界、rules 白名单、minAppVersion 门槛。
+on:
+  pull_request:
+    paths:
+      - "presets/**/*.srtpreset.json"
+      - "schema/srtpreset.schema.json"
+      - "crates/srtkiller-core/src/preset.rs"
+      - "crates/srtkiller-cli/src/presets.rs"
+  workflow_dispatch:
+
+jobs:
+  validate-presets:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Build srtkiller
+        run: cargo build -p srtkiller-cli --bin srtkiller --release
+      - name: Validate changed presets
+        shell: bash
+        run: |
+          set -euo pipefail
+          files=""
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            files=$(git diff --name-only "${{ github.event.pull_request.base.sha }}...HEAD" -- 'presets/*.srtpreset.json' 'presets/**/*.srtpreset.json' || true)
+          fi
+          if [ -z "$files" ]; then
+            files=$(find presets -name '*.srtpreset.json' -not -path 'presets/community/example.srtpreset.json' | sort)
+          else
+            files=$(printf '%s\n' "$files" | grep -v '^presets/community/example.srtpreset.json$' || true)
+          fi
+          if [ -z "$files" ]; then
+            echo "no preset files to validate"
+            exit 0
+          fi
+          for f in $files; do
+            echo "validate: $f"
+            ./target/release/srtkiller presets validate "$f"
+          done
+      - name: Validate community example
+        run: ./target/release/srtkiller presets validate presets/community/example.srtpreset.json

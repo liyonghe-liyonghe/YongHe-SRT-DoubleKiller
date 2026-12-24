@@ -1,0 +1,106 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/srtkiller/srtpreset.schema.json",
+  "title": "YongHe-SRT-DoubleKiller 场景预设（srtpreset.json）schema v1",
+  "description": "规则包/场景预设格式：只映射清理规则 CleanRules 字段，不含任何界面参数或分析并发参数。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "name",
+    "description",
+    "version",
+    "author",
+    "license",
+    "minAppVersion",
+    "tags",
+    "rules"
+  ],
+  "properties": {
+    "$schema": {
+      "type": "string",
+      "description": "本 schema 引用路径（可选）"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+      "description": "预设唯一标识（小写连字符）"
+    },
+    "name": {
+      "$ref": "#/$defs/localizedText",
+      "description": "预设名称（中英双语）"
+    },
+    "description": {
+      "$ref": "#/$defs/localizedText",
+      "description": "预设适用/不适用场景与效果说明（中英双语）"
+    },
+    "version": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+(-[0-9A-Za-z.-]+)?(\\+[0-9A-Za-z.-]+)?$",
+      "description": "预设语义化版本"
+    },
+    "author": {
+      "type": "string",
+      "minLength": 1
+    },
+    "license": {
+      "type": "string",
+      "minLength": 1
+    },
+    "minAppVersion": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+(-[0-9A-Za-z.-]+)?(\\+[0-9A-Za-z.-]+)?$",
+      "description": "允许加载的最低应用版本；高于当前应用版本时拒绝加载"
+    },
+    "tags": {
+      "type": "array",
+      "items": { "type": "string", "minLength": 1 },
+      "description": "检索标签"
+    },
+    "rules": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "清理规则（CleanRules 单源字段，与 GUI 配置口径一致）",
+      "properties": {
+        "exact": { "type": "boolean" },
+        "time_overlap": { "type": "boolean" },
+        "consecutive": { "type": "boolean" },
+        "char_repeat": { "type": "boolean" },
+        "symbols_enabled": { "type": "boolean" },
+        "symbols": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "append_spaces": { "type": "boolean" },
+        "keep_repeats": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 10,
+          "description": "行内连续重复片段保留份数（0=不压缩；上限与 Config::normalize 同源）"
+        },
+        "keep_bom": { "type": "boolean" },
+        "force_utf8_no_bom": { "type": "boolean" },
+        "target_encoding": {
+          "type": "string",
+          "enum": ["", "utf8nobom", "utf8bom"]
+        },
+        "recursive": { "type": "boolean" }
+      }
+    },
+    "notes": {
+      "type": "string",
+      "description": "可选备注（作者说明、参数定型依据等）"
+    }
+  },
+  "$defs": {
+    "localizedText": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["zh", "en"],
+      "properties": {
+        "zh": { "type": "string", "minLength": 1 },
+        "en": { "type": "string", "minLength": 1 }
+      }
+    }
+  }
+}

@@ -165,8 +165,8 @@ fn usage_and_io_exit_codes() {
     // out-dir 缺 --out-dir → 2
     let o = run(&["clean", f.to_str().unwrap(), "--out", "out-dir"]);
     assert_eq!(code(&o), 2);
-    // 预设非 default → 2（阶段三提供预设包）
-    let o = run(&["clean", f.to_str().unwrap(), "--out", "copy", "--preset", "asr-repeat"]);
+    // 预设 ID 不存在 → 2
+    let o = run(&["clean", f.to_str().unwrap(), "--out", "copy", "--preset", "no-such-preset"]);
     assert_eq!(code(&o), 2);
     // 输入不存在 → 3（I/O）
     let missing = dir.join("missing.srt");
@@ -186,10 +186,87 @@ fn usage_and_io_exit_codes() {
     // 缺失输入参数 → 2
     let o = run(&["scan"]);
     assert_eq!(code(&o), 2);
-    // presets list 内置 default
+    // presets list 内置 default + 4 个场景预设
     let o = run(&["presets", "list"]);
     assert_eq!(code(&o), 0);
-    assert_eq!(String::from_utf8_lossy(&o.stdout).trim(), "default");
+    let listed: Vec<String> = String::from_utf8_lossy(&o.stdout).lines().map(|s| s.trim().to_string()).filter(|s| !s.is_empty()).collect();
+    for id in ["default", "safe-clean", "asr-repeat", "bilingual-merge", "short-drama"] {
+        assert!(listed.contains(&id.to_string()), "缺失预设 {}，实际 {:?}", id, listed);
+    }
+    let _ = fs::remove_dir_all(&dir);
+}
+
+#[test]
+fn preset_commands_and_clean_with_preset() {
+    let repo_root = Path::new(env!("CARGO_MANIFEST_DIR")).parent().unwrap().parent().unwrap();
+    let preset_dir = repo_root.join("presets");
+    let dir = tmp_dir("presets");
+    let f = dir.join("a.srt");
+    write_file(&f, DIRTY_SRT);
+
+    // presets list --json
+    let o = run(&["presets", "list", "--json"]);
+    assert_eq!(code(&o), 0);
+    let doc: serde_json::Value = serde_json::from_slice(&o.stdout).unwrap();
+    assert_eq!(doc["presets"].as_array().unwrap().len(), 5);
+
+    // presets show 内置
+    let o = run(&["presets", "show", "asr-repeat"]);
+    assert_eq!(code(&o), 0);
+    let p: serde_json::Value = serde_json::from_slice(&o.stdout).unwrap();
+    assert_eq!(p["id"], "asr-repeat");
+    assert_eq!(p["rules"]["time_overlap"], false);
+    assert_eq!(p["rules"]["keep_repeats"], 2);
+
+    // 四个内置预设文件 validate 全部通过
+    for id in ["safe-clean", "asr-repeat", "bilingual-merge", "short-drama"] {
+        let path = preset_dir.join(format!("{}.srtpreset.json", id));
+        let o = run(&["presets", "validate", path.to_str().unwrap()]);
+        assert_eq!(code(&o), 0, "id={} stderr={}", id, String::from_utf8_lossy(&o.stderr));
+        assert!(String::from_utf8_lossy(&o.stdout).contains("VALID:"));
+    }
+
+    // 非法预设：越界字段 → 退出码 2 且错误定位到字段
+    let bad = dir.join("bad.srtpreset.json");
+    let mut v: serde_json::Value = serde_json::from_str(
+        &fs::read_to_string(preset_dir.join("asr-repeat.srtpreset.json")).unwrap(),
+    )
+    .unwrap();
+    v["rules"]["keep_repeats"] = serde_json::json!(99);
+    write_file(&bad, &v.to_string());
+    let o = run(&["presets", "validate", bad.to_str().unwrap()]);
+    assert_eq!(code(&o), 2);
+    assert!(String::from_utf8_lossy(&o.stderr).contains("rules.keep_repeats"));
+
+    // 未知字段 → 2 且定位字段
+    let bad2 = dir.join("bad2.srtpreset.json");
+    let mut v2: serde_json::Value = serde_json::from_str(
+        &fs::read_to_string(preset_dir.join("asr-repeat.srtpreset.json")).unwrap(),
+    )
+    .unwrap();
+    v2["rules"]["ui_mode"] = serde_json::json!("advanced");
+    write_file(&bad2, &v2.to_string());
+    let o = run(&["presets", "validate", bad2.to_str().unwrap()]);
+    assert_eq!(code(&o), 2);
+    assert!(String::from_utf8_lossy(&o.stderr).contains("rules.ui_mode"));
+
+    // 用内置预设与预设文件清理：退出码 0 且输出一致（同一预设两种来源等价）
+    let out_builtin = dir.join("out_builtin");
+    let out_file = dir.join("out_file");
+    let o1 = run(&[
+        "clean", f.to_str().unwrap(), "--out", "out-dir", "--out-dir", out_builtin.to_str().unwrap(),
+        "--preset", "short-drama", "--json",
+    ]);
+    assert_eq!(code(&o1), 0, "stderr={}", String::from_utf8_lossy(&o1.stderr));
+    let o2 = run(&[
+        "clean", f.to_str().unwrap(), "--out", "out-dir", "--out-dir", out_file.to_str().unwrap(),
+        "--preset", preset_dir.join("short-drama.srtpreset.json").to_str().unwrap(), "--json",
+    ]);
+    assert_eq!(code(&o2), 0, "stderr={}", String::from_utf8_lossy(&o2.stderr));
+    let b1 = fs::read(dir.join("out_builtin").join("a.srt")).unwrap();
+    let b2 = fs::read(dir.join("out_file").join("a.srt")).unwrap();
+    assert_eq!(b1, b2);
+    assert_eq!(String::from_utf8(b1).unwrap(), CLEANED_SRT);
     let _ = fs::remove_dir_all(&dir);
 }
 
@@ -428,4 +505,56 @@ fn watch_once_and_live_scenarios() {
     assert!(!bad_loop, "输出目录内文件不应被再次清理");
     drop(_guard2);
     let _ = fs::remove_dir_all(&dir2);
+}
+
+#[test]
+fn gui_exported_preset_roundtrip_and_byte_equivalence() {
+    let dir = tmp_dir("preset_roundtrip");
+    let corpus = dir.join("samples");
+    write_file(&corpus.join("a.srt"), DIRTY_SRT);
+    write_file(&corpus.join("b.srt"), DIRTY_SRT);
+    // 模拟 GUI 导出（buildExportPreset 形状）：id=custom-export，仅 CleanRules 字段
+    let exported = serde_json::json!({
+        "$schema": "../schema/srtpreset.schema.json",
+        "id": "custom-export",
+        "name": {"zh": "当前规则导出", "en": "Exported current rules"},
+        "description": {"zh": "GUI 导出测试", "en": "GUI export test"},
+        "version": "1.0.0",
+        "author": "YongHe",
+        "license": "MIT",
+        "minAppVersion": "0.12.0",
+        "tags": ["custom"],
+        "rules": {
+            "exact": true, "time_overlap": false, "consecutive": true, "char_repeat": true,
+            "symbols_enabled": false, "symbols": [], "append_spaces": false, "keep_repeats": 2,
+            "keep_bom": true, "force_utf8_no_bom": true, "target_encoding": "", "recursive": true
+        },
+        "notes": "GUI export"
+    });
+    let pf = dir.join("exported.srtpreset.json");
+    write_file(&pf, &serde_json::to_string_pretty(&exported).unwrap());
+    let o = run(&["presets", "validate", pf.to_str().unwrap()]);
+    assert_eq!(code(&o), 0, "stderr={}", String::from_utf8_lossy(&o.stderr));
+    assert!(String::from_utf8_lossy(&o.stdout).contains("VALID: id=custom-export"));
+
+    // CLI 用导出预设
+    let out_preset = dir.join("out_preset");
+    let o = run(&[
+        "clean", corpus.to_str().unwrap(), "--out", "out-dir", "--out-dir", out_preset.to_str().unwrap(),
+        "--preset", pf.to_str().unwrap(), "--json",
+    ]);
+    assert_eq!(code(&o), 0, "stderr={}", String::from_utf8_lossy(&o.stderr));
+    // CLI 用等价显式参数（GUI 套用同一预设后的配置效果）→ 输出逐字节一致
+    let out_flags = dir.join("out_flags");
+    let o = run(&[
+        "clean", corpus.to_str().unwrap(), "--out", "out-dir", "--out-dir", out_flags.to_str().unwrap(),
+        "--no-time-overlap", "--no-symbols", "--no-append-spaces", "--json",
+    ]);
+    assert_eq!(code(&o), 0, "stderr={}", String::from_utf8_lossy(&o.stderr));
+    for n in ["a.srt", "b.srt"] {
+        let b1 = fs::read(out_preset.join(n)).unwrap();
+        let b2 = fs::read(out_flags.join(n)).unwrap();
+        assert_eq!(b1, b2, "preset vs equivalent flags differ for {}", n);
+    }
+    let _ = fs::remove_dir_all(&dir);
 }

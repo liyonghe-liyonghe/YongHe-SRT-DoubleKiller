@@ -860,3 +860,38 @@ pub fn app_info(state: State<'_, Arc<AppState>>) -> AppInfo {
 pub fn selftest_run() -> TestReport {
     selftest::run()
 }
+
+#[derive(Serialize)]
+pub struct PresetLoadResult {
+    pub ok: bool,
+    pub preset: Option<srtkiller_core::preset::Preset>,
+    pub error: Option<srtkiller_core::preset::PresetError>,
+}
+
+/// 读取并校验 `*.srtpreset.json`（规则包导入/校验共用；错误按字段定位）。
+#[tauri::command]
+pub fn preset_validate_file(path: String) -> PresetLoadResult {
+    match fs::read(&path) {
+        Ok(bytes) => match srtkiller_core::preset::parse_preset_bytes(&bytes, APP_VERSION) {
+            Ok(p) => PresetLoadResult { ok: true, preset: Some(p), error: None },
+            Err(e) => PresetLoadResult { ok: false, preset: None, error: Some(e) },
+        },
+        Err(e) => PresetLoadResult {
+            ok: false,
+            preset: None,
+            error: Some(srtkiller_core::preset::PresetError::new(
+                "<file>",
+                format!("读取预设文件失败 {}: {}", path, e),
+            )),
+        },
+    }
+}
+
+/// 校验后写出预设文件（GUI“导出当前为预设”走同一校验口径，保证导出即可被 CLI `presets validate` 接受）。
+#[tauri::command]
+pub fn preset_save_file(path: String, preset_json: String) -> Result<(), String> {
+    let p = srtkiller_core::preset::parse_preset_str(&preset_json, APP_VERSION).map_err(|e| e.to_string())?;
+    let mut text = p.to_json_pretty().map_err(|e| e.to_string())?;
+    text.push('\n');
+    fs::write(&path, text.as_bytes()).map_err(|e| format!("写入预设文件失败 {}: {}", path, e))
+}

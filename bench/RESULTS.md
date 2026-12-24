@@ -1,7 +1,7 @@
 # 效果基准结果（Benchmark RESULTS）
 
-- 生成时间：2026-12-24 05:02:56（UTC）
-- 被测版本：v0.11.0（无头入口 `src-tauri/examples/headless_clean.rs`，复用 `core::process` 与 GUI 默认 `Config`）
+- 生成时间：2026-12-24 05:25:36（UTC）
+- 被测版本：v0.12.0（无头入口 `src-tauri/examples/headless_clean.rs`，复用 `core::process` 与 GUI 默认 `Config`）
 - 语料种子：20261224（`bench/generate_corpus.py` 确定性生成）
 - 机器：Windows-10-10.0.19045-SP0｜CPU Intel64 Family 6 Model 79 Stepping 1, GenuineIntel（12 线程）｜内存 31.8 GB｜Python 3.12.10
 - 复现：`python bench/run_benchmark.py`（`--gate` 启用闸门退出码）
@@ -68,18 +68,18 @@
 
 | 文件 | 条目 | 改动条目 | 改动占比 | 连续重复 pair | 时间重叠 pair | 输入编码 | 输出编码 | 耗时 ms |
 |---|---|---|---|---|---|---|---|---|
-| real/sintel-open-movie/sintel_en.srt | 26 | 4 | 15.38% | 0 | 0 | UTF-8 | UTF-8 | 19.57 |
-| real/sintel-open-movie/sintel_de.srt | 26 | 3 | 11.54% | 0 | 0 | UTF-8 | UTF-8 | 3.98 |
-| real/tears-of-steel-open-movie/TOS-en.srt | 76 | 25 | 32.89% | 1 | 0 | UTF-8 | UTF-8 | 8.30 |
-| real/tears-of-steel-open-movie/TOS-de.srt | 76 | 17 | 22.37% | 0 | 0 | UTF-8 | UTF-8 | 7.07 |
+| real/sintel-open-movie/sintel_en.srt | 26 | 4 | 15.38% | 0 | 0 | UTF-8 | UTF-8 | 18.51 |
+| real/sintel-open-movie/sintel_de.srt | 26 | 3 | 11.54% | 0 | 0 | UTF-8 | UTF-8 | 3.49 |
+| real/tears-of-steel-open-movie/TOS-en.srt | 76 | 25 | 32.89% | 1 | 0 | UTF-8 | UTF-8 | 6.76 |
+| real/tears-of-steel-open-movie/TOS-de.srt | 76 | 17 | 22.37% | 0 | 0 | UTF-8 | UTF-8 | 7.22 |
 
 - 真实素材集尚未做人工双复核标注，因此不计入 Precision/Recall/F1；仅用于验证解析、编码、鲁棒性与吞吐。真实文本暴露的行为：4 个文件共 204 条目中 49 条被改动，绝大多数为英文省略号 `...` 被行内压缩为 `..`、长音重复被压缩（如 `Whoaaa!`→`Whoaa!`、`Nooooo!`→`Noo!`、`RAAAAAAAAH!`→`RAAH!`）以及行尾空白清理；这些属于默认配置下的规则可判定改动，但提示阶段三预设设计需要评估标点/拟声词保护策略（见 `docs/cases/` 两篇案例记录）。
 
 ## 5. 性能与资源
 
-- 合成集整批挂钟耗时：673.6 ms；单文件 elapsed 合计 426.0 ms；冷启动 58.4 ms
-- 吞吐：114.3 文件/秒，4670 条目/秒（合成集）
-- 峰值内存（psutil，若可用）：9.7
+- 合成集整批挂钟耗时：1153.8 ms；单文件 elapsed 合计 428.2 ms；冷启动 60.2 ms
+- 吞吐：66.7 文件/秒，2727 条目/秒（合成集）
+- 峰值内存（psutil，若可用）：10.1
 
 ## 6. 出口闸门判定
 
@@ -111,3 +111,33 @@
 - **真实素材限制**：仅 CC-BY 开放电影字幕，2 套 4 文件 204 条目；无独立人工双复核标注，故只报告统计，不报告 F1。
 - **通用编辑器对照**：见 `bench/baselines/subtitle_edit_baseline.md`。
 
+<!-- PRESET-TUNING:START -->
+## 8. 预设参数网格搜索与定型（阶段三 v0.12.0）
+
+搜索空间：`char_repeat ∈ {true,false}` × `keep_repeats ∈ {0,1,2,3}` × `append_spaces ∈ {true,false}`（每场景 16 组合）；检测维度（exact / time_overlap / consecutive / symbols_enabled）按场景定义固定；目标类别+clean-control 上评估，阈值 P≥0.98 / R≥0.95 且 clean-control 误改 = 0。
+
+| 场景 | 目标类别 | 搜索组合 | 达标组合 | 选中 char_repeat / keep_repeats / append_spaces | 检测维度（exact / time_overlap / consecutive / symbols） | 目标 P / R | clean-control 误改 | 与内置预设一致 |
+|---|---|---|---|---|---|---|---|---|
+| safe-clean | asr-repeat | 16 | 2 | true / 2 / false | False / False / False / False | 1.0000 / 1.0000 | 0 | 是 |
+| asr-repeat | asr-repeat | 16 | 2 | true / 2 / true | True / False / True / True | 1.0000 / 1.0000 | 0 | 是 |
+| bilingual-merge | bilingual-merge | 16 | 2 | true / 2 / false | True / False / True / False | 1.0000 / 1.0000 | 0 | 是 |
+| short-drama | short-drama | 16 | 2 | true / 2 / true | True / True / True / True | 1.0000 / 1.0000 | 0 | 是 |
+
+- 关键结论：`keep_repeats=1`（保留 1 份）在 clean-control 会把自然叠字（如“慢慢地/蒙蒙”）误删而被零误改闸门淘汰；`keep_repeats=0/3` 分别导致召回/精度不达标；4 个场景一致选中 `char_repeat=true, keep_repeats=2`。
+- 场景间差异由检测维度与 `append_spaces` 体现：`asr-repeat` 关闭时间重叠；`bilingual-merge` / `safe-clean` 不改行尾空白且不删符号；`short-drama` 全部检测开启。
+- 结果文件：`bench/results/preset-tuning-v0.12.0-20261224.json`；网格全量组合见 JSON `all_combos`。
+<!-- PRESET-TUNING:END -->
+
+<!-- PRESET-ASSERTIONS:START -->
+## 9. 内置场景预设断言（阶段三 v0.12.0）
+
+| 预设 | 目标类别 | Precision | Recall | 阈值 P≥0.98 / R≥0.95 | clean-control 误改条目 | 结论 |
+|---|---|---|---|---|---|---|
+| safe-clean | asr-repeat | 1.0000 | 1.0000 | PASS | 0 / 460 | PASS |
+| asr-repeat | asr-repeat | 1.0000 | 1.0000 | PASS | 0 / 460 | PASS |
+| bilingual-merge | bilingual-merge | 1.0000 | 1.0000 | PASS | 0 / 460 | PASS |
+| short-drama | short-drama | 1.0000 | 1.0000 | PASS | 0 / 460 | PASS |
+
+- 断言结果：全部通过；`--preset <id>` 与预设文件路径等价，CLI 输出与阶段一/二同源核心一致。
+- 结果文件：`bench/results/preset-assertions-v0.12.0-20261224.json`
+<!-- PRESET-ASSERTIONS:END -->

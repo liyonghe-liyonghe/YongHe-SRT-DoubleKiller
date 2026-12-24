@@ -4,6 +4,31 @@
 
 Notable changes to YongHe-SRT-DoubleKiller (泳和字幕内容重复清理). Version numbers match the application version.
 
+## v0.12.0 — 2026-12-24
+
+### Added
+
+- Scene preset (rule pack) schema v1: `schema/srtpreset.schema.json` plus `srtkiller-core::preset` (`Preset` with `deny_unknown_fields`, field-level errors `{field,message}`, lowercase-hyphen `id`, semantic versions, rejection when `minAppVersion` exceeds the current version, `rules` restricted to CleanRules fields, `keep_repeats 0..=10` / `target_encoding` bounds matching `Config::normalize`), with strict UTF-8 validation for `*.srtpreset.json` files.
+- Four built-in scene presets (`presets/` with `presets/index.json` and sha256 entries): `safe-clean` (conservative baseline), `asr-repeat` (ASR repeat cleanup, time-overlap off), `bilingual-merge` (conservative bilingual merge dedupe), `short-drama` (all detectors on); parameters were fixed by `bench/tune_presets.py` grid search on the Stage-1 synthetic corpus (16 combinations per scenario; recorded in `bench/RESULTS.md` section 8 and `bench/results/preset-tuning-v0.12.0-*.json`).
+- Preset quality assertions: `bench/verify_presets.py --gate` verifies each built-in preset reaches target-category P≥0.98 / R≥0.95 with zero clean-control modifications (recorded in `bench/RESULTS.md` section 9 and `bench/results/preset-assertions-v0.12.0-*.json`).
+- CLI preset support: `srtkiller presets list|show|validate`, and `--preset <built-in id|*.srtpreset.json file>` for `scan/clean/watch` (the `default` alias is kept); explicit rule flags override preset fields; built-ins are embedded at compile time and external files are resolved by path and validated.
+- GUI presets and rule-pack management: top-toolbar Scene preset dropdown (`safe-clean` / `asr-repeat` / `bilingual-merge` / `short-drama` / Custom); inline Rule packs panel (visible in all three modes, no new modal layer) supporting local preset import, export current rules as a preset, preset validation, restore default rules, and diff against current rules; editing any cleaning rule switches back to Custom; new backend commands `preset_validate_file` and `preset_save_file` (re-validated on export so the CLI can validate exported files directly).
+- Config schema 3.0.0 gains `active_preset` (missing value migrates losslessly to `""`; invalid values are repaired to empty).
+- Localization and help: 19 new preset keys across 15 UI languages; Help Center adds a "Scene presets (rule packs)" section in all 15 languages; new `scripts/check_locales.mjs` missing-key checker wired into the local CI (`LOCALE-CHECK: PASS`, 0 missing keys across 15 languages).
+- Light ecosystem and docs: `docs/presets.md`, `presets/community/` (README + `example.srtpreset.json` template), `.github/PRESET_SUBMISSION_TEMPLATE.md`, and `.github/workflows/preset-validate.yml` (community preset validation CI example).
+
+### Quality and gates
+
+- Tests: `cargo test --workspace` — 47 tests all green (srtkiller-core 31, srtkiller-cli integration 8, src-tauri 8; includes ≥2 invalid cases per schema category, config 2.0.0→3.0.0 migration, GUI-exported preset round-trip validation and byte-equivalence against equivalent flags, and all original 25 unit tests retained).
+- Preset tuning and assertions: `python bench/tune_presets.py --gate` → `PRESET-TUNING: PASS` (selected parameters match the built-in presets for all 4 scenarios); `python bench/verify_presets.py --gate` → `PRESET-ASSERTIONS: PASS` (4 presets achieve target P=1.0000 / R=1.0000 with 0 clean-control modifications).
+- Regression: `python bench/run_benchmark.py --gate` → `BENCH-GATE: PASS`; `python bench/verify_cli_golden.py --gate` → `CLI-GOLDEN: PASS` (81 files byte-identical); `node scripts/check_locales.mjs` → `LOCALE-CHECK: PASS`; `python scripts/ci_local.py --offline` → `LOCAL-CI: PASS` (Windows).
+- Not completed: GitHub push / Release packaging pending credentials and external conditions; Linux-side local CI and visual GUI runtime walkthrough not executed on this machine.
+
+### Changed
+
+- Version bumped to `0.12.0` everywhere (`package.json`, `package-lock.json`, the three crate `Cargo.toml` files, `Cargo.lock`, `tauri.conf.json`, `index.html`, frontend/backend version constants, 15-language Help Center, both READMEs); the folder is now `SRT字幕重复清理工具-tauri-V0.12.0` (derived from V0.11.0); V0.11.0 and older folders stay frozen.
+- Both READMEs' Features sections mention scene presets and rule packs; CLI preset usage is documented in `docs/presets.md`.
+
 ## v0.11.0 — 2026-12-24
 
 ### Added

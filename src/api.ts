@@ -29,8 +29,55 @@ export interface FileMeta {
   summary: Summary | null;
 }
 
+export interface PresetLocalized {
+  zh: string;
+  en: string;
+}
+
+/** 预设只映射 CleanRules 字段（不含界面参数） */
+export interface PresetRules {
+  exact: boolean;
+  time_overlap: boolean;
+  consecutive: boolean;
+  char_repeat: boolean;
+  symbols_enabled: boolean;
+  symbols: string[];
+  append_spaces: boolean;
+  keep_repeats: number;
+  keep_bom: boolean;
+  force_utf8_no_bom: boolean;
+  target_encoding: string;
+  recursive: boolean;
+}
+
+export interface Preset {
+  $schema?: string;
+  id: string;
+  name: PresetLocalized;
+  description: PresetLocalized;
+  version: string;
+  author: string;
+  license: string;
+  minAppVersion: string;
+  tags: string[];
+  rules: PresetRules;
+  notes?: string;
+}
+
+export interface PresetError {
+  field: string;
+  message: string;
+}
+
+export interface PresetLoadResult {
+  ok: boolean;
+  preset: Preset | null;
+  error: PresetError | null;
+}
+
 export interface Config {
   schema_version: string;
+  active_preset: string;
   exact: boolean;
   time_overlap: boolean;
   consecutive: boolean;
@@ -338,6 +385,9 @@ export const api = {
   configBackupInfo: () => call<string | null>("config_backup_info"),
   configExport: (path: string, cfg: Config) => call<void>("config_export", { path, cfg }),
   configImport: (path: string) => call<Config>("config_import", { path }),
+  // 场景预设（规则包）
+  presetValidateFile: (path: string) => call<PresetLoadResult>("preset_validate_file", { path }),
+  presetSaveFile: (path: string, presetJson: string) => call<void>("preset_save_file", { path, presetJson }),
   // 符号
   symbolsImport: (path: string) => call<SymbolResult>("symbols_import", { path }),
   symbolsExport: (path: string) => call<void>("symbols_export", { path }),

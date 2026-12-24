@@ -1,0 +1,36 @@
+{
+  "$schema": "../schema/srtpreset.schema.json",
+  "id": "bilingual-merge",
+  "name": {
+    "zh": "双语合并去重（保守）",
+    "en": "Bilingual merge dedupe (conservative)"
+  },
+  "description": {
+    "zh": "面向双语合并字幕：仅做行内压缩与连续重复检测，不删除符号、不改动行尾空白，误删率优先于检出率；关闭时间重叠检测避免合并产生的正常重叠误报。",
+    "en": "For merged bilingual subtitles: inline compression + consecutive repeat detection only; no symbol removal and no trailing whitespace change (precision over recall); time-overlap detection off to avoid false positives from intentional overlaps."
+  },
+  "tags": [
+    "bilingual",
+    "merge",
+    "conservative"
+  ],
+  "rules": {
+    "exact": true,
+    "time_overlap": false,
+    "consecutive": true,
+    "char_repeat": true,
+    "symbols_enabled": false,
+    "symbols": [],
+    "append_spaces": false,
+    "keep_repeats": 2,
+    "keep_bom": true,
+    "force_utf8_no_bom": true,
+    "target_encoding": "",
+    "recursive": true
+  },
+  "notes": "保守策略：不改符号、不动行尾空白；成块/交错重复检测仍为已知能力缺口（见 bench/RESULTS.md）。",
+  "version": "1.0.0",
+  "author": "YongHe",
+  "license": "MIT",
+  "minAppVersion": "0.12.0"
+}

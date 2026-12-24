@@ -521,6 +521,25 @@ const ZH: Record<string, string> = {
   "unit.hourMin": "{h} 小时 {m} 分",
   "unit.minSec": "{m} 分 {s} 秒",
   "unit.sec": "{n} 秒",
+  "preset.select": "场景预设",
+  "preset.select.title": "选择内置场景预设；应用后手动改动任一清理规则会回到自定义",
+  "preset.custom": "自定义",
+  "preset.panel": "规则包",
+  "preset.panel.title": "展开/收起规则包管理面板（导入/导出/校验/恢复默认/查看与当前差异）",
+  "preset.appliedToast": "已应用预设：{name}",
+  "preset.customDesc": "自定义规则（未套用内置预设）",
+  "preset.import": "导入预设",
+  "preset.export": "导出当前为预设",
+  "preset.validate": "校验预设",
+  "preset.restore": "恢复默认规则",
+  "preset.diff": "与当前差异",
+  "preset.noDiff": "当前规则与所选预设一致（无差异）",
+  "preset.restoredToast": "已恢复默认清理规则",
+  "preset.importedToast": "已导入预设并应用其规则：{name}",
+  "preset.importFail": "预设导入失败：{msg}",
+  "preset.exportedToast": "已导出预设文件",
+  "preset.validateOk": "预设校验通过：{name}（v{version}）",
+  "preset.validateFail": "预设校验失败：{msg}",
 };;
 
 const EN: Record<string, string> = {
@@ -998,9 +1017,28 @@ const EN: Record<string, string> = {
   "unit.hourMin": "{h} h {m} min",
   "unit.minSec": "{m} min {s} s",
   "unit.sec": "{n} s",
+  "preset.select": "Scene preset",
+  "preset.select.title": "Choose a built-in scene preset; editing any cleaning rule afterwards switches back to Custom",
+  "preset.custom": "Custom",
+  "preset.panel": "Rule packs",
+  "preset.panel.title": "Expand/collapse rule pack panel (import / export / validate / restore defaults / diff with current)",
+  "preset.appliedToast": "Preset applied: {name}",
+  "preset.customDesc": "Custom rules (no built-in preset applied)",
+  "preset.import": "Import preset",
+  "preset.export": "Export current as preset",
+  "preset.validate": "Validate preset",
+  "preset.restore": "Restore default rules",
+  "preset.diff": "Diff with current",
+  "preset.noDiff": "Current rules match the selected preset (no differences)",
+  "preset.restoredToast": "Default cleaning rules restored",
+  "preset.importedToast": "Preset imported and applied: {name}",
+  "preset.importFail": "Preset import failed: {msg}",
+  "preset.exportedToast": "Preset file exported",
+  "preset.validateOk": "Preset valid: {name} (v{version})",
+  "preset.validateFail": "Preset validation failed: {msg}",
 };;
 
-export const APP_VERSION = "0.11.0";
+export const APP_VERSION = "0.12.0";
 
 // 语言下拉框顺序（语言名用各语言自身写法，不随界面语言变化）
 export const LANGS: { code: Lang; label: string }[] = [

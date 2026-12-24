@@ -1,0 +1,53 @@
+{
+  "schema_version": "1",
+  "presets": [
+    {
+      "id": "safe-clean",
+      "version": "1.0.0",
+      "file": "safe-clean.srtpreset.json",
+      "sha256": "9ef0934857f0477857d8fee656f1c6880270c98451f35e0f652bd7d0389fe84c",
+      "tags": [
+        "safe",
+        "baseline",
+        "minimal"
+      ],
+      "minAppVersion": "0.12.0"
+    },
+    {
+      "id": "asr-repeat",
+      "version": "1.0.0",
+      "file": "asr-repeat.srtpreset.json",
+      "sha256": "eb8342daca5d91d0b0e5a045c0eb29f129baad5a38a62997ca0c6e40f9becb4b",
+      "tags": [
+        "asr",
+        "whisper",
+        "repeat"
+      ],
+      "minAppVersion": "0.12.0"
+    },
+    {
+      "id": "bilingual-merge",
+      "version": "1.0.0",
+      "file": "bilingual-merge.srtpreset.json",
+      "sha256": "7bdb7dbaeaf714fbcbcd1993f725669b28b6cc07b0e992e462318da60b472db3",
+      "tags": [
+        "bilingual",
+        "merge",
+        "conservative"
+      ],
+      "minAppVersion": "0.12.0"
+    },
+    {
+      "id": "short-drama",
+      "version": "1.0.0",
+      "file": "short-drama.srtpreset.json",
+      "sha256": "a53309fd7ba61671a4ec0d2bba24327de858455fb71987a777d17f7f13f1b117",
+      "tags": [
+        "short-drama",
+        "aggressive",
+        "overlap"
+      ],
+      "minAppVersion": "0.12.0"
+    }
+  ]
+}
