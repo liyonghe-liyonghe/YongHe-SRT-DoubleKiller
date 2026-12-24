@@ -181,6 +181,12 @@ async function main() {
       "全选生效（statSelected > 0）",
       10000,
     );
+    // 扫描/分析任务刚结束时 taskRunning 可能尚未清空，批量按钮短暂 disabled；必须等按钮可用再点击
+    await cdp.waitFor(
+      `(() => { const b = document.querySelector('#btnSaveCopy'); return !!b && !b.disabled; })()`,
+      "批量另存按钮就绪",
+      20000,
+    );
     await cdp.eval(`document.querySelector('#btnSaveCopy').click()`);
     await cdp.waitFor(`document.querySelector('#modalOverlay')?.classList.contains('active') === true`, "批量确认模态框", 10000);
     await cdp.eval(`document.querySelector('#modalFooter button.primary').click()`);
@@ -209,6 +215,11 @@ async function main() {
     mark("批量另存", `成功=${okCount} 失败=${failCount}`);
 
     // 5) 刷新列表 → 全选 → Delete 删除 → 撤销(Ctrl+Z) → 重做(Ctrl+Y) → 撤销恢复
+    await cdp.waitFor(
+      `(() => { const b = document.querySelector('#btnRefreshList'); return !!b && !b.disabled; })()`,
+      "刷新按钮就绪",
+      10000,
+    ).catch(() => {});
     await cdp.eval(`document.querySelector('#btnRefreshList')?.click()`);
     await cdp.waitFor(`document.querySelectorAll('#fileVList .vlist-item').length > 0`, "刷新后文件列表非空", 15000);
     await sleep(500);
