@@ -5,7 +5,7 @@ use srtkiller_core::pipeline::{
     clean_file, fnv1a64_hex, scan_files_detailed, CleanOutcome, OutMode,
 };
 use srtkiller_core::rules::CleanRules;
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 use std::fs::{self, File, OpenOptions};
 use std::io::Write;
 use std::path::{Component, Path, PathBuf};
@@ -121,6 +121,38 @@ pub fn should_ignore(path: &Path, out_dir: Option<&Path>) -> bool {
         }
     }
     false
+}
+
+fn enqueue_pending(pending: &mut HashMap<PathBuf, Pending>, path: &Path) {
+    pending
+        .entry(path.to_path_buf())
+        .or_insert_with(|| Pending {
+            first_seen: Instant::now(),
+            last_sig: None,
+            stable_polls: 0,
+        });
+}
+
+/// 新目录出现时（Linux inotify 下目录与其内文件可能几乎同时创建，监听器来不及为新目录注册监视），
+/// 直接扫描该目录下的字幕文件补入待处理队列，避免丢失事件。
+fn enqueue_dir_files(dir: &Path, pending: &mut HashMap<PathBuf, Pending>, out_dir: Option<&Path>) {
+    if let Some(od) = out_dir {
+        if dir.starts_with(od) {
+            return;
+        }
+    }
+    let rd = match fs::read_dir(dir) {
+        Ok(r) => r,
+        Err(_) => return,
+    };
+    for ent in rd.flatten() {
+        let p = ent.path();
+        if p.is_dir() {
+            enqueue_dir_files(&p, pending, out_dir);
+        } else if p.is_file() && !should_ignore(&p, out_dir) {
+            enqueue_pending(pending, &p);
+        }
+    }
 }
 
 struct Logger {
@@ -359,6 +391,7 @@ pub fn run(cfg: WatchConfig) -> i32 {
     );
 
     let mut pending: HashMap<PathBuf, Pending> = HashMap::new();
+    let mut pending_dirs: HashSet<PathBuf> = HashSet::new();
     // 已处理指纹（路径 → (大小, mtime, 内容哈希)）：同一状态重复事件不重复处理，内容变化后可再次处理。
     let mut processed_sigs: HashMap<PathBuf, (u64, SystemTime, String)> = HashMap::new();
     while !STOP.load(Ordering::SeqCst) {
@@ -373,14 +406,14 @@ pub fn run(cfg: WatchConfig) -> i32 {
                     }
                     _ => {
                         for p in &event.paths {
+                            if p.is_dir() {
+                                pending_dirs.insert(p.clone());
+                                continue;
+                            }
                             if !p.is_file() || should_ignore(p, out_dir_ignore.as_deref()) {
                                 continue;
                             }
-                            pending.entry(p.clone()).or_insert_with(|| Pending {
-                                first_seen: Instant::now(),
-                                last_sig: None,
-                                stable_polls: 0,
-                            });
+                            enqueue_pending(&mut pending, p);
                         }
                     }
                 },
@@ -389,7 +422,11 @@ pub fn run(cfg: WatchConfig) -> i32 {
                 Err(std::sync::mpsc::RecvTimeoutError::Disconnected) => break,
             }
         }
-        // 2) 写入稳定判定：大小与 mtime 连续两次轮询不变且可成功读取才处理；满足防抖时长。
+        // 2) 新目录事件：补扫其内部字幕文件
+        for d in pending_dirs.drain() {
+            enqueue_dir_files(&d, &mut pending, out_dir_ignore.as_deref());
+        }
+        // 3) 写入稳定判定：大小与 mtime 连续两次轮询不变且可成功读取才处理；满足防抖时长。
         let now_paths: Vec<PathBuf> = pending.keys().cloned().collect();
         for path in now_paths {
             let (due, _first_seen) = match pending.get_mut(&path) {
