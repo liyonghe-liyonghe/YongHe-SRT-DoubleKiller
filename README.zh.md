@@ -84,7 +84,7 @@ cd src-tauri
 cargo test
 ```
 
-现查 `#[test]` 用例 89 项（`crates/srtkiller-core` 66、`crates/srtkiller-cli` 集成 14、`src-tauri` 9；`cargo test --workspace` 运行）+ 前端 vitest 单测 20 项（`npm run test:unit`）。前端类型检查与构建：`npm run build`（`tsc --noEmit && vite build`）。本地等价 CI：`python scripts/ci_local.py`（含 `cargo fmt --check`、`cargo clippy --workspace --all-targets -- -D warnings`、15 语缺键检查、benchmark/预设/黄金闸门、`scripts/bump_version.mjs --check`）；CI 流水线见 `.github/workflows/ci.yml`，E2E 走查见 `e2e/cdp/`，架构/发布/贡献文档见 `docs/ARCHITECTURE.md`、`docs/RELEASING.md`、`CONTRIBUTING.md`。
+现查 `#[test]` 用例 95 项（`crates/srtkiller-core` 66、`crates/srtkiller-cli` 20 = 14 集成 + 6 单元、`src-tauri` 9；`cargo test --workspace` 运行）+ 前端 vitest 单测 20 项（`npm run test:unit`）。覆盖率：核心 `srtkiller-core` 行覆盖 93.52%，全 Rust（含 E2E 合并）行覆盖 73.12%（`pwsh -File scripts/coverage_e2e.ps1`，达核心 ≥85% / 全 Rust ≥70% 目标）。前端类型检查与构建：`npm run build`（`tsc --noEmit && vite build`）。本地等价 CI：`python scripts/ci_local.py`（含 `cargo fmt --check`、`cargo clippy --workspace --all-targets -- -D warnings`、15 语缺键检查、benchmark/预设/黄金闸门、`scripts/bump_version.mjs --check`）；CI 流水线见 `.github/workflows/ci.yml`，E2E 走查见 `e2e/cdp/`，架构/发布/贡献文档见 `docs/ARCHITECTURE.md`、`docs/RELEASING.md`、`CONTRIBUTING.md`。
 
 ## 效果基准（Benchmark）
 

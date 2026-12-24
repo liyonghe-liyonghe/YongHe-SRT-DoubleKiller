@@ -39,8 +39,8 @@ fn install_signal_handler() {
         STOP.store(true, Ordering::SeqCst);
     }
     unsafe {
-        libc::signal(libc::SIGINT, on_sig as usize);
-        libc::signal(libc::SIGTERM, on_sig as usize);
+        libc::signal(libc::SIGINT, on_sig as *const () as usize);
+        libc::signal(libc::SIGTERM, on_sig as *const () as usize);
     }
 }
 

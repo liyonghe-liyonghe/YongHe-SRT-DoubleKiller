@@ -28,7 +28,7 @@ pub fn run() {
             }
         }));
     }
-    builder
+    let builder = builder
         .setup(|app| {
             let handle = app.handle().clone();
             let config_dir = app
@@ -140,7 +140,27 @@ pub fn run() {
             commands::preset_validate_file,
             commands::preset_save_file,
             commands::js_log,
-        ])
-        .run(tauri::generate_context!())
-        .expect("error while running YongHe-SRT-DoubleKiller");
+        ]);
+    // 使用 build + run(callback)：在 RunEvent::Exit 时可选落盘 LLVM 覆盖率（仅 coverage-hook feature，
+    // 供 E2E 覆盖率合并使用；默认构建不启用该 feature，不引入任何额外符号）。
+    let app = builder
+        .build(tauri::generate_context!())
+        .expect("error while building YongHe-SRT-DoubleKiller");
+    app.run(|_app_handle, event| {
+        #[cfg(feature = "coverage-hook")]
+        {
+            if matches!(event, tauri::RunEvent::Exit) {
+                extern "C" {
+                    fn __llvm_profile_write_file() -> i32;
+                }
+                unsafe {
+                    __llvm_profile_write_file();
+                }
+            }
+        }
+        #[cfg(not(feature = "coverage-hook"))]
+        {
+            let _ = &event;
+        }
+    });
 }

@@ -9,3 +9,4 @@ e2e/cdp/.tauri.e2e.gen.json
 coverage/
 lcov.info
 target/llvm-cov-target/
+*.profraw

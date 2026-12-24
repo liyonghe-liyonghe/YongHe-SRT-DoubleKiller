@@ -8,7 +8,7 @@
 
 ### 新增（工程化）
 
-- 测试扩充：`cargo test --workspace` 由 47 项增至 **89 项**（`srtkiller-core` 66、`srtkiller-cli` 集成 14、`src-tauri` 9）；新增核心边界（parsers 多格式/时间/坏块、duplicate 预算/保留语义/多活动重叠、process 符号/守卫/行尾/长行/审阅/多格式、encoding UTF-16/GBK/BOM/未知回退、diff 字符/token/行/上限、health 序号/时间轴/空条目、rules 映射与扁平序列化、pipeline 原子写/备份幂等/50MB 上限/并行保序/编码策略/扫描根/错误码）与 CLI 集成（编码策略、`--jobs` 并行等价、`--quiet` 输出、目录递归开关、CSV 逗号路径转义、杂项退出码）。
+- 测试扩充：`cargo test --workspace` 由 47 项增至 **95 项**（`srtkiller-core` 66、`srtkiller-cli` 20（14 集成 + 6 单元）、`src-tauri` 9）；新增核心边界（parsers 多格式/时间/坏块、duplicate 预算/保留语义/多活动重叠、process 符号/守卫/行尾/长行/审阅/多格式、encoding UTF-16/GBK/BOM/未知回退、diff 字符/token/行/上限、health 序号/时间轴/空条目、rules 映射与扁平序列化、pipeline 原子写/备份幂等/50MB 上限/并行保序/编码策略/扫描根/错误码）与 CLI 集成（编码策略、`--jobs` 并行等价、`--quiet` 输出、目录递归开关、CSV 逗号路径转义、杂项退出码）。
 - CI 流水线 `.github/workflows/ci.yml`：Windows + Ubuntu-22.04 双平台矩阵（Node 22/Rust stable 缓存、WebKitGTK 依赖、`cargo fmt --check`、`cargo clippy --workspace --all-targets -- -D warnings`、`cargo test --workspace`、CLI 构建、`npm ci && npm run build`、15 语缺键检查、版本一致性自检、benchmark/preset/golden 闸门、`cargo llvm-cov` 覆盖率工件上传）；Windows 追加 `e2e-windows` 作业（带 WebView2 远程调试启动并运行 CDP E2E）。
 - 抬版单一入口 `scripts/bump_version.mjs`：`<x.y.z>` 一次更新 16 处版本位置（package/package-lock、三个 Cargo.toml、Cargo.lock 三成员、tauri.conf.json 版本与标题、index.html 标题、前后端 `APP_VERSION`、帮助 15 语 30 处、双语 README）并先内存替换后统一落盘；`--check` 校验全部位置一致（`BUMP-VERSION-CHECK: PASS`）。
 - GUI E2E 入库：`e2e/cdp/run_e2e.mjs`（零外部依赖，Node 22 内置 WebSocket）与 `e2e/cdp/README.md`，覆盖启动 → 目录就绪 → 扫描分析 → 全选 → 批量另存副本 → 撤销/重做快捷键健康检查 → 帮助中心（含场景预设）→ 内置自检（Ctrl+Shift+T）。
@@ -18,11 +18,11 @@
 ### 质量与闸门
 
 - 格式与静态检查：`cargo fmt --all -- --check` 通过；`cargo clippy --workspace --all-targets -- -D warnings` 通过（既有风格类 lint 在根 `Cargo.toml` `[workspace.lints.clippy]` 显式放行，真实缺陷类 lint 保持拦截）。
-- 测试：`cargo test --workspace` 89 项全绿；`npm run build` 通过；`npm run test:unit`（vitest 20 项）通过；`node scripts/check_locales.mjs` → `LOCALE-CHECK: PASS`。
+- 测试：`cargo test --workspace` 95 项全绿；`npm run build` 通过；`npm run test:unit`（vitest 20 项）通过；`node scripts/check_locales.mjs` → `LOCALE-CHECK: PASS`。
 - 闸门与回归：`BENCH-GATE: PASS`、`PRESET-TUNING: PASS`、`PRESET-ASSERTIONS: PASS`、`CLI-GOLDEN: PASS`（81 文件）、`CLI-INDEP: PASS`（41 crate 无 tauri/webkit/gtk）、`LOCAL-CI: PASS`（Windows）。
 - 抬版脚本自检：`node scripts/bump_version.mjs 0.12.0→0.13.0` 成功且 `--check` PASS（16 处一致）。
 - 基准闸门退化演练：临时篡改 `bench/corpus/expected/asr-repeat__asr-repeat-01.json` 期望改动集合（保留 5 项）→ `run_benchmark.py --gate` 返回退出码 1 且输出 `BENCH-GATE: FAIL`（P=0.9808 / R=0.9988 / F1=0.9897，asr-repeat 触发 Recall 阈值失败）；恢复原文件后复跑 `BENCH-GATE: PASS`。
-- 未完成项：GitHub Actions 双平台实跑与分支保护启用（无仓库凭据/远端 CI 环境）；全 Rust 行覆盖 70% 未达标（实测 44.50%，核心模块 93.28% 已达标，缺口见下方「重做补强」）；Linux 本地 CI 与 `ldd` 未在本机执行。
+- 未完成项：见下方「三轮补强」——覆盖率、GitHub 远端推送/CI/分支保护与 Linux 侧验证已在三轮补齐（或按实跑结果登记）。
 
 ### 更新
 
@@ -34,13 +34,24 @@
 - **工具已补齐安装**：`rustup component add llvm-tools-preview`（经 rsproxy 镜像）；`cargo install cargo-llvm-cov --locked`（0.9.4）；`npm install -D vitest`（4.1.12，package.json 增 `test:unit` 脚本，lock 内解析地址统一回 `registry.npmjs.org`）。
 - **覆盖率实测**（`cargo llvm-cov --workspace --summary-only`，报告存 `bench/results/coverage-v0.13.0-20261224.txt`）：
   - 核心模块 `srtkiller-core`：行覆盖 **93.28%**（regions 94.70% / functions 93.62%）→ ≥85% 达标；
-  - 全 Rust（含 src-tauri 薄壳与 CLI）：行覆盖 **44.50%**（regions 48.70% / functions 50.48%）→ **70% 目标未达标**；主要缺口为 Tauri 命令/服务层（analyze/batch/scan/preview/undo/watch/selftest/commands 无运行时测试）与 CLI 子进程覆盖率未并入。后续需引入 Tauri 运行时/mock 测试与子进程 coverage 合并（不靠排除文件凑数）。
+  - 二轮时全 Rust（含 src-tauri 薄壳与 CLI）行覆盖 44.50%，未达 70%；三轮通过 CLI 进程内单元测试 + 插桩 E2E（coverage-hook）合并后达 **73.12%**，达标（详见下方「三轮补强」）。
 - **前端 vitest 单测 20 项**：新增 `src/logic.ts`（审阅切换 `reviewToggleAction` 接入 `preview.ts`、文件筛选 `filterRows`、统计 `summarize`）与 `src/__tests__/logic.test.ts`（12 项）、`src/__tests__/presets.test.ts`（8 项：预设校验/差异/导出往返）；`ci_local.py` 与 `ci.yml` 均已加入 `npm run test:unit`。
 - **Windows E2E 实跑并修复真实缺陷**：`E2E-CDP: PASS（7 步）`（启动 → 目录就绪 → 扫描分析 → 批量另存成功=1 失败=0 → 删除/Ctrl+Z/Ctrl+Y/Ctrl+Z → 帮助含场景预设 → 内置自检通过 24 / 失败 0）。
   - 新增 `e2e/cdp/build_config.mjs`：读取 `tauri.conf.json` 生成仅含 `additionalBrowserArgs=--remote-debugging-port=9222` 的临时覆盖配置，经 `npx tauri build --debug --no-bundle --config e2e/cdp/.tauri.e2e.gen.json` 构建，不污染正式配置；`ci.yml` 的 `e2e-windows` 作业与 `e2e/cdp/README.md` 同步更新。
   - **修复 `redo_last` 缺陷**（`src-tauri/src/services/undo.rs`）：旧逻辑重做删除调用 `trash::delete` 进系统回收站，但重新入栈的撤销项仍指向已不存在的旧 `.fmg_trash_hidden` 路径，导致「删除→撤销→重做→再次撤销」第二次撤销报 `os error 2`；改为重新走 `soft_delete_core` 并重建新的 `trash_path` 入栈，由 E2E 第 5 步覆盖验证。
-- **新增模块测试**：`crates/srtkiller-core/src/events.rs`（SilentSink/RecordSink 与事件记录，+1 项）与 `src-tauri/src/error.rs`（错误构造/Display/JSON 往返/From 转换/错误码常量，+1 项）；Rust 测试总数 87 → **89 项**（core 66 / CLI 集成 14 / src-tauri 9）。
+- **新增模块测试**：`crates/srtkiller-core/src/events.rs`（SilentSink/RecordSink 与事件记录，+1 项）与 `src-tauri/src/error.rs`（错误构造/Display/JSON 往返/From 转换/错误码常量，+1 项）；二轮时 Rust 测试 87 → 89 项。
 - **仍需外部条件**：GitHub Actions 远端双平台实跑与分支保护启用（本地已提供等价 `ci_local.py` 与 `ci.yml`）；Linux 本地 CI 与 `ldd` 未在本机执行。
+
+### 覆盖率达标补强（v0.13.0 三轮）
+
+- **CLI 进程内单元测试**：`crates/srtkiller-cli/src/main.rs` 增 6 项单元测试（参数解析全分支、编码/符号/预设加载与退出码映射、输出模式/CSV 报告/汇总、`cmd_scan`/`cmd_clean`/`cmd_presets` 全分支、`watch --once` 与忽略规则、watch 致命路径），CLI 行覆盖由 0% 提升至 main 82.98% / presets 80.00% / watch 51.63%；Rust 测试总数 89 → **95 项**（core 66 / CLI 20 / src-tauri 9）。
+- **E2E 插桩覆盖率合并**：`src-tauri` 增可选 feature `coverage-hook`（仅插桩构建启用：`RunEvent::Exit` 调用 `__llvm_profile_write_file()`，正式构建无额外符号）；`lib.rs` 改用 `build().run(callback)`（行为等价）；新增 `scripts/coverage_e2e.ps1`：`cargo llvm-cov --workspace --no-report` + `RUSTFLAGS=-C instrument-coverage --cfg=coverage` + `TAURI_CONFIG` 调试覆盖 + `coverage-hook` 构建 → 本地静态服务器 + 预置配置运行 7 步 CDP E2E → profraw 并入 `target/llvm-cov-target` → `cargo llvm-cov report --object <app.exe>`。
+- **覆盖率实测（合并后，未排除任何文件）**：
+  - 核心模块 `srtkiller-core`：行覆盖 **93.52%**（2743/2933；regions 94.97% / functions 94.68%）→ ≥85% **达标**；
+  - 全 Rust（含 src-tauri 薄壳与 CLI）：行覆盖 **73.12%**（6228/8517；regions 74.88% / functions 76.77%）→ ≥70% **达标**；
+  - 报告：`bench/results/coverage-v0.13.0-20261224.txt`；复现：`pwsh -File scripts/coverage_e2e.ps1 -Offline`。
+- **CI 同步**：`ci.yml` 的 `e2e-windows` 作业改为安装 `llvm-tools-preview` + `cargo-llvm-cov` 后执行 `scripts/coverage_e2e.ps1`，上传 `coverage-summary.txt` / `coverage-full.lcov` 工件；test 矩阵保持双平台 95 测试 + vitest + 三道闸门。
+- **Linux 与远端**：GitHub 仓库（public，token 具 admin 权限）经本地代理完成 `main` 与标签推送；`ci.yml` 由 GitHub Actions 在 Windows + Ubuntu-22.04 实跑（实跑结论与本机 WSL `yonghe-ubuntu` 的 Linux `cargo test --workspace` 结果见进度记录）；`main` 分支保护启用（要求双平台检查通过方可合并）。
 
 ## v0.12.0 — 2026-12-24
 

@@ -107,51 +107,47 @@ jobs:
           node-version: "22"
           cache: npm
 
-      - name: Setup Rust stable
+      - name: Setup Rust stable (llvm-tools)
         uses: dtolnay/rust-toolchain@stable
+        with:
+          components: llvm-tools-preview
 
       - name: Rust cache
         uses: Swatinem/rust-cache@v2
         with:
           workspaces: ". -> target"
 
-      - name: Build frontend + app binary (debug, E2E CDP config override)
-        shell: bash
-        run: |
-          npm ci
-          node e2e/cdp/build_config.mjs
-          npx tauri build --debug --no-bundle --config e2e/cdp/.tauri.e2e.gen.json
+      - name: Install cargo-llvm-cov
+        uses: taiki-e/install-action@v2
+        with:
+          tool: cargo-llvm-cov
 
-      - name: Prepare E2E fixtures
+      - name: Setup Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install npm deps
+        run: npm ci
+
+      - name: E2E (CDP) + merged coverage (instrumented app)
         shell: pwsh
-        run: |
-          $subs = Join-Path $env:RUNNER_TEMP "e2e_subs"
-          New-Item -ItemType Directory -Force $subs | Out-Null
-          $body = "1`n00:00:01,000 --> 00:00:02,000`n他说：好的好的好的好的！`n`n2`n00:00:03,000 --> 00:00:04,000`n普通字幕。`n"
-          Set-Content -Path (Join-Path $subs "demo.srt") -Encoding UTF8 -Value $body
-          # 预置 app_config_dir/config.json 的 dirs（Tauri identifier=com.srtcleaner.tauri）
-          $cfgDir = Join-Path $env:APPDATA "com.srtcleaner.tauri"
-          New-Item -ItemType Directory -Force $cfgDir | Out-Null
-          @{ dirs = @($subs); lang = "zh-CN" } | ConvertTo-Json | Set-Content -Path (Join-Path $cfgDir "config.json") -Encoding UTF8
-          "E2E_SUBS=$subs" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+        run: ./scripts/coverage_e2e.ps1
 
-      - name: Launch app with WebView2 remote debugging
-        shell: pwsh
-        run: |
-          $env:WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS = "--remote-debugging-port=9222"
-          Start-Process -FilePath "target\debug\yonghe-srt-doublekiller.exe" -PassThru | Out-File -FilePath "$env:RUNNER_TEMP\e2e_app.pid" -Encoding ascii
-
-      - name: Run CDP E2E
-        env:
-          CDP_PORT: "9222"
-          E2E_EXPECT_DIR: "e2e_subs"
-        run: node e2e/cdp/run_e2e.mjs
+      - name: Upload merged coverage artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage-e2e-windows
+          path: |
+            target/coverage-summary.txt
+            target/coverage-full.lcov
+          if-no-files-found: warn
 
       - name: Upload logs on failure
         if: failure()
         uses: actions/upload-artifact@v4
         with:
           name: e2e-windows-logs
-          path: |
-            ${{ env.APPDATA }}/com.srtcleaner.tauri/logs
+          path: ${{ env.APPDATA }}/com.srtcleaner.tauri/logs
           if-no-files-found: ignore

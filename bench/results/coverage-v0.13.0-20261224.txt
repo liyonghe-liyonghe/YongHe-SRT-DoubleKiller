@@ -1,13 +1,45 @@
-=== YongHe-SRT-DoubleKiller v0.13.0 coverage (2026-12-24, cargo-llvm-cov 0.9.4, Windows) ===
+=== YongHe-SRT-DoubleKiller v0.13.0 全量覆盖率（2026-12-24，cargo-llvm-cov 0.9.4，Windows + 本机桌面 E2E） ===
 
--- srtkiller-core (核心模块) --
-process.rs                        439                 7    98.41%          22                 1    95.45%         249                12    95.18%           0                 0         -
-rules.rs                          212                 4    98.11%          10                 0   100.00%         130                 5    96.15%           0                 0         -
------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
-TOTAL                            5323               282    94.70%         282                18    93.62%        2933               197    93.28%           0                 0         -
+口径：cargo llvm-cov --workspace --no-report（Rust 单测 + 集成测试 + CLI 单元测试）+ 本地 coverage-hook 插桩应用运行 e2e/cdp/run_e2e.mjs 7 步（启动/目录/扫描分析/批量另存/删除-撤销-重做-撤销/帮助/自检），E2E profraw 经 --object 合入报告；未排除任何文件。
 
--- workspace (全 Rust 含 src-tauri 薄壳与 CLI) --
-TOTAL: TOTAL                                        13781              7070    48.70%         725               359    50.48%        8286              4599    44.50%           0                 0         -
+结论：
+- 核心模块 srtkiller-core 行覆盖 93.52%（2743/2933；regions 94.97% / functions 94.68%）>= 85% 达标；
+- 全 Rust 行覆盖 73.12%（6228/8517；regions 74.88% / functions 76.77%）>= 70% 达标。
 
-备注：CLI 集成测试通过子进程启动 srtkiller，子进程覆盖率未并入；src-tauri 命令/服务层（analyze/batch/scan/preview/undo/watch/selftest）暂无 Tauri 运行时测试，为行覆盖主要缺口。
+复现：pwsh -File scripts/coverage_e2e.ps1 -Offline（Windows 桌面会话；需 llvm-tools-preview + cargo-llvm-cov）
+
+--- cargo llvm-cov report --summary-only 合并 E2E 对象输出 ---
+Filename                                   Regions    Missed Regions     Cover   Functions  Missed Functions  Executed       Lines      Missed Lines     Cover    Branches   Missed Branches     Cover
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+crates\srtkiller-cli\src\main.rs              1629               229    85.94%          45                 9    80.00%         846               144    82.98%           0                 0         -
+crates\srtkiller-cli\src\presets.rs             58                17    70.69%           7                 2    71.43%          40                 8    80.00%           0                 0         -
+crates\srtkiller-cli\src\watch.rs              542               284    47.60%          25                10    60.00%         337               163    51.63%           0                 0         -
+crates\srtkiller-core\src\diff.rs              446                16    96.41%          40                 0   100.00%         190                 5    97.37%           0                 0         -
+crates\srtkiller-core\src\duplicate.rs         567                 9    98.41%          19                 0   100.00%         279                 6    97.85%           0                 0         -
+crates\srtkiller-core\src\encoding.rs          346                18    94.80%          14                 0   100.00%         242                10    95.87%           0                 0         -
+crates\srtkiller-core\src\events.rs             64                 0   100.00%           7                 0   100.00%          31                 0   100.00%           0                 0         -
+crates\srtkiller-core\src\health.rs            310                 6    98.06%          16                 0   100.00%         153                 5    96.73%           0                 0         -
+crates\srtkiller-core\src\parsers.rs          1138                39    96.57%          58                 0   100.00%         592                30    94.93%           0                 0         -
+crates\srtkiller-core\src\pipeline.rs         1183               117    90.11%          64                11    82.81%         686                69    89.94%           0                 0         -
+crates\srtkiller-core\src\preset.rs            618                52    91.59%          32                 3    90.62%         381                48    87.40%           0                 0         -
+crates\srtkiller-core\src\process.rs           439                 7    98.41%          22                 1    95.45%         249                12    95.18%           0                 0         -
+crates\srtkiller-core\src\rules.rs             212                 4    98.11%          10                 0   100.00%         130                 5    96.15%           0                 0         -
+src-tauri\src\commands.rs                     1130               821    27.35%          71                50    29.58%         763               547    28.31%           0                 0         -
+src-tauri\src\error.rs                          91                 0   100.00%           7                 0   100.00%          50                 0   100.00%           0                 0         -
+src-tauri\src\lib.rs                           119                21    82.35%           9                 4    55.56%          92                15    83.70%           0                 0         -
+src-tauri\src\main.rs                            3                 0   100.00%           1                 0   100.00%           3                 0   100.00%           0                 0         -
+src-tauri\src\services\analyze.rs              580               205    64.66%          11                 4    63.64%         397               146    63.22%           0                 0         -
+src-tauri\src\services\batch.rs               1113               550    50.58%          44                22    50.00%         718               358    50.14%           0                 0         -
+src-tauri\src\services\cache.rs                200                 6    97.00%          16                 0   100.00%         117                 1    99.15%           0                 0         -
+src-tauri\src\services\config.rs              1113               114    89.76%          67                10    85.07%         588                48    91.84%           0                 0         -
+src-tauri\src\services\events.rs                27                12    55.56%           5                 2    60.00%          29                18    37.93%           0                 0         -
+src-tauri\src\services\log.rs                  182                49    73.08%          14                 4    71.43%         129                37    71.32%           0                 0         -
+src-tauri\src\services\preview.rs              317               317     0.00%          15                15     0.00%         172               172     0.00%           0                 0         -
+src-tauri\src\services\scan.rs                 472               104    77.97%          26                 3    88.46%         306                59    80.72%           0                 0         -
+src-tauri\src\services\selftest.rs             319                30    90.60%          25                 0   100.00%         212                27    87.26%           0                 0         -
+src-tauri\src\services\undo.rs                 873               530    39.29%          38                19    50.00%         532               301    43.42%           0                 0         -
+src-tauri\src\services\watch.rs                139                41    70.50%           8                 0   100.00%          99                35    64.65%           0                 0         -
+src-tauri\src\state.rs                         226                33    85.40%          20                 2    90.00%         154                20    87.01%           0                 0         -
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+TOTAL                                        14456              3631    74.88%         736               171    76.77%        8517              2289    73.12%           0                 0         -
 

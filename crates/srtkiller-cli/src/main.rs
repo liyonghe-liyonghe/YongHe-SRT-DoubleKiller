@@ -914,3 +914,511 @@ fn main() {
     };
     std::process::exit(code);
 }
+
+#[cfg(test)]
+mod stage4_tests {
+    use super::*;
+    use std::fs;
+    use std::time::{SystemTime, UNIX_EPOCH};
+
+    fn tmp(tag: &str) -> PathBuf {
+        let n = SystemTime::now()
+            .duration_since(UNIX_EPOCH)
+            .unwrap()
+            .as_nanos();
+        let d = std::env::temp_dir().join(format!(
+            "srtkiller_cli_unit_{}_{}_{}",
+            tag,
+            std::process::id(),
+            n
+        ));
+        fs::create_dir_all(&d).unwrap();
+        d
+    }
+
+    fn args(v: &[&str]) -> Vec<String> {
+        v.iter().map(|s| s.to_string()).collect()
+    }
+
+    #[test]
+    fn parse_all_subcommands_and_flags() {
+        let o = parse_args(
+            &args(&[
+                "dir1",
+                "--out=copy",
+                "--jobs",
+                "3",
+                "--keep-repeats=1",
+                "--encoding",
+                "keep",
+                "--no-time-overlap",
+                "--no-symbols",
+                "--no-append-spaces",
+                "--check",
+                "--json",
+                "--quiet",
+                "--report",
+                "r.json",
+                "--report-format",
+                "csv",
+                "--preset",
+                "default",
+                "--symbols",
+                "s.txt",
+            ]),
+            Cmd::Clean,
+        )
+        .unwrap();
+        assert_eq!(o.positional, vec!["dir1"]);
+        assert_eq!(o.out.as_deref(), Some("copy"));
+        assert_eq!(o.jobs, 3);
+        assert_eq!(o.keep_repeats, Some(1));
+        assert_eq!(o.encoding.as_deref(), Some("keep"));
+        assert_eq!(o.time_overlap, Some(false));
+        assert_eq!(o.symbols_enabled, Some(false));
+        assert_eq!(o.append_spaces, Some(false));
+        assert!(o.check && o.json && o.quiet);
+        assert_eq!(o.report_format, "csv");
+        assert_eq!(o.preset.as_deref(), Some("default"));
+        let w = parse_args(
+            &args(&[
+                "d",
+                "--out",
+                "copy",
+                "--debounce-ms",
+                "250",
+                "--once",
+                "--no-recursive",
+                "--no-char-repeat",
+                "--no-consecutive",
+                "--no-exact",
+                "--recursive",
+                "--log-file",
+                "l.jsonl",
+            ]),
+            Cmd::Watch,
+        )
+        .unwrap();
+        assert_eq!(w.debounce_ms, 250);
+        assert!(w.once);
+        assert_eq!(w.recursive, Some(true));
+        assert_eq!(w.char_repeat, Some(false));
+        assert_eq!(w.consecutive, Some(false));
+        assert_eq!(w.exact, Some(false));
+        assert_eq!(w.log_file.as_deref(), Some("l.jsonl"));
+        let h = parse_args(&args(&["--help"]), Cmd::Scan).unwrap();
+        assert!(h.help);
+        let v = parse_args(&args(&["-V"]), Cmd::Scan).unwrap();
+        assert!(v.version);
+        assert!(parse_args(&args(&["--jobs", "0"]), Cmd::Clean).is_err());
+        assert!(parse_args(&args(&["--keep-repeats", "11"]), Cmd::Clean).is_err());
+        assert!(parse_args(&args(&["--debounce-ms", "abc"]), Cmd::Watch).is_err());
+        assert!(parse_args(&args(&["--out"]), Cmd::Clean).is_err());
+        assert!(parse_args(&args(&["--unknown"]), Cmd::Scan).is_err());
+        assert!(usage_text(None).contains("srtkiller"));
+        assert!(usage_text(Some(Cmd::Presets)).contains("presets"));
+    }
+
+    #[test]
+    fn encoding_symbols_presets_and_exit_mapping() {
+        let dir = tmp("rules");
+        let sym = dir.join("syms.txt");
+        fs::write(&sym, "# comment\n★\n★\n  \n（音效）\n").unwrap();
+        let syms = load_symbols(sym.to_str().unwrap()).unwrap();
+        assert_eq!(syms, vec!["★".to_string(), "（音效）".to_string()]);
+        assert!(load_symbols(dir.join("missing.txt").to_str().unwrap()).is_err());
+        let mut r = CleanRules::default();
+        apply_encoding(&mut r, "auto").unwrap();
+        assert!(r.force_utf8_no_bom);
+        apply_encoding(&mut r, "keep").unwrap();
+        assert!(!r.force_utf8_no_bom);
+        apply_encoding(&mut r, "utf-8").unwrap();
+        assert!(r.force_utf8_no_bom);
+        apply_encoding(&mut r, "utf-8-bom").unwrap();
+        assert_eq!(r.target_encoding, "utf8bom");
+        assert!(apply_encoding(&mut r, "latin1").is_err());
+
+        let o = parse_args(
+            &args(&[
+                "src",
+                "--preset",
+                "asr-repeat",
+                "--keep-repeats",
+                "3",
+                "--no-time-overlap",
+                "--encoding",
+                "keep",
+                "--symbols",
+                sym.to_str().unwrap(),
+            ]),
+            Cmd::Clean,
+        )
+        .unwrap();
+        let rules = build_rules(&o).unwrap();
+        assert_eq!(rules.keep_repeats, 3);
+        assert!(!rules.time_overlap);
+        assert!(!rules.force_utf8_no_bom);
+        assert!(rules.symbols_enabled);
+        assert_eq!(rules.symbols, syms);
+        // 显式参数覆盖预设；未知预设报错
+        let o2 = parse_args(&args(&["src", "--preset", "short-drama"]), Cmd::Clean).unwrap();
+        let r2 = build_rules(&o2).unwrap();
+        assert!(r2.time_overlap);
+        assert!(build_rules(
+            &parse_args(&args(&["src", "--preset", "no-such"]), Cmd::Clean).unwrap()
+        )
+        .is_err());
+        assert_eq!(exit_for_core(&CoreError::new("E_USAGE", "x")), EXIT_USAGE);
+        assert_eq!(exit_for_core(&CoreError::new("E_FORMAT", "x")), EXIT_USAGE);
+        assert_eq!(exit_for_core(&CoreError::new("E_IO", "x")), EXIT_IO);
+        let _ = fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn out_mode_report_csv_and_summarize() {
+        let dir = tmp("report");
+        assert_eq!(
+            resolve_out_mode(&parse_args(&args(&["x", "--out", "copy"]), Cmd::Clean).unwrap())
+                .unwrap(),
+            OutMode::Copy
+        );
+        assert_eq!(
+            resolve_out_mode(&parse_args(&args(&["x", "--out", "overwrite"]), Cmd::Clean).unwrap())
+                .unwrap(),
+            OutMode::Overwrite
+        );
+        let od = resolve_out_mode(
+            &parse_args(
+                &args(&["x", "--out", "out-dir", "--out-dir", dir.to_str().unwrap()]),
+                Cmd::Clean,
+            )
+            .unwrap(),
+        )
+        .unwrap();
+        assert!(matches!(od, OutMode::OutDir(_)));
+        assert!(resolve_out_mode(
+            &parse_args(&args(&["x", "--out", "copy", "--out-dir", "d"]), Cmd::Clean).unwrap()
+        )
+        .is_err());
+        assert!(resolve_out_mode(
+            &parse_args(&args(&["x", "--out", "out-dir"]), Cmd::Clean).unwrap()
+        )
+        .is_err());
+        assert!(
+            resolve_out_mode(&parse_args(&args(&["x", "--out", "bad"]), Cmd::Clean).unwrap())
+                .is_err()
+        );
+        assert!(
+            resolve_out_mode(&parse_args(&args(&["x", "--check"]), Cmd::Clean).unwrap()).is_ok()
+        );
+
+        assert_eq!(csv_cell("plain"), "plain");
+        assert_eq!(csv_cell("a,b\"c"), "\"a,b\"\"c\"");
+        assert_eq!(csv_cell("a\nb"), "\"a\nb\"");
+        let outcome = CleanOutcome {
+            input: "in,a.srt".into(),
+            output: "out.srt".into(),
+            action: "另存副本".into(),
+            ok: true,
+            reason: "成功".into(),
+            format: "srt".into(),
+            encoding_in: "UTF-8".into(),
+            encoding_out: "UTF-8".into(),
+            entries: 2,
+            changed_entries: 1,
+            changed_indices: vec![0],
+            modified: true,
+            overlaps: 0,
+            consecutives: 0,
+            bad_blocks: 0,
+            long_line_skips: 0,
+            elapsed_ms: 1.0,
+            dry_run: false,
+        };
+        let failed = CleanOutcome {
+            ok: false,
+            reason: "失败原因".into(),
+            modified: false,
+            changed_entries: 0,
+            ..outcome.clone()
+        };
+        let outcomes = vec![outcome, failed];
+        let s = summarize(&outcomes);
+        assert_eq!(
+            (
+                s.total,
+                s.success,
+                s.failed,
+                s.changed_files,
+                s.changed_entries
+            ),
+            (2, 1, 1, 1, 1)
+        );
+        assert_eq!(report_items(&outcomes)[1].ok, "失败");
+        let o = parse_args(
+            &args(&["x", "--out", "copy", "--report-format", "csv"]),
+            Cmd::Clean,
+        )
+        .unwrap();
+        let rc = dir.join("r.csv");
+        write_report(rc.to_str().unwrap(), "csv", &outcomes, &o).unwrap();
+        let bytes = fs::read(&rc).unwrap();
+        assert_eq!(&bytes[..3], &[0xEF, 0xBB, 0xBF]);
+        let rj = dir.join("sub").join("r.json");
+        write_report(rj.to_str().unwrap(), "json", &outcomes, &o).unwrap();
+        let doc: serde_json::Value =
+            serde_json::from_str(&fs::read_to_string(&rj).unwrap()).unwrap();
+        assert_eq!(doc["summary"]["total"], 2);
+        assert_eq!(doc["items"][0]["action"], "另存副本");
+        let _ = fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn cmd_scan_clean_presets_in_process() {
+        let dir = tmp("cmds");
+        let sub = dir.join("sub");
+        fs::create_dir_all(&sub).unwrap();
+        fs::write(
+            sub.join("a.srt"),
+            "1\n00:00:01,000 --> 00:00:02,000\n他说：好的好的好的好的！\n",
+        )
+        .unwrap();
+        assert_eq!(
+            cmd_scan(&parse_args(&args(&[]), Cmd::Scan).unwrap()),
+            EXIT_USAGE
+        );
+        let scan_opts = parse_args(&args(&[dir.to_str().unwrap(), "--json"]), Cmd::Scan).unwrap();
+        assert_eq!(cmd_scan(&scan_opts), EXIT_OK);
+        let scan_text =
+            parse_args(&args(&[dir.to_str().unwrap(), "--no-recursive"]), Cmd::Scan).unwrap();
+        assert_eq!(cmd_scan(&scan_text), EXIT_OK);
+        assert_eq!(
+            cmd_scan(
+                &parse_args(&args(&[dir.join("missing").to_str().unwrap()]), Cmd::Scan).unwrap()
+            ),
+            EXIT_IO
+        );
+
+        let out_copy = dir.join("copy");
+        let o1 = parse_args(
+            &args(&[
+                sub.join("a.srt").to_str().unwrap(),
+                "--out",
+                "out-dir",
+                "--out-dir",
+                out_copy.to_str().unwrap(),
+            ]),
+            Cmd::Clean,
+        )
+        .unwrap();
+        assert_eq!(cmd_clean(&o1), EXIT_OK);
+        assert!(out_copy.join("a.srt").exists());
+        let out_check = parse_args(
+            &args(&[dir.to_str().unwrap(), "--out", "copy", "--check"]),
+            Cmd::Clean,
+        )
+        .unwrap();
+        assert_eq!(cmd_clean(&out_check), EXIT_NEEDS_CLEAN);
+        let out_dry = parse_args(
+            &args(&[
+                dir.to_str().unwrap(),
+                "--out",
+                "copy",
+                "--dry-run",
+                "--json",
+            ]),
+            Cmd::Clean,
+        )
+        .unwrap();
+        assert_eq!(cmd_clean(&out_dry), EXIT_OK);
+        let out_quiet = parse_args(
+            &args(&[dir.to_str().unwrap(), "--out", "copy", "--quiet"]),
+            Cmd::Clean,
+        )
+        .unwrap();
+        assert_eq!(cmd_clean(&out_quiet), EXIT_OK);
+        let out_badrep = parse_args(
+            &args(&[
+                sub.join("a.srt").to_str().unwrap(),
+                "--out",
+                "copy",
+                "--report-format",
+                "xml",
+            ]),
+            Cmd::Clean,
+        )
+        .unwrap();
+        assert_eq!(cmd_clean(&out_badrep), EXIT_USAGE);
+        let out_missing = parse_args(
+            &args(&[dir.join("missing.srt").to_str().unwrap(), "--out", "copy"]),
+            Cmd::Clean,
+        )
+        .unwrap();
+        assert_eq!(cmd_clean(&out_missing), EXIT_IO);
+        assert_eq!(
+            cmd_clean(&parse_args(&args(&[]), Cmd::Clean).unwrap()),
+            EXIT_USAGE
+        );
+
+        assert_eq!(
+            cmd_presets(&parse_args(&args(&["list"]), Cmd::Presets).unwrap()),
+            EXIT_OK
+        );
+        assert_eq!(
+            cmd_presets(&parse_args(&args(&["list", "--json"]), Cmd::Presets).unwrap()),
+            EXIT_OK
+        );
+        assert_eq!(
+            cmd_presets(&parse_args(&args(&["show", "default"]), Cmd::Presets).unwrap()),
+            EXIT_OK
+        );
+        assert_eq!(
+            cmd_presets(&parse_args(&args(&["show", "asr-repeat"]), Cmd::Presets).unwrap()),
+            EXIT_OK
+        );
+        assert_eq!(
+            cmd_presets(&parse_args(&args(&["show", "nope"]), Cmd::Presets).unwrap()),
+            EXIT_USAGE
+        );
+        assert_eq!(
+            cmd_presets(&parse_args(&args(&["show"]), Cmd::Presets).unwrap()),
+            EXIT_USAGE
+        );
+        // validate：合法预设（内置文件内容写入临时文件）通过；非法/缺失/未知子命令均退出 2
+        let temp_ok = dir.join("ok.srtpreset.json");
+        fs::write(
+            &temp_ok,
+            include_str!("../../../presets/asr-repeat.srtpreset.json"),
+        )
+        .unwrap();
+        assert_eq!(
+            cmd_presets(
+                &parse_args(
+                    &args(&["validate", temp_ok.to_str().unwrap()]),
+                    Cmd::Presets
+                )
+                .unwrap()
+            ),
+            EXIT_OK
+        );
+        assert_eq!(
+            cmd_presets(
+                &parse_args(
+                    &args(&["validate", "--json", temp_ok.to_str().unwrap()]),
+                    Cmd::Presets
+                )
+                .unwrap()
+            ),
+            EXIT_OK
+        );
+        let temp_preset = dir.join("p.srtpreset.json");
+        fs::write(&temp_preset, "{\"id\":\"x\"}").unwrap();
+        assert_eq!(
+            cmd_presets(
+                &parse_args(
+                    &args(&["validate", temp_preset.to_str().unwrap()]),
+                    Cmd::Presets
+                )
+                .unwrap()
+            ),
+            EXIT_USAGE
+        );
+        assert_eq!(
+            cmd_presets(
+                &parse_args(
+                    &args(&["validate", dir.join("missing.json").to_str().unwrap()]),
+                    Cmd::Presets
+                )
+                .unwrap()
+            ),
+            EXIT_USAGE
+        );
+        assert_eq!(
+            cmd_presets(&parse_args(&args(&["validate"]), Cmd::Presets).unwrap()),
+            EXIT_USAGE
+        );
+        assert_eq!(
+            cmd_presets(&parse_args(&args(&["badsub"]), Cmd::Presets).unwrap()),
+            EXIT_USAGE
+        );
+        assert_eq!(
+            cmd_presets(&parse_args(&args(&[]), Cmd::Presets).unwrap()),
+            EXIT_USAGE
+        );
+        let _ = fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn watch_helpers_and_once_in_process() {
+        use crate::watch::should_ignore;
+        let dir = tmp("watch_once");
+        assert!(should_ignore(&dir.join("note.txt"), None));
+        assert!(should_ignore(&dir.join(".hidden.srt"), None));
+        assert!(should_ignore(&dir.join("a.tmp"), None));
+        assert!(should_ignore(&dir.join("a.part"), None));
+        assert!(should_ignore(&dir.join("a.srt~"), None));
+        assert!(should_ignore(&dir.join("a.srt.tmp_1_2"), None));
+        assert!(should_ignore(&dir.join("a_clean.srt"), None));
+        assert!(should_ignore(&dir.join("a_clean(2).srt"), None));
+        let od = dir.join("out");
+        assert!(should_ignore(&od.join("x.srt"), Some(&od)));
+        assert!(!should_ignore(&dir.join("ok.srt"), Some(&od)));
+        let _ = fs::remove_dir_all(&dir);
+
+        let dir2 = tmp("watch_once2");
+        fs::write(
+            dir2.join("a.srt"),
+            "1\n00:00:01,000 --> 00:00:02,000\n谢谢谢谢谢谢\n",
+        )
+        .unwrap();
+        fs::write(dir2.join("skip.tmp"), "x").unwrap();
+        let log = dir2.join("log.jsonl");
+        let cfg = WatchConfig {
+            inputs: vec![dir2.clone()],
+            out_mode: OutMode::Copy,
+            rules: CleanRules::default(),
+            debounce_ms: 100,
+            once: true,
+            log_file: Some(log.clone()),
+        };
+        assert_eq!(crate::watch::run(cfg), EXIT_OK);
+        assert!(dir2.join("a_clean.srt").exists());
+        let log_text = fs::read_to_string(&log).unwrap();
+        assert!(log_text.contains("\"event\":\"processed\""));
+        assert!(log_text.contains("a.srt"));
+        let _ = fs::remove_dir_all(&dir2);
+    }
+
+    #[test]
+    fn watch_run_fatal_paths() {
+        let base = WatchConfig {
+            inputs: vec![PathBuf::from("Z:\\definitely-missing-dir-xyz")],
+            out_mode: OutMode::Copy,
+            rules: CleanRules::default(),
+            debounce_ms: 50,
+            once: true,
+            log_file: None,
+        };
+        assert_eq!(crate::watch::run(base), EXIT_WATCH_FATAL);
+        let dir = tmp("watch_fatal");
+        let ow = WatchConfig {
+            inputs: vec![dir.clone()],
+            out_mode: OutMode::Overwrite,
+            rules: CleanRules::default(),
+            debounce_ms: 50,
+            once: true,
+            log_file: None,
+        };
+        assert_eq!(crate::watch::run(ow), EXIT_WATCH_FATAL);
+        let bad_out = WatchConfig {
+            inputs: vec![dir.clone()],
+            out_mode: OutMode::OutDir(PathBuf::from("Z:\\no-such-drive-xyz\\out")),
+            rules: CleanRules::default(),
+            debounce_ms: 50,
+            once: true,
+            log_file: None,
+        };
+        assert_eq!(crate::watch::run(bad_out), EXIT_WATCH_FATAL);
+        let _ = fs::remove_dir_all(&dir);
+    }
+}
