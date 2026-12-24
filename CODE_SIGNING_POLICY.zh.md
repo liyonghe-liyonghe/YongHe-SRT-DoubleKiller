@@ -16,7 +16,7 @@ Free code signing provided by [SignPath.io](https://about.signpath.io/), certifi
 
 项目的 SignPath Foundation 申请获批后，Windows 发布产物（NSIS 安装包、绿色版可执行文件、CLI 可执行文件）将通过 SignPath.io 使用 SignPath Foundation 签发的证书进行代码签名。每次发布签名请求均需由项目 Approver 人工批准；只有由本仓库 GitHub Actions 工作流 [`.github/workflows/release.yml`](.github/workflows/release.yml) 从本仓库源码构建的二进制才会提交签名。签名包中可能包含未签名的上游开源库与系统组件（例如 WebView2 / 系统库）。
 
-当前状态（v0.14.0，2026-12-24）：SignPath Foundation 申请待提交/审批中，因此已发布的 v0.14.0 Windows 二进制**未签名**；在启用签名前，发布提供 `SHA256SUMS`、`sbom.cdx.json` 与 GitHub 构建来源证明，校验步骤与 SmartScreen 提示见 [docs/VERIFYING_RELEASES.md](docs/VERIFYING_RELEASES.md)。
+当前状态（v0.14.0，2026-12-24）：SignPath Foundation 申请已于 2026-12-24 提交，正在等待 SignPath Foundation 审核/批准（尚未获批），因此已发布的 v0.14.0 Windows 二进制**未签名**；在启用签名前，发布提供 `SHA256SUMS`、`sbom.cdx.json` 与 GitHub 构建来源证明，校验步骤与 SmartScreen 提示见 [docs/VERIFYING_RELEASES.md](docs/VERIFYING_RELEASES.md)。
 
 ## 团队角色
 

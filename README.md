@@ -127,7 +127,7 @@ This project is MIT licensed; see `LICENSE` for details. There are 25 third-part
 
 ### Code signing policy
 
-Windows release artifacts are intended to be code-signed through SignPath Foundation's free code signing for open-source projects (Free code signing provided by [SignPath.io](https://about.signpath.io/), certificate by [SignPath Foundation](https://signpath.org/)); the application is pending approval, and v0.14.0 is currently released unsigned (see `docs/VERIFYING_RELEASES.md` for verification and SmartScreen guidance). Full team roles, security requirements, and privacy policy are in [CODE_SIGNING_POLICY.md](CODE_SIGNING_POLICY.md) (中文: [CODE_SIGNING_POLICY.zh.md](CODE_SIGNING_POLICY.zh.md)).
+Windows release artifacts are intended to be code-signed through SignPath Foundation's free code signing for open-source projects (Free code signing provided by [SignPath.io](https://about.signpath.io/), certificate by [SignPath Foundation](https://signpath.org/)); the application was submitted on 2026-12-24 and is awaiting SignPath Foundation review/approval, and v0.14.0 is currently released unsigned (see `docs/VERIFYING_RELEASES.md` for verification and SmartScreen guidance). Full team roles, security requirements, and privacy policy are in [CODE_SIGNING_POLICY.md](CODE_SIGNING_POLICY.md) (中文: [CODE_SIGNING_POLICY.zh.md](CODE_SIGNING_POLICY.zh.md)).
 
 ### Maintenance notes
 

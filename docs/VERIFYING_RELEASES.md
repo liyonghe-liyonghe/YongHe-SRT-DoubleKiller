@@ -4,7 +4,7 @@
 
 ## 1. 当前签名状态（v0.14.0，2026-12-24）
 
-- **Windows 构建当前未签名**。按方案 §7.4：首选向 SignPath Foundation 申请开源项目免费代码签名；仓库侧 SignPath 要求的公开 [Code signing policy](../CODE_SIGNING_POLICY.md)（角色职责、MFA 要求、隐私政策、`Free code signing provided by SignPath.io, certificate by SignPath Foundation` 声明）已就绪，但 SignPath 官网申请表尚未提交（需维护者本人在 signpath.org/apply 完成外部表单、联系信息确认与条款接受，并由 SignPath Foundation 人工审核）。因此本版本按**降级路径（路径 B）**发布：不接证书、不阻塞发布，以 `SHA256SUMS` + GitHub 构建来源证明 + SBOM 作为完整性信任锚。
+- **Windows 构建当前未签名**。按方案 §7.4：首选向 SignPath Foundation 申请开源项目免费代码签名；仓库侧 SignPath 要求的公开 [Code signing policy](../CODE_SIGNING_POLICY.md)（角色职责、MFA 要求、隐私政策、`Free code signing provided by SignPath.io, certificate by SignPath Foundation` 声明）已就绪；SignPath 官网申请表已于 2026-12-24 由维护者本人完成 reCAPTCHA、MFA 与条款确认并提交（页面回执：Form submitted / Thank you, we'll be in touch soon），目前等待 SignPath Foundation 人工审核（尚未获批）。因此本版本按**降级路径（路径 B）**发布：不接证书、不阻塞发布，以 `SHA256SUMS` + GitHub 构建来源证明 + SBOM 作为完整性信任锚。
 - 代码签名政策详情见 [CODE_SIGNING_POLICY.md](../CODE_SIGNING_POLICY.md)（中文：[CODE_SIGNING_POLICY.zh.md](../CODE_SIGNING_POLICY.zh.md)）。
 - **SmartScreen 提示**：未签名 exe / 安装包在 Windows 首次运行时可能被 SmartScreen 拦截，显示“Windows 已保护你的电脑”。请在确认下载来源为官方 GitHub Release 后点击“更多信息 → 仍要运行”，并按 §3、§4 核对校验和与来源证明后再运行。
 - **签名接入位已保留**：`.github/workflows/release.yml` 内置签名接入步骤；维护者获批 SignPath Foundation 或接入商业证书后，在仓库 Secrets 配置 `WINDOWS_SIGN_COMMAND`（外部签名命令/服务）或 `WINDOWS_CERTIFICATE_THUMBPRINT`（证书指纹，可配 `WINDOWS_CERT_DIGEST` / `WINDOWS_TIMESTAMP_URL`），即可在后续标签构建中自动启用签名与 `signtool verify /pa` 断言，无需改动业务代码。启用后请同步更新本节与 README 的未签名说明。

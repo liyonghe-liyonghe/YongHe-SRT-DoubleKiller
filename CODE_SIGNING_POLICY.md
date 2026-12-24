@@ -16,7 +16,7 @@ Free code signing provided by [SignPath.io](https://about.signpath.io/), certifi
 
 Windows release artifacts (NSIS installer, portable executable, and CLI executable) are intended to be code-signed through SignPath.io using a certificate issued by SignPath Foundation once the project’s application is approved. Each release signing request requires manual approval by a project Approver. Only binaries built from source code in this repository by the GitHub Actions workflow [`.github/workflows/release.yml`](.github/workflows/release.yml) are submitted for signing. The signed packages may include unsigned upstream open-source libraries and system components (for example WebView2 / system libraries).
 
-Current status (v0.14.0, 2026-12-24): the SignPath Foundation application is pending submission/approval, so the published v0.14.0 Windows binaries are **unsigned**. Until signing is enabled, releases provide `SHA256SUMS`, `sbom.cdx.json`, and GitHub build provenance attestations; verification and SmartScreen guidance are in [docs/VERIFYING_RELEASES.md](docs/VERIFYING_RELEASES.md).
+Current status (v0.14.0, 2026-12-24): the SignPath Foundation application was submitted on 2026-12-24 and is awaiting SignPath Foundation review/approval, so the published v0.14.0 Windows binaries are **unsigned**. Until signing is enabled, releases provide `SHA256SUMS`, `sbom.cdx.json`, and GitHub build provenance attestations; verification and SmartScreen guidance are in [docs/VERIFYING_RELEASES.md](docs/VERIFYING_RELEASES.md).
 
 ## Team roles
 

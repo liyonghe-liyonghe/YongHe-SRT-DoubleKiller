@@ -127,7 +127,7 @@ CHANGELOG.zh.md      变更日志（中文）
 
 ### 代码签名政策（Code signing policy）
 
-本项目的 Windows 发布产物计划通过 SignPath Foundation 提供的免费代码签名（Free code signing provided by [SignPath.io](https://about.signpath.io/), certificate by [SignPath Foundation](https://signpath.org/)）；申请待审批，v0.14.0 当前为未签名发布（校验方式与 SmartScreen 提示见 `docs/VERIFYING_RELEASES.md`）。完整角色职责、安全要求与隐私政策见 [CODE_SIGNING_POLICY.zh.md](CODE_SIGNING_POLICY.zh.md)（English: [CODE_SIGNING_POLICY.md](CODE_SIGNING_POLICY.md)）。
+本项目的 Windows 发布产物计划通过 SignPath Foundation 提供的免费代码签名（Free code signing provided by [SignPath.io](https://about.signpath.io/), certificate by [SignPath Foundation](https://signpath.org/)）；申请已于 2026-12-24 提交、正在等待 SignPath Foundation 审核/批准（尚未获批），v0.14.0 当前为未签名发布（校验方式与 SmartScreen 提示见 `docs/VERIFYING_RELEASES.md`）。完整角色职责、安全要求与隐私政策见 [CODE_SIGNING_POLICY.zh.md](CODE_SIGNING_POLICY.zh.md)（English: [CODE_SIGNING_POLICY.md](CODE_SIGNING_POLICY.md)）。
 
 ### 维护说明
 

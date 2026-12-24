@@ -67,8 +67,8 @@ node scripts/bump_version.mjs --check      # 再次确认
 
 ## 4. 代码签名与降级路径（阶段五裁决）
 
-- **首选（路径 A）**：SignPath Foundation 开源项目免费签名申请（人工审核）。仓库侧前置件已就绪：[CODE_SIGNING_POLICY.md](../CODE_SIGNING_POLICY.md) / [CODE_SIGNING_POLICY.zh.md](../CODE_SIGNING_POLICY.zh.md)（含 SignPath 规定的 `Free code signing provided by SignPath.io, certificate by SignPath Foundation` 声明、Authors/Reviewers/Approvers 角色、MFA 要求与隐私政策），README 首页与 Release 说明均已链接；后续步骤需维护者本人通过 <https://signpath.org/apply> 提交申请表并接受条款（需确认联系人、MFA 与角色信息，GitHub token/API 不参与该外部表单）。获批后在仓库 Secrets 配置 `WINDOWS_SIGN_COMMAND`（外部签名命令/服务）或 `WINDOWS_CERTIFICATE_THUMBPRINT`（证书指纹）并启用 `release.yml` 的签名验证步骤（`signtool verify /pa`）。
-- **当前状态（路径 B 降级，v0.14.0）**：SignPath Foundation 申请尚未提交/获批，发布走**未签名降级路径**：`SHA256SUMS` + GitHub 构建来源证明 + `sbom.cdx.json`；README 与 `docs/VERIFYING_RELEASES.md` 已明示未签名与 SmartScreen 提示；`release.yml` 保留签名接入位（配置 Secrets 即可切换，不改业务代码）。
+- **首选（路径 A）**：SignPath Foundation 开源项目免费签名申请（人工审核）。仓库侧前置件已就绪：[CODE_SIGNING_POLICY.md](../CODE_SIGNING_POLICY.md) / [CODE_SIGNING_POLICY.zh.md](../CODE_SIGNING_POLICY.zh.md)（含 SignPath 规定的 `Free code signing provided by SignPath.io, certificate by SignPath Foundation` 声明、Authors/Reviewers/Approvers 角色、MFA 要求与隐私政策），README 首页与 Release 说明均已链接；申请表已于 2026-12-24 通过 <https://signpath.org/apply> 由维护者本人提交（完成 reCAPTCHA、MFA 与条款确认，申请人为 Yonghe Li / 1042398123@qq.com，页面回执 Form submitted / Thank you, we'll be in touch soon），目前处于 SignPath Foundation 人工审核阶段（尚未获批）。获批后在仓库 Secrets 配置 `WINDOWS_SIGN_COMMAND`（外部签名命令/服务）或 `WINDOWS_CERTIFICATE_THUMBPRINT`（证书指纹）并启用 `release.yml` 的签名验证步骤（`signtool verify /pa`）。
+- **当前状态（路径 B 降级，v0.14.0）**：SignPath Foundation 申请已于 2026-12-24 提交并等待人工审核（尚未获批），发布走**未签名降级路径**：`SHA256SUMS` + GitHub 构建来源证明 + `sbom.cdx.json`；README 与 `docs/VERIFYING_RELEASES.md` 已明示未签名与 SmartScreen 提示；`release.yml` 保留签名接入位（配置 Secrets 即可切换，不改业务代码）。
 - 证书、令牌、密钥只存 GitHub Secrets 与保管人处，不入库、不写文档正文。
 
 ## 5. 包管理器与商店渠道（本阶段不执行）
@@ -123,7 +123,7 @@ node scripts/bump_version.mjs --check      # 再次确认
 |---|---|---|---|
 | GitHub 仓库写权限（`liyonghe-liyonghe/YongHe-SRT-DoubleKiller`） | 推送、标签、Release、分支保护设置 | 维护者 YongHe | 人员变动时立即轮换/摘除 |
 | GitHub Actions Secrets（`WINDOWS_SIGN_COMMAND`、`WINDOWS_CERTIFICATE_THUMBPRINT`，可选 `WINDOWS_CERT_DIGEST` / `WINDOWS_TIMESTAMP_URL`） | Windows 代码签名接入位（当前未配置，走降级路径） | 维护者 YongHe | 不落库、不写文档正文；泄露即吊销重签 |
-| SignPath Foundation 账号/令牌（获批后启用） | 开源代码签名服务接入 | 尚未获批/未配置 | 获批后按 SignPath 流程接入并登记 |
+| SignPath Foundation 账号/令牌（获批后启用） | 开源代码签名服务接入 | 申请已于 2026-12-24 提交，审核中；账号/令牌未配置 | 获批后按 SignPath 流程接入并登记 |
 | 商业代码签名证书/私钥（如改用路径 B 商业证书） | Windows 安装包/可执行签名 | 未购置 | 硬件/托管存储；到期前续签 |
 | 社区分发账号（winget/AUR/Flathub） | 阶段五按裁决**不注册** | — | 后续重启另行立项与登记 |
 | 本机配置/日志路径 | `config_dir`（`config.json`、`config_backups/`）与 `log_dir`（会话日志 7 天轮转） | 用户本机 | 不含远程凭据；导出配置前请脱敏本机路径 |
