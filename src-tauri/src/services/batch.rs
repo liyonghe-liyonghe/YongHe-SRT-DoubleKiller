@@ -12,6 +12,7 @@ use serde::{Deserialize, Serialize};
 use std::collections::HashSet;
 use std::fs;
 use std::path::Path;
+#[cfg(windows)]
 use std::process::Command;
 use std::sync::{Arc, LazyLock};
 use std::thread;

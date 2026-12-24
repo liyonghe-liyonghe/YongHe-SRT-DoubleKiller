@@ -9,6 +9,7 @@ use std::sync::Arc;
 use std::time::{Duration, Instant, UNIX_EPOCH};
 use tauri::{AppHandle, Emitter};
 
+#[cfg(windows)]
 const EXCLUDE_DIRS_WIN: [&str; 4] = [
     "C:\\WINDOWS",
     "C:\\PROGRAM FILES",
