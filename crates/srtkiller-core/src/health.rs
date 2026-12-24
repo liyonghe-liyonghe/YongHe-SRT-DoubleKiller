@@ -1,5 +1,5 @@
 //! 字幕健康检查：序号断裂(黄) / 时间轴逆序(红) / 空条目(灰)
-use crate::core::parsers::{time_to_ms, SrtEntry};
+use crate::parsers::{time_to_ms, SrtEntry};
 
 #[derive(Clone, Debug, Default)]
 pub struct Health {

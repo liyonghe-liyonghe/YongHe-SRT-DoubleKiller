@@ -4,6 +4,31 @@
 
 Notable changes to YongHe-SRT-DoubleKiller (泳和字幕内容重复清理). Version numbers match the application version.
 
+## v0.11.0 — 2026-12-24
+
+### Added
+
+- Cargo workspace: the root `Cargo.toml` now manages `crates/srtkiller-core` (pure logic core library, no Tauri dependency), `crates/srtkiller-cli` (the `srtkiller` executable), and `src-tauri` (Tauri thin shell).
+- `srtkiller` CLI v1 (`crates/srtkiller-cli`): `scan` / `clean` / `watch` / `presets` subcommands; exit-code contract `0/1/2/3/4`; `--out copy|overwrite|out-dir`, `--dry-run`, `--check`, `--report` (JSON/CSV with the same CSV columns as the GUI batch report), `--symbols`, `--encoding auto|keep|utf-8|utf-8-bom`, `--jobs`, and rule flags; full reference in `docs/cli.md`.
+- watch-folder daemon: notify events + 500 ms debounce + write-stability check (size/mtime unchanged across two consecutive polls and readable) + ignore rules (hidden entries, `.fmg_bak`, temp suffixes, `*_clean.*`, output-directory loop guard) + per-file failure isolation with exponential backoff retry + graceful Ctrl-C/SIGTERM exit + JSONL log (with FNV-1a 64-bit file fingerprint).
+- `srtkiller-core`: migrated all `parsers`/`duplicate`/`process`/`encoding`/`diff`/`health` modules (the original 18 unit tests moved along and stay green); added `CleanRules` (single source of the cleaning rules, defaults matching the GUI), `EventSink`/`ProgressSink` abstractions (GUI side adapts via `TauriEventSink`, event names and JSON payloads unchanged), and pure pipeline functions `scan_files`/`analyze_file`/`clean_file`/`apply_batch`.
+- Config service `schema_version` 2.0.0 → 3.0.0: `Config` embeds `CleanRules` via `#[serde(flatten)]` (JSON fields and frontend API remain flat and unchanged); 2.0.0 configs migrate losslessly (all field values preserved; the migration is recorded as a repair entry).
+- Integration docs: `docs/integrations/asr-postprocess.md` (equivalent flags for ASR post-processing and a faster-whisper pipeline) and `docs/integrations/translation-qa.md` (`scan --json` + `clean --check` gate script and CI example).
+- Local CI script `scripts/ci_local.py`: npm build + `cargo test --workspace` + CLI/headless builds + dependency-tree independence check (`CLI-INDEP`, no tauri/webkit/gtk) + benchmark gate + CLI golden equivalence gate.
+
+### Quality and gates
+
+- Tests: `cargo test --workspace` — 38 tests all green (srtkiller-core 24, srtkiller-cli integration 6, src-tauri 8; all original 25 retained).
+- Equivalence: `bench/verify_cli_golden.py --gate` → `CLI-GOLDEN: PASS` (81 benchmark corpus files, CLI output byte-identical to the Stage-1 headless entry); `bench/run_benchmark.py --gate` → `BENCH-GATE: PASS` (no semantic regression).
+- Independence: `cargo tree -p srtkiller-cli` lists 41 crates, none of tauri/webkit/gtk.
+- Local CI: `python scripts/ci_local.py --offline` → `LOCAL-CI: PASS` (Windows).
+- Not completed: Linux-side local CI and `ldd srtkiller` were not executed on this machine; GitHub push / Release packaging (CLI archives for both platforms) is pending credentials and external conditions.
+
+### Changed
+
+- Version bumped to `0.11.0` everywhere (`package.json`, `package-lock.json`, `Cargo.toml`, `Cargo.lock`, `tauri.conf.json`, `index.html`, frontend/backend version constants, 15-language Help Center, both READMEs); the folder is now `SRT字幕重复清理工具-tauri-V0.11.0` (derived from V0.10.0); V0.10.0 and older folders stay frozen.
+- GUI default cleaning semantics unchanged (`src-tauri`'s 41 Tauri command signatures and frontend API untouched; the `core/` modules are re-exported under the same alias after moving to `srtkiller-core`).
+
 ## v0.10.0 — 2026-12-24
 
 ### Added

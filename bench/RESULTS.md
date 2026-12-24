@@ -1,7 +1,7 @@
 # 效果基准结果（Benchmark RESULTS）
 
-- 生成时间：2026-12-24 03:53:26（UTC）
-- 被测版本：v0.10.0（无头入口 `src-tauri/examples/headless_clean.rs`，复用 `core::process` 与 GUI 默认 `Config`）
+- 生成时间：2026-12-24 05:02:56（UTC）
+- 被测版本：v0.11.0（无头入口 `src-tauri/examples/headless_clean.rs`，复用 `core::process` 与 GUI 默认 `Config`）
 - 语料种子：20261224（`bench/generate_corpus.py` 确定性生成）
 - 机器：Windows-10-10.0.19045-SP0｜CPU Intel64 Family 6 Model 79 Stepping 1, GenuineIntel（12 线程）｜内存 31.8 GB｜Python 3.12.10
 - 复现：`python bench/run_benchmark.py`（`--gate` 启用闸门退出码）
@@ -68,17 +68,17 @@
 
 | 文件 | 条目 | 改动条目 | 改动占比 | 连续重复 pair | 时间重叠 pair | 输入编码 | 输出编码 | 耗时 ms |
 |---|---|---|---|---|---|---|---|---|
-| real/sintel-open-movie/sintel_en.srt | 26 | 4 | 15.38% | 0 | 0 | UTF-8 | UTF-8 | 29.54 |
-| real/sintel-open-movie/sintel_de.srt | 26 | 3 | 11.54% | 0 | 0 | UTF-8 | UTF-8 | 4.17 |
-| real/tears-of-steel-open-movie/TOS-en.srt | 76 | 25 | 32.89% | 1 | 0 | UTF-8 | UTF-8 | 7.45 |
-| real/tears-of-steel-open-movie/TOS-de.srt | 76 | 17 | 22.37% | 0 | 0 | UTF-8 | UTF-8 | 7.75 |
+| real/sintel-open-movie/sintel_en.srt | 26 | 4 | 15.38% | 0 | 0 | UTF-8 | UTF-8 | 19.57 |
+| real/sintel-open-movie/sintel_de.srt | 26 | 3 | 11.54% | 0 | 0 | UTF-8 | UTF-8 | 3.98 |
+| real/tears-of-steel-open-movie/TOS-en.srt | 76 | 25 | 32.89% | 1 | 0 | UTF-8 | UTF-8 | 8.30 |
+| real/tears-of-steel-open-movie/TOS-de.srt | 76 | 17 | 22.37% | 0 | 0 | UTF-8 | UTF-8 | 7.07 |
 
 - 真实素材集尚未做人工双复核标注，因此不计入 Precision/Recall/F1；仅用于验证解析、编码、鲁棒性与吞吐。真实文本暴露的行为：4 个文件共 204 条目中 49 条被改动，绝大多数为英文省略号 `...` 被行内压缩为 `..`、长音重复被压缩（如 `Whoaaa!`→`Whoaa!`、`Nooooo!`→`Noo!`、`RAAAAAAAAH!`→`RAAH!`）以及行尾空白清理；这些属于默认配置下的规则可判定改动，但提示阶段三预设设计需要评估标点/拟声词保护策略（见 `docs/cases/` 两篇案例记录）。
 
 ## 5. 性能与资源
 
-- 合成集整批挂钟耗时：1514.8 ms；单文件 elapsed 合计 461.7 ms；冷启动 63.3 ms
-- 吞吐：50.8 文件/秒，2077 条目/秒（合成集）
+- 合成集整批挂钟耗时：673.6 ms；单文件 elapsed 合计 426.0 ms；冷启动 58.4 ms
+- 吞吐：114.3 文件/秒，4670 条目/秒（合成集）
 - 峰值内存（psutil，若可用）：9.7
 
 ## 6. 出口闸门判定

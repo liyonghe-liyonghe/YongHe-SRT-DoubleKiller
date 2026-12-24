@@ -2,6 +2,7 @@ pub mod analyze;
 pub mod batch;
 pub mod cache;
 pub mod config;
+pub mod events;
 pub mod log;
 pub mod preview;
 pub mod scan;

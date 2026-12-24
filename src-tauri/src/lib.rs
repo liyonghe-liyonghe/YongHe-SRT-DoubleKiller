@@ -1,6 +1,10 @@
 //! 泳和字幕内容重复清理（YongHe-SRT-DoubleKiller） · Tauri v2 后端入口
 pub mod commands;
-pub mod core;
+/// 核心纯逻辑库由 srtkiller-core 提供（阶段二 Cargo workspace 化）；
+/// 这里以同名模块别名导出，保持既有 `crate::core::*` 路径与 41 个 Tauri 命令签名不变。
+pub mod core {
+    pub use srtkiller_core::*;
+}
 pub mod error;
 pub mod services;
 pub mod state;

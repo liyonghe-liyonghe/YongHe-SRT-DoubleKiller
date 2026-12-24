@@ -3,6 +3,7 @@
 use crate::core::encoding::{encode_text, EncodeOptions};
 use crate::error::{codes, AppError, AppResult};
 use crate::services::analyze::ensure_processed;
+use crate::services::events::TauriEventSink;
 use crate::services::scan::make_entry;
 use crate::state::{AppState, FileEntry, TaskCtl};
 use chrono::Local;
@@ -15,9 +16,9 @@ use std::process::Command;
 use std::sync::{Arc, LazyLock};
 use std::thread;
 use std::time::{Duration, Instant};
-use tauri::{AppHandle, Emitter};
+use tauri::AppHandle;
 
-pub const PATH_MAX_LEN_SAFE: usize = 240;
+pub use srtkiller_core::pipeline::{generate_copy_path, is_path_too_long, PATH_MAX_LEN_SAFE};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum BatchOp {
@@ -232,49 +233,6 @@ pub fn snapshot_check(app: &AppHandle, state: &Arc<AppState>) -> Option<Snapshot
         valid: ok,
         invalid_reason: reason,
     })
-}
-
-pub fn is_path_too_long(p: &str) -> bool {
-    p.chars().count() > PATH_MAX_LEN_SAFE
-}
-
-/// 生成副本路径：basename_clean.ext，冲突追加 (n)；Windows 下完整路径 >240 字符预截断 basename（最少 8 字符）
-pub fn generate_copy_path(orig_path: &str) -> String {
-    let p = Path::new(orig_path);
-    let folder = p.parent().map(|x| x.to_string_lossy().to_string()).unwrap_or_default();
-    let stem = p.file_stem().and_then(|s| s.to_str()).unwrap_or("file").to_string();
-    let ext = p.extension().and_then(|s| s.to_str()).unwrap_or("").to_string();
-    let suffix = "_clean";
-    let mut base = stem;
-    if cfg!(windows) {
-        let folder_len = folder.chars().count();
-        if folder_len + base.chars().count() + suffix.len() + ext.len() + 5 > PATH_MAX_LEN_SAFE {
-            let keep = PATH_MAX_LEN_SAFE
-                .saturating_sub(folder_len + suffix.len() + ext.len() + 5)
-                .max(8);
-            base = base.chars().take(keep).collect();
-        }
-    }
-    let mut counter = 0usize;
-    loop {
-        let cnt_suffix = if counter == 0 { String::new() } else { format!("({})", counter) };
-        let make_name = |b: &str| {
-            if ext.is_empty() {
-                format!("{}{}{}", b, suffix, cnt_suffix)
-            } else {
-                format!("{}{}{}.{}", b, suffix, cnt_suffix, ext)
-            }
-        };
-        let mut np = Path::new(&folder).join(make_name(&base)).to_string_lossy().to_string();
-        if cfg!(windows) && np.chars().count() > PATH_MAX_LEN_SAFE {
-            let short: String = base.chars().take(8).collect();
-            np = Path::new(&folder).join(make_name(&short)).to_string_lossy().to_string();
-        }
-        if !Path::new(&np).exists() {
-            return np;
-        }
-        counter += 1;
-    }
 }
 
 static TRAILING_WS_MULTILINE: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"(?m)[ \t]+$").unwrap());
@@ -560,6 +518,7 @@ pub fn run_batch(
     let mut paused_emitted = false;
     let mut stopped = false;
     let mut last_path = String::new();
+    let sink = TauriEventSink::new(app);
 
     loop {
         if ctl.is_cancelled() {
@@ -569,10 +528,7 @@ pub fn run_batch(
         if ctl.is_paused() {
             if !paused_emitted {
                 paused_emitted = true;
-                let _ = app.emit(
-                    "batch://progress",
-                    BatchProgress { done: idx, total, eta_ms: 0, paused: true },
-                );
+                sink.emit_ser("batch://progress", &BatchProgress { done: idx, total, eta_ms: 0, paused: true });
             }
             thread::sleep(Duration::from_millis(50));
             continue;
@@ -605,9 +561,9 @@ pub fn run_batch(
                                 ok: "成功".into(),
                                 reason: String::new(),
                             });
-                            let _ = app.emit(
+                            sink.emit_ser(
                                 "batch://item",
-                                BatchItemEvent { name, status: "ok".into(), elapsed_ms: Some(elapsed), reason: None },
+                                &BatchItemEvent { name, status: "ok".into(), elapsed_ms: Some(elapsed), reason: None },
                             );
                         }
                         Err(msg) => {
@@ -617,9 +573,9 @@ pub fn run_batch(
                                 ok: "失败".into(),
                                 reason: op.reason_fail().to_string(),
                             });
-                            let _ = app.emit(
+                            sink.emit_ser(
                                 "batch://item",
-                                BatchItemEvent {
+                                &BatchItemEvent {
                                     name,
                                     status: "fail".into(),
                                     elapsed_ms: Some(elapsed),
@@ -636,17 +592,17 @@ pub fn run_batch(
                         ok: "跳过".into(),
                         reason: reason.clone(),
                     });
-                    let _ = app.emit(
+                    sink.emit_ser(
                         "batch://item",
-                        BatchItemEvent { name, status: "skip".into(), elapsed_ms: None, reason: Some(reason) },
+                        &BatchItemEvent { name, status: "skip".into(), elapsed_ms: None, reason: Some(reason) },
                     );
                 }
                 last_path = path;
             }
             None => {
-                let _ = app.emit(
+                sink.emit_ser(
                     "batch://item",
-                    BatchItemEvent { name: format!("#{}", fi), status: "skip".into(), elapsed_ms: None, reason: Some("索引无效".into()) },
+                    &BatchItemEvent { name: format!("#{}", fi), status: "skip".into(), elapsed_ms: None, reason: Some("索引无效".into()) },
                 );
             }
         }
@@ -660,9 +616,9 @@ pub fn run_batch(
             } else {
                 0
             };
-            let _ = app.emit(
+            sink.emit_ser(
                 "batch://progress",
-                BatchProgress { done: idx, total, eta_ms: eta.max(0), paused: false },
+                &BatchProgress { done: idx, total, eta_ms: eta.max(0), paused: false },
             );
             last_progress = now;
         }
@@ -715,7 +671,7 @@ pub fn run_batch(
         action: action.clone(),
         stopped,
     };
-    let _ = app.emit("batch://done", &done);
+    sink.emit_ser("batch://done", &done);
     done
 }
 

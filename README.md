@@ -23,9 +23,9 @@ Supported platforms: Windows and Linux editions built from the same source at th
 
 *Figure 4: Built-in Help Center — dual views (Normal / Detailed) with full-text search, explaining rules, buttons, and options item by item.*
 
-- Version: `0.10.0`
+- Version: `0.11.0`
 - License: MIT (see `LICENSE`)
-- Public release tag: `v0.10.0`
+- Public release tag: `v0.11.0`
 - Supported platforms: Windows / Linux
 - Changelog: [CHANGELOG.md](CHANGELOG.md)
 - GitHub Homepage: https://github.com/liyonghe-liyonghe/YongHe-SRT-DoubleKiller
@@ -46,9 +46,9 @@ Supported platforms: Windows and Linux editions built from the same source at th
 
 ## Running
 
-Option 1 (Windows): download `YongHe-SRT-DoubleKiller_0.10.0_x64-setup.exe` (installer) or `yonghe-srt-doublekiller.exe` (portable) from the Release attachments and install or run it directly (the portable executable needs no installation).
+Option 1 (Windows): download `YongHe-SRT-DoubleKiller_0.11.0_x64-setup.exe` (installer) or `yonghe-srt-doublekiller.exe` (portable) from the Release attachments and install or run it directly (the portable executable needs no installation).
 
-Option 2 (Linux): download `YongHe-SRT-DoubleKiller_0.10.0_amd64.deb` or `YongHe-SRT-DoubleKiller_0.10.0_amd64.AppImage` from the Release attachments. Install the `.deb` with `sudo apt install ./YongHe-SRT-DoubleKiller_0.10.0_amd64.deb`, or make the `.AppImage` executable and run it directly (`chmod +x YongHe-SRT-DoubleKiller_0.10.0_amd64.AppImage && ./YongHe-SRT-DoubleKiller_0.10.0_amd64.AppImage`). The Linux build shares the same source and version number as the Windows build.
+Option 2 (Linux): download `YongHe-SRT-DoubleKiller_0.11.0_amd64.deb` or `YongHe-SRT-DoubleKiller_0.11.0_amd64.AppImage` from the Release attachments. Install the `.deb` with `sudo apt install ./YongHe-SRT-DoubleKiller_0.11.0_amd64.deb`, or make the `.AppImage` executable and run it directly (`chmod +x YongHe-SRT-DoubleKiller_0.11.0_amd64.AppImage && ./YongHe-SRT-DoubleKiller_0.11.0_amd64.AppImage`). The Linux build shares the same source and version number as the Windows build.
 
 Option 3: build from source and run (see the next section).
 

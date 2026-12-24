@@ -4,6 +4,31 @@
 
 本文件记录泳和字幕内容重复清理（YongHe-SRT-DoubleKiller）的显著变更；版本号与程序版本一致。
 
+## v0.11.0 — 2026-12-24
+
+### 新增
+
+- Cargo workspace 化：根 `Cargo.toml` 统一管理 `crates/srtkiller-core`（纯逻辑核心库，不依赖 Tauri）、`crates/srtkiller-cli`（`srtkiller` 可执行）与 `src-tauri`（Tauri 薄壳）。
+- `srtkiller` CLI v1（`crates/srtkiller-cli`）：`scan` / `clean` / `watch` / `presets` 子命令；退出码契约 `0/1/2/3/4`；`--out copy|overwrite|out-dir`、`--dry-run`、`--check`、`--report`（JSON/CSV，CSV 列与 GUI 批量报告同源）、`--symbols`、`--encoding auto|keep|utf-8|utf-8-bom`、`--jobs` 与规则参数；完整说明见 `docs/cli.md`。
+- watch-folder 守护：notify 事件 + 500 ms 防抖 + 写入稳定判定（大小/mtime 连续两次轮询不变且可读）+ 忽略规则（隐藏项、`.fmg_bak`、临时后缀、`*_clean.*`、输出目录防回环）+ 单文件失败继续与指数退避重试 + Ctrl-C/SIGTERM 优雅退出 + JSONL 日志（含 FNV-1a 64 文件指纹）。
+- 核心库 `srtkiller-core`：迁入 `parsers`/`duplicate`/`process`/`encoding`/`diff`/`health` 全部模块（原 18 个单测随迁全绿）；新增 `CleanRules`（清理规则单源，默认值与 GUI 一致）、`EventSink`/`ProgressSink` 抽象（GUI 侧 `TauriEventSink` 适配，事件名与 JSON 载荷不变）、纯函数管线 `scan_files`/`analyze_file`/`clean_file`/`apply_batch`。
+- 配置服务 `schema_version` 2.0.0 → 3.0.0：`Config` 以 `#[serde(flatten)]` 内嵌 `CleanRules`（JSON 字段与前端 API 保持扁平不变），2.0.0 配置无损迁移（字段值全保留，迁移事件记入修复项）。
+- 集成文档：`docs/integrations/asr-postprocess.md`（ASR 后处理等价参数与 faster-whisper 串联）、`docs/integrations/translation-qa.md`（`scan --json` 与 `clean --check` 门禁脚本与 CI 示例）。
+- 本地 CI 脚本 `scripts/ci_local.py`：npm 构建 + `cargo test --workspace` + CLI/无头构建 + 依赖树独立性检查（`CLI-INDEP`，不含 tauri/webkit/gtk）+ benchmark 闸门 + CLI 黄金等价性闸门。
+
+### 质量与闸门
+
+- 测试：`cargo test --workspace` 共 38 项全绿（srtkiller-core 24、srtkiller-cli 集成 6、src-tauri 8，含原 25 项全部保留）。
+- 等价性：`bench/verify_cli_golden.py --gate` → `CLI-GOLDEN: PASS`（81 个 benchmark 语料文件，CLI 输出与阶段一无头入口逐字节一致）；`bench/run_benchmark.py --gate` → `BENCH-GATE: PASS`（语义零回归）。
+- 独立性：`cargo tree -p srtkiller-cli` 共 41 个 crate，无 tauri/webkit/gtk 依赖。
+- 本地 CI：`python scripts/ci_local.py --offline` → `LOCAL-CI: PASS`（Windows）。
+- 未完成项：Linux 侧本地 CI 与 `ldd srtkiller` 未在本机执行；GitHub push / Release 打包（CLI 两平台压缩包）待凭据与外部条件。
+
+### 更新
+
+- 版本号全量抬升至 `0.11.0`（`package.json`、`package-lock.json`、`Cargo.toml`、`Cargo.lock`、`tauri.conf.json`、`index.html`、前后端版本常量、帮助中心 15 语、双语 README）；目录为 `SRT字幕重复清理工具-tauri-V0.11.0`（由 V0.10.0 派生），V0.10.0 及更早目录冻结。
+- GUI 默认清理语义不变（`src-tauri` 41 个 Tauri 命令签名与前端 API 未变；`core/` 模块迁至 `srtkiller-core` 后通过同名别名导出）。
+
 ## v0.10.0 — 2026-12-24
 
 ### 新增

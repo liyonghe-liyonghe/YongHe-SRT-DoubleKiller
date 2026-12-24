@@ -5,6 +5,7 @@ use crate::core::process::{process_subtitle_text, ProcessConfig, Review};
 use crate::error::{codes, AppError, AppResult};
 use crate::services::cache::CachedAnalysis;
 use crate::services::config::Config;
+use crate::services::events::TauriEventSink;
 use crate::state::{AppState, FileEntry, FileMeta, Summary, TaskCtl};
 use parking_lot::Mutex;
 use serde::Serialize;
@@ -14,7 +15,7 @@ use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::Arc;
 use std::thread;
 use std::time::{Duration, Instant};
-use tauri::{AppHandle, Emitter};
+use tauri::AppHandle;
 
 pub const MAX_FILE_SIZE_BYTES: u64 = 50 * 1024 * 1024;
 
@@ -199,6 +200,7 @@ pub fn run_analyze(
     let long_line_skips = Arc::new(AtomicUsize::new(0));
 
     let start = Instant::now();
+    let sink = TauriEventSink::new(app);
     let mut handles = Vec::new();
     for _ in 0..workers {
         let app_c = app.clone();
@@ -249,7 +251,7 @@ pub fn run_analyze(
         }
         let now = Instant::now();
         if !status_buf.is_empty() && (status_buf.len() >= 200 || last_status_emit.elapsed() >= Duration::from_millis(200) || all_finished) {
-            let _ = app.emit("analyze://file_status", &status_buf);
+            sink.emit_ser("analyze://file_status", &status_buf);
             status_buf.clear();
             last_status_emit = now;
         }
@@ -257,7 +259,7 @@ pub fn run_analyze(
         if last_emit.elapsed() >= Duration::from_millis(200) || all_finished {
             let elapsed_ms = start.elapsed().as_millis() as i64;
             let eta = if done_now > 0 { (elapsed_ms / done_now as i64) * (total - done_now.min(total)) as i64 } else { 0 };
-            let _ = app.emit("analyze://progress", AnalyzeProgress { done: done_now, total, eta_ms: eta.max(0) });
+            sink.emit_ser("analyze://progress", &AnalyzeProgress { done: done_now, total, eta_ms: eta.max(0) });
             last_emit = now;
         }
         if all_finished {
@@ -276,10 +278,10 @@ pub fn run_analyze(
         }
     }
     if !status_buf.is_empty() {
-        let _ = app.emit("analyze://file_status", &status_buf);
+        sink.emit_ser("analyze://file_status", &status_buf);
     }
     let done_now = done.load(Ordering::SeqCst);
-    let _ = app.emit("analyze://progress", AnalyzeProgress { done: done_now, total, eta_ms: 0 });
+    sink.emit_ser("analyze://progress", &AnalyzeProgress { done: done_now, total, eta_ms: 0 });
 
     let mut result = AnalyzeDone::default();
     {
@@ -333,7 +335,7 @@ pub fn run_analyze(
             &format!("有 {} 行超长(>2000字符)已跳过行内重复检测", result.long_line_skips),
         );
     }
-    let _ = app.emit("analyze://done", &result);
+    sink.emit_ser("analyze://done", &result);
     result
 }
 

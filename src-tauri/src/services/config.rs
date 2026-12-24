@@ -1,14 +1,17 @@
-//! 配置服务：app_config_dir/config.json，schema_version 独立于应用版本，
+//! 配置服务：app_config_dir/config.json，schema_version 独立于应用版本
+//! （3.0.0：清理规则 CleanRules 与界面参数 UiConfig 语义拆分，序列化仍为扁平字段以兼容前端 API）
 //! 迁移补默认 + 健康校验 + 环形备份(5 份) + 导出/导入（导入即持久化）
 use crate::core::encoding::decode_with_detection;
 use crate::error::{AppError, AppResult};
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Map, Value};
+use srtkiller_core::rules::CleanRules;
 use std::collections::HashMap;
 use std::fs;
+use std::ops::{Deref, DerefMut};
 use std::path::{Path, PathBuf};
 
-pub const SCHEMA_VERSION: &str = "2.0.0";
+pub const SCHEMA_VERSION: &str = "3.0.0";
 pub const MAX_CFG_BACKUP: usize = 5;
 /// 界面语言白名单（与前端 i18n.ts 的 Lang 联合类型保持一致）
 pub const SUPPORTED_LANGS: [&str; 15] = [
@@ -33,18 +36,10 @@ pub const SUPPORTED_LANGS: [&str; 15] = [
 #[serde(default)]
 pub struct Config {
     pub schema_version: String,
-    pub exact: bool,
-    pub time_overlap: bool,
-    pub consecutive: bool,
-    pub char_repeat: bool,
-    pub symbols_enabled: bool,
-    pub symbols: Vec<String>,
-    pub append_spaces: bool,
-    pub keep_repeats: i64,
-    pub keep_bom: bool,
-    pub force_utf8_no_bom: bool,
-    pub target_encoding: String,
-    pub recursive: bool,
+    /// 清理规则：CleanRules 单源定义（srtkiller-core），serde flatten 后 JSON 字段名与 2.0.0 完全一致。
+    #[serde(flatten)]
+    pub rules: CleanRules,
+    // ---- 界面参数（UiConfig 语义；为保持前端 API 与配置导入导出兼容，仍平铺在 Config 上）----
     pub analysis_concurrency: i64,
     pub analyze_limit: i64,
     pub diff_strategy: String,
@@ -76,18 +71,7 @@ impl Default for Config {
         }
         Self {
             schema_version: SCHEMA_VERSION.to_string(),
-            exact: true,
-            time_overlap: true,
-            consecutive: true,
-            char_repeat: true,
-            symbols_enabled: true,
-            symbols: Vec::new(),
-            append_spaces: true,
-            keep_repeats: 2,
-            keep_bom: true,
-            force_utf8_no_bom: true,
-            target_encoding: String::new(),
-            recursive: true,
+            rules: CleanRules::default(),
             analysis_concurrency: 3,
             analyze_limit: 0,
             diff_strategy: "char".to_string(),
@@ -113,13 +97,38 @@ impl Default for Config {
     }
 }
 
+impl Deref for Config {
+    type Target = CleanRules;
+    fn deref(&self) -> &CleanRules {
+        &self.rules
+    }
+}
+
+impl DerefMut for Config {
+    fn deref_mut(&mut self) -> &mut CleanRules {
+        &mut self.rules
+    }
+}
+
 impl Config {
-    /// 校验并修复越界/非法值，返回修复项说明（与原版 validateConfig 口径对齐）
+    /// 取出纯清理规则（CLI / 无头入口共用口径）。
+    pub fn clean_rules(&self) -> CleanRules {
+        self.rules.clone()
+    }
+
+    /// 校验并修复越界/非法值，返回修复项说明（与原版 validateConfig 口径对齐）。
+    /// 3.0.0 起 schema_version 2.0.0 → 3.0.0 迁移无损（字段值全保留），并以修复项记录迁移事件。
     pub fn normalize(&mut self) -> Vec<String> {
         let mut repairs: Vec<String> = Vec::new();
         if self.schema_version != SCHEMA_VERSION {
+            if self.schema_version == "2.0.0" {
+                repairs.push("schema_version(2.0.0->3.0.0)".into());
+            } else if !self.schema_version.is_empty() {
+                repairs.push(format!("schema_version({}->{})", self.schema_version, SCHEMA_VERSION));
+            }
             self.schema_version = SCHEMA_VERSION.to_string();
         }
+        repairs.extend(self.rules.normalize());
         let fix_num = |name: &str, v: &mut f64, min: f64, max: f64, repairs: &mut Vec<String>| {
             if !v.is_finite() || *v < min {
                 repairs.push(format!("{}(below_min)", name));
@@ -133,11 +142,6 @@ impl Config {
             let mut concurrency = self.analysis_concurrency as f64;
             fix_num("analysis_concurrency", &mut concurrency, 1.0, 8.0, &mut repairs);
             self.analysis_concurrency = concurrency.round() as i64;
-        }
-        {
-            let mut kr = self.keep_repeats as f64;
-            fix_num("keep_repeats", &mut kr, 0.0, 10.0, &mut repairs);
-            self.keep_repeats = kr.round() as i64;
         }
         {
             let mut lim = self.analyze_limit as f64;
@@ -178,24 +182,10 @@ impl Config {
             repairs.push("group_strategy(enum_invalid)".into());
             self.group_strategy = "dir".into();
         }
-        if !matches!(self.target_encoding.as_str(), "" | "utf8nobom" | "utf8bom") {
-            repairs.push("target_encoding(enum_invalid)".into());
-            self.target_encoding = String::new();
-        }
         if !SUPPORTED_LANGS.contains(&self.lang.as_str()) {
             repairs.push("lang(enum_invalid)".into());
             self.lang = "zh-CN".into();
         }
-        // 符号去空去重（保持顺序）
-        let mut seen = std::collections::HashSet::new();
-        let mut symbols: Vec<String> = Vec::new();
-        for s in self.symbols.drain(..) {
-            let t = s.trim().to_string();
-            if !t.is_empty() && seen.insert(t.clone()) {
-                symbols.push(t);
-            }
-        }
-        self.symbols = symbols;
         for f in ["srt", "ass", "ssa", "vtt", "lrc"] {
             self.fmt_filters.entry(f.to_string()).or_insert(true);
         }
@@ -216,6 +206,7 @@ impl Config {
         repairs
     }
 }
+
 
 pub struct ConfigService;
 
@@ -597,5 +588,48 @@ mod tests {
         assert_eq!(c.diff_strategy, "char");
         assert_eq!(c.ui_scale, 2.0);
         assert_eq!(c.keep_repeats, 0);
+    }
+
+    #[test]
+    fn migrate_schema_2_to_3_lossless() {
+        let dir = std::env::temp_dir().join(format!("srtcleaner_cfg_migrate_{}", rand::random::<u32>()));
+        let _ = fs::remove_dir_all(&dir);
+        fs::create_dir_all(&dir).unwrap();
+        // v0.10.0（schema 2.0.0）扁平配置样例：全部字段取非默认值，验证迁移无损
+        let raw = r#"{"schema_version":"2.0.0","exact":false,"time_overlap":false,"consecutive":true,"char_repeat":false,"symbols_enabled":true,"symbols":["★"],"append_spaces":false,"keep_repeats":1,"keep_bom":false,"force_utf8_no_bom":true,"target_encoding":"utf8bom","recursive":false,"analysis_concurrency":4,"analyze_limit":0,"diff_strategy":"token","render_ass":false,"sync_scroll":true,"show_diff_only":false,"ui_mode":"advanced","group_strategy":"status","adv_collapsed":false,"pv_set_collapsed":true,"ui_scale":1.25,"theme":"light","lang":"en-US","col_widths":{},"col_wrap":{},"dir_item_width":0.0,"dir_item_wrap":false,"split_left_pct":0.0,"split_right_pct":0.0,"dirs":["D:\\Subs"],"fmt_filters":{"srt":true,"ass":true,"ssa":true,"vtt":true,"lrc":true}}"#;
+        fs::write(config_path(&dir), raw).unwrap();
+        let (cfg, repairs) = ConfigService::load(&dir);
+        assert_eq!(SCHEMA_VERSION, "3.0.0");
+        assert_eq!(cfg.schema_version, "3.0.0");
+        assert!(repairs.iter().any(|r| r.contains("schema_version(2.0.0->3.0.0)")), "{:?}", repairs);
+        // 清理规则全字段无损
+        assert!(!cfg.exact);
+        assert!(!cfg.time_overlap);
+        assert!(cfg.consecutive);
+        assert!(!cfg.char_repeat);
+        assert!(cfg.symbols_enabled);
+        assert_eq!(cfg.symbols, vec!["★".to_string()]);
+        assert!(!cfg.append_spaces);
+        assert_eq!(cfg.keep_repeats, 1);
+        assert!(!cfg.keep_bom);
+        assert!(cfg.force_utf8_no_bom);
+        assert_eq!(cfg.target_encoding, "utf8bom");
+        assert!(!cfg.recursive);
+        assert!(!cfg.rules.recursive);
+        // 界面参数无损
+        assert_eq!(cfg.analysis_concurrency, 4);
+        assert_eq!(cfg.diff_strategy, "token");
+        assert_eq!(cfg.ui_mode, "advanced");
+        assert_eq!(cfg.group_strategy, "status");
+        assert_eq!(cfg.theme, "light");
+        assert_eq!(cfg.lang, "en-US");
+        assert_eq!(cfg.dirs, vec!["D:\\Subs".to_string()]);
+        // 保存后再次读取：已是 3.0.0，无迁移修复项，字段保持
+        ConfigService::save(&dir, &cfg).unwrap();
+        let (cfg2, repairs2) = ConfigService::load(&dir);
+        assert_eq!(cfg2.schema_version, "3.0.0");
+        assert!(repairs2.is_empty(), "{:?}", repairs2);
+        assert_eq!(cfg2.clean_rules(), cfg.rules);
+        let _ = fs::remove_dir_all(&dir);
     }
 }

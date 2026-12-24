@@ -14,7 +14,7 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::Arc;
 use tauri::{AppHandle, Emitter};
 
-pub const APP_VERSION: &str = "0.10.0";
+pub const APP_VERSION: &str = "0.11.0";
 
 /// 读取系统区域与语言设置（BCP-47 形式，如 zh-CN / fr-FR），用于首次启动自动选择界面语言
 /// 优先读取 Windows「首选显示语言」列表的第一项，失败时回退到区域格式（用户区域设置）

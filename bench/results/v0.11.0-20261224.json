@@ -1,0 +1,577 @@
+{
+  "meta": {
+    "date": "2026-12-24 05:02:56",
+    "tool_version": "0.11.0",
+    "seed": 20261224,
+    "machine": {
+      "platform": "Windows-10-10.0.19045-SP0",
+      "machine": "AMD64",
+      "processor": "Intel64 Family 6 Model 79 Stepping 1, GenuineIntel",
+      "cpu_count": 12,
+      "python": "3.12.10",
+      "ram_total_gb": 31.8,
+      "psutil": "7.2.2"
+    },
+    "headless_exe": "headless_clean.exe"
+  },
+  "corpus": {
+    "synthetic_files": 77,
+    "synthetic_entries": 3146,
+    "categories": [
+      "asr-repeat",
+      "bilingual-merge",
+      "clean-control",
+      "edge",
+      "encoding-matrix",
+      "formats",
+      "short-drama",
+      "translation-qa"
+    ],
+    "formats": [
+      "ass",
+      "lrc",
+      "srt",
+      "ssa",
+      "vtt"
+    ],
+    "encodings": [
+      "GB18030",
+      "GBK",
+      "UTF-16BE",
+      "UTF-16LE",
+      "UTF-8",
+      "UTF-8-BOM"
+    ],
+    "real_files": 4,
+    "real_sets": [
+      "sintel-open-movie",
+      "tears-of-steel-open-movie"
+    ],
+    "real_entries": 204
+  },
+  "tool": {
+    "synthetic": {
+      "per_category": {
+        "asr-repeat": {
+          "files": 10,
+          "entries": 480,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "tp": 220,
+          "fp": 0,
+          "fn": 0
+        },
+        "bilingual-merge": {
+          "files": 8,
+          "entries": 352,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "tp": 160,
+          "fp": 0,
+          "fn": 0
+        },
+        "clean-control": {
+          "files": 10,
+          "entries": 460,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "tp": 0,
+          "fp": 0,
+          "fn": 0
+        },
+        "edge": {
+          "files": 9,
+          "entries": 70,
+          "precision": 1.0,
+          "recall": 0.941176,
+          "f1": 0.969697,
+          "tp": 16,
+          "fp": 0,
+          "fn": 1
+        },
+        "encoding-matrix": {
+          "files": 12,
+          "entries": 552,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "tp": 168,
+          "fp": 0,
+          "fn": 0
+        },
+        "formats": {
+          "files": 10,
+          "entries": 420,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "tp": 100,
+          "fp": 0,
+          "fn": 0
+        },
+        "short-drama": {
+          "files": 10,
+          "entries": 460,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "tp": 140,
+          "fp": 0,
+          "fn": 0
+        },
+        "translation-qa": {
+          "files": 8,
+          "entries": 352,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "tp": 80,
+          "fp": 0,
+          "fn": 0
+        }
+      },
+      "overall": {
+        "precision": 1.0,
+        "recall": 0.99887,
+        "f1": 0.999435,
+        "tp": 884,
+        "fp": 0,
+        "fn": 1
+      },
+      "deterministic": {
+        "files": 76,
+        "exact_match_files": 76,
+        "file_exact_match_rate": 1.0,
+        "entries": 3144,
+        "matched_entries": 3144,
+        "entry_exact_match_rate": 1.0,
+        "sum_edit_distance": 0,
+        "sum_compared_chars": 0,
+        "normalized_edit_distance": 0.0
+      },
+      "pairs": {
+        "consecutive": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "tp": 213,
+          "fp": 0,
+          "fn": 0
+        },
+        "overlap": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "tp": 40,
+          "fp": 0,
+          "fn": 0
+        }
+      },
+      "protected": {
+        "total_chars": 13858,
+        "lost_chars": 0,
+        "lost_ratio": 0.0
+      },
+      "control": {
+        "files": 10,
+        "entries": 460,
+        "modified_entries": 0,
+        "modified_files": 0,
+        "protected_total_chars": 9386,
+        "protected_lost_chars": 0,
+        "modified_ratio": 0.0
+      },
+      "encoding": {
+        "in_checked": 12,
+        "in_matched": 12,
+        "out_checked": 12,
+        "out_matched": 12
+      },
+      "known_misses": [
+        {
+          "file": "synthetic/edge/edge-09-known-miss.srt",
+          "expected_entries": [
+            "Look, okok! Can you hear me?",
+            "钢琴声从隔壁传了过来。"
+          ],
+          "actual_entries": [
+            "Look, okokok! Can you hear me?",
+            "钢琴声从隔壁传了过来。"
+          ],
+          "expected_changed": [
+            0
+          ],
+          "actual_changed": [],
+          "note": "已知漏压：前缀 Look 内含 ok 子串时，行内重复 okokok 未被压缩（记录为实现缺陷，不计入确定性闸门）"
+        }
+      ],
+      "exact_detail": []
+    },
+    "real": {
+      "files": [
+        {
+          "file": "real/sintel-open-movie/sintel_en.srt",
+          "entries": 26,
+          "changed_entries": 4,
+          "changed_ratio": 0.153846,
+          "consecutive_pairs": 0,
+          "overlap_pairs": 0,
+          "encoding_in": "UTF-8",
+          "encoding_out": "UTF-8",
+          "elapsed_ms": 19.57
+        },
+        {
+          "file": "real/sintel-open-movie/sintel_de.srt",
+          "entries": 26,
+          "changed_entries": 3,
+          "changed_ratio": 0.115385,
+          "consecutive_pairs": 0,
+          "overlap_pairs": 0,
+          "encoding_in": "UTF-8",
+          "encoding_out": "UTF-8",
+          "elapsed_ms": 3.98
+        },
+        {
+          "file": "real/tears-of-steel-open-movie/TOS-en.srt",
+          "entries": 76,
+          "changed_entries": 25,
+          "changed_ratio": 0.328947,
+          "consecutive_pairs": 1,
+          "overlap_pairs": 0,
+          "encoding_in": "UTF-8",
+          "encoding_out": "UTF-8",
+          "elapsed_ms": 8.3
+        },
+        {
+          "file": "real/tears-of-steel-open-movie/TOS-de.srt",
+          "entries": 76,
+          "changed_entries": 17,
+          "changed_ratio": 0.223684,
+          "consecutive_pairs": 0,
+          "overlap_pairs": 0,
+          "encoding_in": "UTF-8",
+          "encoding_out": "UTF-8",
+          "elapsed_ms": 7.07
+        }
+      ]
+    },
+    "timing": {
+      "synthetic_wall_ms": 673.6,
+      "synthetic_elapsed_sum_ms": 426.0,
+      "cold_start_ms": 58.38,
+      "files_per_sec": 114.3,
+      "entries_per_sec": 4670.0,
+      "peak_memory_mb": 9.7
+    }
+  },
+  "baseline": {
+    "synthetic": {
+      "per_category": {
+        "asr-repeat": {
+          "files": 10,
+          "entries": 480,
+          "precision": 0.785714,
+          "recall": 1.0,
+          "f1": 0.88,
+          "tp": 220,
+          "fp": 60,
+          "fn": 0
+        },
+        "bilingual-merge": {
+          "files": 8,
+          "entries": 352,
+          "precision": 0.833333,
+          "recall": 1.0,
+          "f1": 0.909091,
+          "tp": 160,
+          "fp": 32,
+          "fn": 0
+        },
+        "clean-control": {
+          "files": 10,
+          "entries": 460,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "tp": 0,
+          "fp": 0,
+          "fn": 0
+        },
+        "edge": {
+          "files": 9,
+          "entries": 70,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "tp": 17,
+          "fp": 0,
+          "fn": 0
+        },
+        "encoding-matrix": {
+          "files": 12,
+          "entries": 552,
+          "precision": 0.875,
+          "recall": 1.0,
+          "f1": 0.933333,
+          "tp": 168,
+          "fp": 24,
+          "fn": 0
+        },
+        "formats": {
+          "files": 10,
+          "entries": 420,
+          "precision": 0.980392,
+          "recall": 1.0,
+          "f1": 0.990099,
+          "tp": 100,
+          "fp": 2,
+          "fn": 0
+        },
+        "short-drama": {
+          "files": 10,
+          "entries": 460,
+          "precision": 0.451613,
+          "recall": 1.0,
+          "f1": 0.622222,
+          "tp": 140,
+          "fp": 170,
+          "fn": 0
+        },
+        "translation-qa": {
+          "files": 8,
+          "entries": 352,
+          "precision": 0.666667,
+          "recall": 1.0,
+          "f1": 0.8,
+          "tp": 80,
+          "fp": 40,
+          "fn": 0
+        }
+      },
+      "overall": {
+        "precision": 0.729596,
+        "recall": 1.0,
+        "f1": 0.843661,
+        "tp": 885,
+        "fp": 328,
+        "fn": 0
+      },
+      "deterministic": {
+        "files": 76,
+        "exact_match_files": 10,
+        "file_exact_match_rate": 0.131579,
+        "entries": 3144,
+        "matched_entries": 869,
+        "entry_exact_match_rate": 0.276399,
+        "sum_edit_distance": 38523,
+        "sum_compared_chars": 43685,
+        "normalized_edit_distance": 0.881836
+      },
+      "pairs": {
+        "consecutive": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "tp": 213,
+          "fp": 0,
+          "fn": 0
+        },
+        "overlap": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "tp": 0,
+          "fp": 0,
+          "fn": 0
+        }
+      },
+      "protected": {
+        "total_chars": 13858,
+        "lost_chars": 4472,
+        "lost_ratio": 0.322702
+      },
+      "control": {
+        "files": 10,
+        "entries": 460,
+        "modified_entries": 0,
+        "modified_files": 0,
+        "protected_total_chars": 9386,
+        "protected_lost_chars": 0,
+        "modified_ratio": 0.0
+      },
+      "encoding": {
+        "in_checked": 0,
+        "in_matched": 0,
+        "out_checked": 0,
+        "out_matched": 0
+      },
+      "known_misses": [
+        {
+          "file": "synthetic/edge/edge-09-known-miss.srt",
+          "expected_entries": [
+            "Look, okok! Can you hear me?",
+            "钢琴声从隔壁传了过来。"
+          ],
+          "actual_entries": [
+            "Look, ok! Can you hear me?",
+            "钢琴声从隔壁传了过来。"
+          ],
+          "expected_changed": [
+            0
+          ],
+          "actual_changed": [
+            0
+          ],
+          "note": "已知漏压：前缀 Look 内含 ok 子串时，行内重复 okokok 未被压缩（记录为实现缺陷，不计入确定性闸门）"
+        }
+      ],
+      "exact_detail": []
+    },
+    "real": {
+      "files": [
+        {
+          "file": "real/sintel-open-movie/sintel_de.srt",
+          "entries": 26,
+          "changed_entries": 6,
+          "changed_ratio": 0.230769,
+          "consecutive_pairs": 0,
+          "overlap_pairs": 0,
+          "encoding_in": null,
+          "encoding_out": null,
+          "elapsed_ms": 1.01
+        },
+        {
+          "file": "real/sintel-open-movie/sintel_en.srt",
+          "entries": 26,
+          "changed_entries": 6,
+          "changed_ratio": 0.230769,
+          "consecutive_pairs": 0,
+          "overlap_pairs": 0,
+          "encoding_in": null,
+          "encoding_out": null,
+          "elapsed_ms": 0.0
+        },
+        {
+          "file": "real/tears-of-steel-open-movie/TOS-de.srt",
+          "entries": 76,
+          "changed_entries": 17,
+          "changed_ratio": 0.223684,
+          "consecutive_pairs": 0,
+          "overlap_pairs": 0,
+          "encoding_in": null,
+          "encoding_out": null,
+          "elapsed_ms": 1.0
+        },
+        {
+          "file": "real/tears-of-steel-open-movie/TOS-en.srt",
+          "entries": 76,
+          "changed_entries": 18,
+          "changed_ratio": 0.236842,
+          "consecutive_pairs": 1,
+          "overlap_pairs": 0,
+          "encoding_in": null,
+          "encoding_out": null,
+          "elapsed_ms": 1.0
+        }
+      ]
+    }
+  },
+  "gate": {
+    "passed": true,
+    "checks": [
+      {
+        "name": "语料文件数 ≥ 60",
+        "value": 77,
+        "threshold": ">= 60",
+        "pass": true
+      },
+      {
+        "name": "语料条目数 ≥ 3000",
+        "value": 3146,
+        "threshold": ">= 3000",
+        "pass": true
+      },
+      {
+        "name": "类别覆盖 = 8",
+        "value": 8,
+        "threshold": "= 8",
+        "pass": true
+      },
+      {
+        "name": "格式覆盖 = 5",
+        "value": 5,
+        "threshold": "= 5",
+        "pass": true
+      },
+      {
+        "name": "编码覆盖 = 6",
+        "value": 6,
+        "threshold": "= 6",
+        "pass": true
+      },
+      {
+        "name": "真实素材套数 ≥ 2",
+        "value": 2,
+        "threshold": ">= 2",
+        "pass": true
+      },
+      {
+        "name": "真实素材许可登记完整",
+        "value": "True",
+        "threshold": "true",
+        "pass": true
+      },
+      {
+        "name": "asr-repeat Recall ≥ 0.95",
+        "value": "1.0000",
+        "threshold": ">= 0.95",
+        "pass": true
+      },
+      {
+        "name": "asr-repeat Precision ≥ 0.98",
+        "value": "1.0000",
+        "threshold": ">= 0.98",
+        "pass": true
+      },
+      {
+        "name": "short-drama Recall ≥ 0.95",
+        "value": "1.0000",
+        "threshold": ">= 0.95",
+        "pass": true
+      },
+      {
+        "name": "short-drama Precision ≥ 0.98",
+        "value": "1.0000",
+        "threshold": ">= 0.98",
+        "pass": true
+      },
+      {
+        "name": "clean-control 误改条目 = 0",
+        "value": 0,
+        "threshold": "== 0",
+        "pass": true
+      },
+      {
+        "name": "确定性期望文本完全一致率 = 100%",
+        "value": "1.0000",
+        "threshold": "= 1.0",
+        "pass": true
+      },
+      {
+        "name": "编码判定命中（encoding-matrix）",
+        "value": "12/12",
+        "threshold": "全部",
+        "pass": true
+      }
+    ]
+  },
+  "limitations": [
+    "语义近似重复不纳入 v0.10.0 口径",
+    "真实素材无独立人工双复核标注，只报告统计不报告 F1",
+    "exact（精确匹配）配置项在后端无独立输出，未纳入 pair 指标",
+    "edge-09-known-miss 为已知实现缺陷，单列不计入确定性闸门"
+  ]
+}

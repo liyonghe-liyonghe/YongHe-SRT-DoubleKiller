@@ -1,6 +1,6 @@
 //! 重复检测与行内压缩（复刻原版 findLongestRepeat / compressRepeats / detectTimeOverlap / detectConsecutiveRepeat）
-use crate::core::parsers::time_to_ms;
-use serde::Serialize;
+use crate::parsers::time_to_ms;
+use serde::{Deserialize, Serialize};
 use std::cell::Cell;
 use std::cmp::Ordering;
 
@@ -152,7 +152,7 @@ pub fn compress_repeats(text: &str, keep: i32) -> String {
     chars.into_iter().collect()
 }
 
-#[derive(Clone, Debug, Serialize, Default)]
+#[derive(Clone, Debug, Serialize, Deserialize, Default)]
 #[serde(rename_all = "camelCase")]
 pub struct Overlap {
     pub a: usize,

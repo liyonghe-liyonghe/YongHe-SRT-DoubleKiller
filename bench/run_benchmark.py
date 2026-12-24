@@ -49,17 +49,20 @@ THRESHOLDS = {
 
 
 def find_exe():
+    # v0.11.0 起 Cargo workspace 化：构建产物统一落在仓库根 target/；保留旧路径兜底
     cands = [
+        REPO_ROOT / "target" / "debug" / "examples" / "headless_clean.exe",
+        REPO_ROOT / "target" / "debug" / "examples" / "headless_clean",
         REPO_ROOT / "src-tauri" / "target" / "debug" / "examples" / "headless_clean.exe",
         REPO_ROOT / "src-tauri" / "target" / "debug" / "examples" / "headless_clean",
     ]
     for c in cands:
         if c.exists():
             return c
-    print("[bench] headless_clean 未构建，执行 cargo build --example headless_clean ...", flush=True)
+    print("[bench] headless_clean 未构建，执行 cargo build -p yonghe-srt-doublekiller --example headless_clean ...", flush=True)
     subprocess.run(
-        ["cargo", "build", "--example", "headless_clean"],
-        cwd=str(REPO_ROOT / "src-tauri"),
+        ["cargo", "build", "-p", "yonghe-srt-doublekiller", "--example", "headless_clean"],
+        cwd=str(REPO_ROOT),
         check=True,
     )
     for c in cands:

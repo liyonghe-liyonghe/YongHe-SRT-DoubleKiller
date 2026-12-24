@@ -1000,7 +1000,7 @@ const EN: Record<string, string> = {
   "unit.sec": "{n} s",
 };;
 
-export const APP_VERSION = "0.10.0";
+export const APP_VERSION = "0.11.0";
 
 // 语言下拉框顺序（语言名用各语言自身写法，不随界面语言变化）
 export const LANGS: { code: Lang; label: string }[] = [

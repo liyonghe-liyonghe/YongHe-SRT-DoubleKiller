@@ -1,7 +1,7 @@
 //! 清洗管线 process_subtitle_text：严格保持原版顺序与守卫
 //! 符号删除 → 行尾补空格 → 行内重复压缩 → 行尾收敛 → 防误清空守卫 → 审阅拒绝保留原文
-use crate::core::duplicate::{compress_repeats, DetectEntry, REPEAT_MAX_LINE_LEN};
-use crate::core::parsers::{
+use crate::duplicate::{compress_repeats, DetectEntry, REPEAT_MAX_LINE_LEN};
+use crate::parsers::{
     normalize_format, parse_srt, parse_subtitle_generic, serialize_subtitle_generic, Segment,
 };
 use regex::Regex;

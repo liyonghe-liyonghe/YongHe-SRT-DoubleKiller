@@ -23,9 +23,9 @@
 
 *图 4：内置帮助中心 —— “普通说明 / 详细说明”双视图与全文搜索，逐项说明规则、按钮与选项。*
 
-- 版本：`0.10.0`
+- 版本：`0.11.0`
 - 许可：MIT（见 `LICENSE`）
-- 本次公开发布标签：`v0.10.0`
+- 本次公开发布标签：`v0.11.0`
 - 支持平台：Windows / Linux
 - 变更日志：[CHANGELOG.zh.md](CHANGELOG.zh.md)
 - GitHub 主页：https://github.com/liyonghe-liyonghe/YongHe-SRT-DoubleKiller
@@ -46,9 +46,9 @@
 
 ## 运行
 
-方式一（Windows）：下载 Release 附件中的 `YongHe-SRT-DoubleKiller_0.10.0_x64-setup.exe`（安装包）或 `yonghe-srt-doublekiller.exe`（绿色版），按需安装或直接运行（绿色版 exe 无需安装）。
+方式一（Windows）：下载 Release 附件中的 `YongHe-SRT-DoubleKiller_0.11.0_x64-setup.exe`（安装包）或 `yonghe-srt-doublekiller.exe`（绿色版），按需安装或直接运行（绿色版 exe 无需安装）。
 
-方式二（Linux）：下载 Release 附件中的 `YongHe-SRT-DoubleKiller_0.10.0_amd64.deb` 或 `YongHe-SRT-DoubleKiller_0.10.0_amd64.AppImage`；`.deb` 用 `sudo apt install ./YongHe-SRT-DoubleKiller_0.10.0_amd64.deb` 安装，`.AppImage` 赋予可执行权限后直接运行（`chmod +x YongHe-SRT-DoubleKiller_0.10.0_amd64.AppImage && ./YongHe-SRT-DoubleKiller_0.10.0_amd64.AppImage`）。Linux 版与 Windows 版同源同版本号。
+方式二（Linux）：下载 Release 附件中的 `YongHe-SRT-DoubleKiller_0.11.0_amd64.deb` 或 `YongHe-SRT-DoubleKiller_0.11.0_amd64.AppImage`；`.deb` 用 `sudo apt install ./YongHe-SRT-DoubleKiller_0.11.0_amd64.deb` 安装，`.AppImage` 赋予可执行权限后直接运行（`chmod +x YongHe-SRT-DoubleKiller_0.11.0_amd64.AppImage && ./YongHe-SRT-DoubleKiller_0.11.0_amd64.AppImage`）。Linux 版与 Windows 版同源同版本号。
 
 方式三：从源码构建后运行（见下节）。
 
