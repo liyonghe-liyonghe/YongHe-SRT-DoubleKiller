@@ -23,9 +23,9 @@ Supported platforms: Windows and Linux editions built from the same source at th
 
 *Figure 4: Built-in Help Center — dual views (Normal / Detailed) with full-text search, explaining rules, buttons, and options item by item.*
 
-- Version: `0.13.0`
+- Version: `0.14.0`
 - License: MIT (see `LICENSE`)
-- Public release tag: `v0.13.0`
+- Public release tag: `v0.14.0`
 - Supported platforms: Windows / Linux
 - Changelog: [CHANGELOG.md](CHANGELOG.md)
 - GitHub Homepage: https://github.com/liyonghe-liyonghe/YongHe-SRT-DoubleKiller
@@ -47,11 +47,13 @@ Supported platforms: Windows and Linux editions built from the same source at th
 
 ## Running
 
-Option 1 (Windows): download `YongHe-SRT-DoubleKiller_0.13.0_x64-setup.exe` (installer) or `yonghe-srt-doublekiller.exe` (portable) from the Release attachments and install or run it directly (the portable executable needs no installation).
+Option 1 (Windows): download `YongHe-SRT-DoubleKiller_0.14.0_x64-setup.exe` (installer) or `yonghe-srt-doublekiller.exe` (portable) from the Release attachments and install or run it directly (the portable executable needs no installation).
 
-Option 2 (Linux): download `YongHe-SRT-DoubleKiller_0.13.0_amd64.deb` or `YongHe-SRT-DoubleKiller_0.13.0_amd64.AppImage` from the Release attachments. Install the `.deb` with `sudo apt install ./YongHe-SRT-DoubleKiller_0.13.0_amd64.deb`, or make the `.AppImage` executable and run it directly (`chmod +x YongHe-SRT-DoubleKiller_0.13.0_amd64.AppImage && ./YongHe-SRT-DoubleKiller_0.13.0_amd64.AppImage`). The Linux build shares the same source and version number as the Windows build.
+Option 2 (Linux): download `YongHe-SRT-DoubleKiller_0.14.0_amd64.deb` or `YongHe-SRT-DoubleKiller_0.14.0_amd64.AppImage` from the Release attachments. Install the `.deb` with `sudo apt install ./YongHe-SRT-DoubleKiller_0.14.0_amd64.deb`, or make the `.AppImage` executable and run it directly (`chmod +x YongHe-SRT-DoubleKiller_0.14.0_amd64.AppImage && ./YongHe-SRT-DoubleKiller_0.14.0_amd64.AppImage`). The Linux build shares the same source and version number as the Windows build.
 
 Option 3: build from source and run (see the next section).
+
+**About Windows code signing and verification**: this release is not code-signed (the SignPath Foundation open-source signing application has not yet been approved or completed). Windows may show a SmartScreen prompt on first launch; confirm the download source and choose "Run anyway" if appropriate. Each Release also ships `SHA256SUMS`, `sbom.cdx.json`, CLI archives, and a presets bundle; after downloading, verify SHA256 checksums and the GitHub build provenance as described in `docs/VERIFYING_RELEASES.md`.
 
 ## Building from Source
 
@@ -121,7 +123,7 @@ For the shipped scope, see `.gitignore` (`node_modules/`, `dist/`, `src-tauri/ta
 
 ## License
 
-This project is MIT licensed; see `LICENSE` for details. There are 25 third-party components in total (18 direct Rust dependencies and 7 direct frontend npm dependencies); the full list is in the `Third-party components` section of `LICENSE`, and full license texts are archived in the `licenses/` directory. Among them, encoding_rs includes an additional BSD-3-Clause clause (`licenses/encoding_rs-LICENSE.txt`), notify is CC0-1.0 (`licenses/notify-LICENSE.txt`), and walkdir is dual-licensed under Unlicense/MIT (`licenses/walkdir-LICENSE.txt`). Version numbers are the locked versions in `src-tauri/Cargo.lock` and `package-lock.json` (verified 2026-12-24); the built-in Help Center's Open-Source Acknowledgments tables in all 15 languages list the same 25 components item by item, including `tauri-build`, `rand`, and the `@tauri-apps/*` packages.
+This project is MIT licensed; see `LICENSE` for details. There are 25 third-party components in total (18 direct Rust dependencies and 7 direct frontend npm dependencies); the full list is in `THIRD_PARTY_NOTICES.md`, and full license texts are archived in the `licenses/` directory. Among them, encoding_rs includes an additional BSD-3-Clause clause (`licenses/encoding_rs-LICENSE.txt`), notify is CC0-1.0 (`licenses/notify-LICENSE.txt`), and walkdir is dual-licensed under Unlicense/MIT (`licenses/walkdir-LICENSE.txt`). Version numbers are the locked versions in `src-tauri/Cargo.lock` and `package-lock.json` (verified 2026-12-24); the built-in Help Center's Open-Source Acknowledgments tables in all 15 languages list the same 25 components item by item, including `tauri-build`, `rand`, and the `@tauri-apps/*` packages.
 
 ### Maintenance notes
 
@@ -129,7 +131,8 @@ This project is MIT licensed; see `LICENSE` for details. There are 25 third-part
 - Version lines stay in sync: when bumping the version, update the version line and the public-release-tag line in both files together.
 - GitHub homepage link: both README files and the built-in Help Center (15-language content and the footer link button) point to https://github.com/liyonghe-liyonghe/YongHe-SRT-DoubleKiller; the Windows and Linux editions share the same source and version.
 - Changelog sync: update both `CHANGELOG.md` and `CHANGELOG.zh.md` on every version change, with matching version sections.
-- Open-source acknowledgments sync: `LICENSE` and the Help Center acknowledgment tables (15 languages) must stay aligned on component list, versions, and licenses.
+- Open-source acknowledgments sync: `THIRD_PARTY_NOTICES.md`, the `licenses/` directory, and the Help Center acknowledgment tables (15 languages) must stay aligned on component list, versions, and licenses (checked by `node scripts/check_release_meta.mjs`).
+- Release verification sync: each release must ship `SHA256SUMS`, an SBOM, and GitHub build provenance, and keep `docs/VERIFYING_RELEASES.md` in sync with the current signing status.
 - Image resources stay unified: new screenshots go to `README-resource/` and are referenced with relative paths in both files, with no absolute drive paths.
 - Per-language screenshots: `README.zh.md` references Chinese-interface screenshots and `README.md` references English-interface screenshots; a new language README must ship its own screenshots captured in that interface language, never reusing another language's set.
 - Language descriptions: wherever interface languages are mentioned, list every supported language one by one rather than stating only the count.

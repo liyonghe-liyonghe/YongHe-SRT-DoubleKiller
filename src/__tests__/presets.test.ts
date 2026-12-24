@@ -12,6 +12,7 @@ import {
   DEFAULT_CLEAN_RULES,
 } from "../presets";
 import type { Config } from "../api";
+import { APP_VERSION } from "../i18n";
 
 function baseConfig(): Config {
   return {
@@ -45,7 +46,7 @@ function baseConfig(): Config {
 describe("preset schema validation (TS, 与 Rust 同口径)", () => {
   it("内置 4 个预设全部通过校验", () => {
     for (const p of BUILTIN_PRESETS) {
-      const res = validatePresetObject(p, "0.13.0");
+      const res = validatePresetObject(p, APP_VERSION);
       expect(res.ok, p.id + " 应通过").toBe(true);
       expect(res.preset?.id).toBe(p.id);
     }
@@ -53,27 +54,27 @@ describe("preset schema validation (TS, 与 Rust 同口径)", () => {
   it("未知顶层字段与 rules 内界面字段被拒绝并定位字段", () => {
     const p = JSON.parse(JSON.stringify(BUILTIN_PRESETS[1]));
     p.uiMode = "advanced";
-    expect(validatePresetObject(p, "0.13.0")).toMatchObject({ ok: false, error: { field: "uiMode" } });
+    expect(validatePresetObject(p, APP_VERSION)).toMatchObject({ ok: false, error: { field: "uiMode" } });
     const p2 = JSON.parse(JSON.stringify(BUILTIN_PRESETS[1]));
     p2.rules.analysis_concurrency = 4;
-    expect(validatePresetObject(p2, "0.13.0")).toMatchObject({ ok: false, error: { field: "rules.analysis_concurrency" } });
+    expect(validatePresetObject(p2, APP_VERSION)).toMatchObject({ ok: false, error: { field: "rules.analysis_concurrency" } });
   });
   it("越界 keep_repeats 与非法 target_encoding 被拒绝", () => {
     const p = JSON.parse(JSON.stringify(BUILTIN_PRESETS[0]));
     p.rules.keep_repeats = 11;
-    expect(validatePresetObject(p, "0.13.0")).toMatchObject({ ok: false, error: { field: "rules.keep_repeats" } });
+    expect(validatePresetObject(p, APP_VERSION)).toMatchObject({ ok: false, error: { field: "rules.keep_repeats" } });
     const p2 = JSON.parse(JSON.stringify(BUILTIN_PRESETS[0]));
     p2.rules.target_encoding = "utf16";
-    expect(validatePresetObject(p2, "0.13.0")).toMatchObject({ ok: false, error: { field: "rules.target_encoding" } });
+    expect(validatePresetObject(p2, APP_VERSION)).toMatchObject({ ok: false, error: { field: "rules.target_encoding" } });
   });
   it("minAppVersion 高于当前版本拒绝加载；缺必填字段定位字段；非法 JSON 报 <json>", () => {
     const p = JSON.parse(JSON.stringify(BUILTIN_PRESETS[1]));
     p.minAppVersion = "9.9.9";
-    expect(validatePresetObject(p, "0.13.0")).toMatchObject({ ok: false, error: { field: "minAppVersion" } });
+    expect(validatePresetObject(p, APP_VERSION)).toMatchObject({ ok: false, error: { field: "minAppVersion" } });
     const p2 = JSON.parse(JSON.stringify(BUILTIN_PRESETS[1]));
     delete p2.tags;
-    expect(validatePresetObject(p2, "0.13.0")).toMatchObject({ ok: false, error: { field: "tags" } });
-    expect(parsePresetText("{bad", "0.13.0")).toMatchObject({ ok: false, error: { field: "<json>" } });
+    expect(validatePresetObject(p2, APP_VERSION)).toMatchObject({ ok: false, error: { field: "tags" } });
+    expect(parsePresetText("{bad", APP_VERSION)).toMatchObject({ ok: false, error: { field: "<json>" } });
   });
   it("语义化版本比较", () => {
     expect(compareSemver("0.13.0", "0.13.0")).toBe(0);
@@ -107,10 +108,10 @@ describe("preset 应用 / 导出 / 差异", () => {
     const cfg = baseConfig();
     applyRulesToConfig(cfg, getPreset("bilingual-merge")!.rules);
     const exported = buildExportPreset(cfg);
-    const res = validatePresetObject(exported, "0.13.0");
+    const res = validatePresetObject(exported, APP_VERSION);
     expect(res.ok).toBe(true);
     expect(res.preset?.rules).toEqual(getPreset("bilingual-merge")!.rules);
-    const again = parsePresetText(JSON.stringify(exported), "0.13.0");
+    const again = parsePresetText(JSON.stringify(exported), APP_VERSION);
     expect(again.ok).toBe(true);
   });
 });

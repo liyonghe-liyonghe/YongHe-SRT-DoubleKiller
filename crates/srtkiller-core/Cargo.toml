@@ -1,7 +1,8 @@
 [package]
 name = "srtkiller-core"
-version = "0.13.0"
+version = "0.14.0"
 edition = "2021"
+license = "MIT"
 description = "Pure subtitle cleaning core library (parsers, duplicate detection, encoding, pipeline; no Tauri/GUI dependency)"
 
 [dependencies]

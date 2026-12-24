@@ -4,6 +4,26 @@
 
 本文件记录泳和字幕内容重复清理（YongHe-SRT-DoubleKiller）的显著变更；版本号与程序版本一致。
 
+## v0.14.0 — 2026-12-24
+
+### 新增（分发与信任）
+
+- **标准 MIT 许可证规范化**：`LICENSE` 只保留标准 MIT 正文（版权行不变）；第三方组件清单与说明迁至 `THIRD_PARTY_NOTICES.md`（Rust 直接依赖 18 项 + npm 直接依赖 7 项 = 25 项，与 `licenses/` 25 份许可全文一一对应，含 encoding_rs 的 BSD-3-Clause 附加条款、notify 的 CC0-1.0、walkdir 的 Unlicense/MIT 双许可）；`src-tauri/Cargo.toml`、`crates/srtkiller-core/Cargo.toml`、`crates/srtkiller-cli/Cargo.toml` 与根 `Cargo.toml`（`[workspace.package]`）增加 `license = "MIT"`，`package.json` 增加 `"license": "MIT"`；README 双语、`SECURITY.md`、`CONTRIBUTING.md` 引用改指 `THIRD_PARTY_NOTICES.md`；帮助中心 15 种语言（`normal`/`detail` 共 30 处）版本节同步增加本地化 MIT 许可行并指向 `LICENSE` 与 `THIRD_PARTY_NOTICES.md`。
+- **自动发布流水线 `.github/workflows/release.yml`**：`v*` 标签推送自动发布，支持 `workflow_dispatch` 干跑（只产出与上传工作流工件，不创建 Release）。
+  - `build-windows`（windows-latest）：构建 NSIS 安装包 + 绿色 exe，构建并打包 Windows CLI（`srtkiller-v<ver>-windows-x64.zip`，含内置预设与许可文件）；在干净 Windows 运行器做绿色 exe 启动冒烟与 NSIS 静默安装后启动冒烟（校验标题含 `v<ver>`）；预留签名接入位并在启用时执行 `signtool verify /pa` 断言安装包/绿色 exe/CLI exe 全通过。
+  - `build-linux`（ubuntu-22.04）：构建 `.deb` + `.AppImage`，构建并打包 Linux CLI（`srtkiller-v<ver>-linux-x64.tar.gz`）与内置预设包（`YongHe-SRT-DoubleKiller-presets-v<ver>.tar.gz`），校验 CLI 无 webkit/gtk 依赖；在 22.04 以 `xvfb-run` 对 `.deb` 与 `.AppImage` 做启动冒烟。
+  - `verify-linux-24`（ubuntu-24.04）：下载 Linux 产物，在 24.04 再次执行 `.deb` 静默安装与 `.AppImage` 启动冒烟（22.04 / 24.04 双版本兼容验证）。
+  - `release`（ubuntu-22.04）：校验标签与版本一致 → 聚合附件 → `scripts/make_sbom.mjs` 生成 CycloneDX 1.5 `sbom.cdx.json` → `scripts/release_notes.mjs` 从双语 CHANGELOG 生成 `release-notes.md` → 生成并自检 `SHA256SUMS` → `actions/attest-build-provenance@v2` 为全部附件登记 GitHub 构建来源证明 → 标签推送时 `gh release create/upload` 发布附件与双语说明；干跑仅上传 `release-bundle` 工作流工件。
+- **发布/校验脚本与文档**：新增 `scripts/make_sbom.mjs`（CycloneDX 1.5：Cargo workspace 全部依赖含 Cargo.lock SHA-256 + `package-lock.json` npm 包含 integrity SHA-512）、`scripts/release_notes.mjs`（双语发布说明抽取，`--check` 判据）、`scripts/release_tauri_config.mjs`（Windows 签名接入位：按 Secrets 生成 `WINDOWS_SIGN_COMMAND` 或 `WINDOWS_CERTIFICATE_THUMBPRINT` 的 `--config` 覆盖）、`scripts/check_release_meta.mjs`（许可/声明/README/帮助/截图/发布文档/流水线元数据闸门，`RELEASE-META: PASS/FAIL`）、`scripts/make_demo_fixtures.mjs`（固定 9 个演示字幕文件）与 `scripts/capture_screenshots.mjs` + `scripts/capture_window.ps1`（CDP 驱动 + 窗口级截屏）；新增 `docs/VERIFYING_RELEASES.md`（SHA256、`gh attestation verify`、SBOM、签名验证与当前未签名状态/SmartScreen 指引）；`docs/RELEASING.md` 增补发布流水线、签名路径、截图流程与凭据清单；`ci.yml` 与 `scripts/ci_local.py` 接入 `check_release_meta.mjs` 与 `release_notes.mjs --check`。
+- **Windows 代码签名状态（按裁决路径 B 降级）**：SignPath Foundation 开源签名申请尚未获批/尚未提交（需维护者账号与人工审核流程），本版本按裁决走降级不签名路径——发布提供 `SHA256SUMS` + GitHub 构建来源证明 + `sbom.cdx.json`，README 与 `docs/VERIFYING_RELEASES.md` 明示未签名状态与 SmartScreen 提示；`release.yml` 保留签名接入位（在 Secrets 配置 `WINDOWS_SIGN_COMMAND` 或 `WINDOWS_CERTIFICATE_THUMBPRINT` 即自动启用签名与验证，无需改业务代码）。
+- **外部渠道（按裁决本阶段不做）**：winget / AUR / Flathub 不注册账号、不提交清单、不指定共同维护人；`docs/RELEASING.md` 仅登记三渠道接入前置条件（账号要求、清单类型、SHA256 引用、静默参数、包名与 AppID `com.srtcleaner.tauri`）。
+- **README 截图更新（8 张）**：`README-resource/` 中文 4 张（`程序主页.png`、`批量处理.png`、`浅色主题与ASS样式渲染.png`、`帮助中心.png`）与英文 4 张（`main-window.png`、`batch-processing.png`、`light-theme-ass-rendering.png`、`help-center.png`）全部重拍为当前 v0.14.0 界面：标题栏 `v0.14.0`、中文/英文界面各自对应、帮助中心底部含 GitHub 主页按钮、浅色主题 + ASS 样式渲染，中英不跨语种复用。
+
+### 验证
+
+- 零回归：`cargo fmt --all -- --check`、`cargo clippy --workspace --all-targets -- -D warnings`、`cargo test --workspace` 95 项、`npm run build`、`npm run test:unit` 20 项、`LOCALE-CHECK`、`BUMP-VERSION-CHECK`、`BENCH-GATE`、`PRESET-TUNING`、`PRESET-ASSERTIONS`、`CLI-GOLDEN`、`LOCAL-CI: PASS`（含新增 `RELEASE-META: PASS` 与 `RELEASE-NOTES: PASS`）。
+- 发布链路实测：`node scripts/make_sbom.mjs` 生成 CycloneDX 1.5 SBOM（Cargo 507 组件 + npm 109 组件 = 616 组件）；`node scripts/release_notes.mjs` 生成双语说明；打 `v0.14.0` 标签后 `release.yml` 自动产出全部附件与校验和，来源证明可通过 `gh attestation verify` 校验；GitHub 许可证识别为 MIT（`LICENSE` 仅标准 MIT 正文）。
+
 ## v0.13.0 — 2026-12-24
 
 ### 新增（工程化）

@@ -23,9 +23,9 @@
 
 *图 4：内置帮助中心 —— “普通说明 / 详细说明”双视图与全文搜索，逐项说明规则、按钮与选项。*
 
-- 版本：`0.13.0`
+- 版本：`0.14.0`
 - 许可：MIT（见 `LICENSE`）
-- 本次公开发布标签：`v0.13.0`
+- 本次公开发布标签：`v0.14.0`
 - 支持平台：Windows / Linux
 - 变更日志：[CHANGELOG.zh.md](CHANGELOG.zh.md)
 - GitHub 主页：https://github.com/liyonghe-liyonghe/YongHe-SRT-DoubleKiller
@@ -47,11 +47,13 @@
 
 ## 运行
 
-方式一（Windows）：下载 Release 附件中的 `YongHe-SRT-DoubleKiller_0.13.0_x64-setup.exe`（安装包）或 `yonghe-srt-doublekiller.exe`（绿色版），按需安装或直接运行（绿色版 exe 无需安装）。
+方式一（Windows）：下载 Release 附件中的 `YongHe-SRT-DoubleKiller_0.14.0_x64-setup.exe`（安装包）或 `yonghe-srt-doublekiller.exe`（绿色版），按需安装或直接运行（绿色版 exe 无需安装）。
 
-方式二（Linux）：下载 Release 附件中的 `YongHe-SRT-DoubleKiller_0.13.0_amd64.deb` 或 `YongHe-SRT-DoubleKiller_0.13.0_amd64.AppImage`；`.deb` 用 `sudo apt install ./YongHe-SRT-DoubleKiller_0.13.0_amd64.deb` 安装，`.AppImage` 赋予可执行权限后直接运行（`chmod +x YongHe-SRT-DoubleKiller_0.13.0_amd64.AppImage && ./YongHe-SRT-DoubleKiller_0.13.0_amd64.AppImage`）。Linux 版与 Windows 版同源同版本号。
+方式二（Linux）：下载 Release 附件中的 `YongHe-SRT-DoubleKiller_0.14.0_amd64.deb` 或 `YongHe-SRT-DoubleKiller_0.14.0_amd64.AppImage`；`.deb` 用 `sudo apt install ./YongHe-SRT-DoubleKiller_0.14.0_amd64.deb` 安装，`.AppImage` 赋予可执行权限后直接运行（`chmod +x YongHe-SRT-DoubleKiller_0.14.0_amd64.AppImage && ./YongHe-SRT-DoubleKiller_0.14.0_amd64.AppImage`）。Linux 版与 Windows 版同源同版本号。
 
 方式三：从源码构建后运行（见下节）。
+
+**关于 Windows 代码签名与校验**：当前发布版本未进行代码签名（SignPath Foundation 开源签名申请尚未获批或审核未完成），Windows 首次运行可能触发 SmartScreen 提示，请核对发布来源后选择“仍要运行”。每次发布的 Release 附件同时提供 `SHA256SUMS`、`sbom.cdx.json`、CLI 压缩包与预设包；下载后请按 `docs/VERIFYING_RELEASES.md` 校验 SHA256 与 GitHub 构建来源证明。
 
 ## 从源码构建
 
@@ -121,7 +123,7 @@ CHANGELOG.zh.md      变更日志（中文）
 
 ## 许可
 
-本项目 MIT 许可，详见 `LICENSE`。第三方组件共 25 项（Rust 直接依赖 18 项、前端 npm 直接依赖 7 项），清单见 `LICENSE` 的 `Third-party components` 小节，许可全文归档于 `licenses/` 目录。其中 encoding_rs 含 BSD-3-Clause 附加条款（`licenses/encoding_rs-LICENSE.txt`），notify 采用 CC0-1.0（`licenses/notify-LICENSE.txt`），walkdir 为 Unlicense/MIT 双许可（`licenses/walkdir-LICENSE.txt`）；版本号取自 `src-tauri/Cargo.lock` 与 `package-lock.json` 的锁定版本（核对日期 2026-12-24）；内置帮助中心 15 种语言的「开源组件致谢」表已按同一清单逐项列出全部 25 个组件（含 `tauri-build`、`rand` 与 `@tauri-apps/*` 各包）。
+本项目 MIT 许可，详见 `LICENSE`。第三方组件共 25 项（Rust 直接依赖 18 项、前端 npm 直接依赖 7 项），清单见 `THIRD_PARTY_NOTICES.md`，许可全文归档于 `licenses/` 目录。其中 encoding_rs 含 BSD-3-Clause 附加条款（`licenses/encoding_rs-LICENSE.txt`），notify 采用 CC0-1.0（`licenses/notify-LICENSE.txt`），walkdir 为 Unlicense/MIT 双许可（`licenses/walkdir-LICENSE.txt`）；版本号取自 `src-tauri/Cargo.lock` 与 `package-lock.json` 的锁定版本（核对日期 2026-12-24）；内置帮助中心 15 种语言的「开源组件致谢」表已按同一清单逐项列出全部 25 个组件（含 `tauri-build`、`rand` 与 `@tauri-apps/*` 各包）。
 
 ### 维护说明
 
@@ -129,7 +131,8 @@ CHANGELOG.zh.md      变更日志（中文）
 - 版本行双件同步：每次抬版，双件版本行与公开发布标签行一起改。
 - GitHub 主页链接：双件 README 与内置帮助中心（15 语正文与底部链接按钮）均指向 https://github.com/liyonghe-liyonghe/YongHe-SRT-DoubleKiller；Windows 版与 Linux 版同源同版本号。
 - 变更日志同步：每次版本变更同步更新 `CHANGELOG.md` 与 `CHANGELOG.zh.md`，版本节保持一致。
-- 开源组件致谢同步：`LICENSE` 与帮助中心 15 语致谢表须在组件清单、版本与许可证口径上保持一致。
+- 开源组件致谢同步：`THIRD_PARTY_NOTICES.md`、`licenses/` 目录与帮助中心 15 语致谢表须在组件清单、版本与许可证口径上保持一致（`node scripts/check_release_meta.mjs` 校验）。
+- 发布校验同步：每次发布须同时提供 `SHA256SUMS`、SBOM 与 GitHub 构建来源证明，并保持 `docs/VERIFYING_RELEASES.md` 的校验步骤与当前签名状态一致。
 - 图片资源统一：新增配图一律落 `README-resource/`，双件一律相对路径引用，零绝对盘符路径。
 - 配图按语种分套：`README.zh.md` 引用中文界面配图，`README.md` 引用英文界面配图；新增语种 README 时同步新拍该语种界面配图，禁止跨语种复用。
 - 语种说明：任一处提及界面语种须逐语种全量列举，不得只写数量。

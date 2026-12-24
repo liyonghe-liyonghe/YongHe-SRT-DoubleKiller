@@ -1,9 +1,10 @@
 [package]
 name = "yonghe-srt-doublekiller"
-version = "0.13.0"
+version = "0.14.0"
 description = "泳和字幕内容重复清理（YongHe-SRT-DoubleKiller） · Tauri v2 版"
 authors = ["YongHe"]
 edition = "2021"
+license = "MIT"
 
 [lib]
 name = "srt_cleaner_lib"

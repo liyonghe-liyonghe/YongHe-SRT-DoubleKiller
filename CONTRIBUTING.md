@@ -44,7 +44,7 @@ python scripts/ci_local.py     # 本地 CI：构建 + 测试 + 基准 + 预设�
 
 - 界面基准包在 `src/i18n.ts`（`ZH`/`EN` 两套键必须一致）；其余 13 个语言包在 `src/i18n_locales/*.ts`，**键集必须与 zh-CN 完全一致**（缺键/重复键会被脚本拦下）。
 - 新增或修改词条：至少补齐 15 种语言的译文（不明确的语种可回退英文，但键必须存在）；`node scripts/check_locales.mjs` 必须 `LOCALE-CHECK: PASS（15 语缺键 0）`。
-- 帮助中心正文位于 `src/generated/help_i18n.ts`（15 语 `normal`/`detail` 双视图）；新增功能需同步 15 语说明；涉及第三方组件致谢时须与 `LICENSE`/`licenses/` 对齐（当前 25 项）。
+- 帮助中心正文位于 `src/generated/help_i18n.ts`（15 语 `normal`/`detail` 双视图）；新增功能需同步 15 语说明；涉及第三方组件致谢时须与 `THIRD_PARTY_NOTICES.md`/`licenses/` 对齐（当前 25 项，`node scripts/check_release_meta.mjs` 校验）。
 - 提及界面语种时必须逐语种全量列举，不写"等"字省略。
 
 ## 5. 配置与兼容性约定

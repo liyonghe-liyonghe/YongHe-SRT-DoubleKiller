@@ -1,0 +1,357 @@
+name: release
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  NODE_VERSION: "22"
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Node 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+
+      - name: Setup Rust stable
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Rust cache
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: ". -> target"
+
+      - name: Install npm deps
+        run: npm ci
+
+      - name: Configure Windows signing hook (optional)
+        shell: pwsh
+        env:
+          WINDOWS_SIGN_COMMAND: ${{ secrets.WINDOWS_SIGN_COMMAND }}
+          WINDOWS_CERTIFICATE_THUMBPRINT: ${{ secrets.WINDOWS_CERTIFICATE_THUMBPRINT }}
+          WINDOWS_CERT_DIGEST: ${{ secrets.WINDOWS_CERT_DIGEST }}
+          WINDOWS_TIMESTAMP_URL: ${{ secrets.WINDOWS_TIMESTAMP_URL }}
+        run: node scripts/release_tauri_config.mjs release/signing.conf.json
+
+      - name: Build Windows app (NSIS installer + portable exe)
+        shell: pwsh
+        run: |
+          if (Test-Path "release/signing.conf.json") {
+            npx tauri build --config release/signing.conf.json
+          } else {
+            npx tauri build
+          }
+
+      - name: Build CLI and collect Windows release assets
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $ver = (Get-Content package.json -Raw | ConvertFrom-Json).version
+          cargo build -p srtkiller-cli --bin srtkiller --release --locked
+          if ($LASTEXITCODE -ne 0) { throw "CLI release build failed" }
+          New-Item -ItemType Directory -Force release-assets | Out-Null
+          $cliDir = "release\pkg\srtkiller-v${ver}-windows-x64"
+          New-Item -ItemType Directory -Force $cliDir | Out-Null
+          $setup = Get-ChildItem "target\release\bundle\nsis" -Filter "*-setup.exe" | Select-Object -First 1
+          if (-not $setup) { throw "NSIS installer not found under target\release\bundle\nsis" }
+          Copy-Item $setup.FullName ("release-assets\YongHe-SRT-DoubleKiller_${ver}_x64-setup.exe") -Force
+          Copy-Item "target\release\yonghe-srt-doublekiller.exe" "release-assets\yonghe-srt-doublekiller.exe" -Force
+          Copy-Item "target\release\srtkiller.exe" $cliDir -Force
+          Copy-Item -Path presets -Destination (Join-Path $cliDir "presets") -Recurse -Force
+          Copy-Item LICENSE, THIRD_PARTY_NOTICES.md $cliDir -Force
+          Compress-Archive -Path (Join-Path $cliDir "*") -DestinationPath ("release-assets\srtkiller-v${ver}-windows-x64.zip") -Force
+          Get-ChildItem release-assets | Select-Object Name, Length | Format-Table -AutoSize
+
+      - name: Verify Windows signatures (only when signing is configured)
+        shell: pwsh
+        env:
+          WINDOWS_SIGN_COMMAND: ${{ secrets.WINDOWS_SIGN_COMMAND }}
+          WINDOWS_CERTIFICATE_THUMBPRINT: ${{ secrets.WINDOWS_CERTIFICATE_THUMBPRINT }}
+        run: |
+          $signing = (-not [string]::IsNullOrWhiteSpace($env:WINDOWS_SIGN_COMMAND)) -or (-not [string]::IsNullOrWhiteSpace($env:WINDOWS_CERTIFICATE_THUMBPRINT))
+          if (-not $signing) {
+            Write-Host "Windows signing not configured — fallback unsigned path (SHA256SUMS + provenance + SBOM)"
+            exit 0
+          }
+          $signtool = Get-ChildItem "${env:ProgramFiles(x86)}\Windows Kits\10\bin" -Recurse -Filter signtool.exe -ErrorAction SilentlyContinue |
+            Where-Object { $_.FullName -match 'x64' } | Sort-Object FullName -Descending | Select-Object -First 1
+          if (-not $signtool) { throw "signtool.exe not found" }
+          $ver = (Get-Content package.json -Raw | ConvertFrom-Json).version
+          $files = @(
+            (Join-Path "release-assets" "YongHe-SRT-DoubleKiller_${ver}_x64-setup.exe"),
+            (Join-Path "release-assets" "yonghe-srt-doublekiller.exe"),
+            (Join-Path "target\release" "srtkiller.exe")
+          )
+          foreach ($f in $files) {
+            if (-not (Test-Path $f)) { throw "missing signed artifact: $f" }
+            & $signtool.FullName verify /pa /v $f
+            if ($LASTEXITCODE -ne 0) { throw "signtool verify /pa failed: $f" }
+          }
+
+      - name: Smoke test portable exe and NSIS installer (clean Windows runner)
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $ver = (Get-Content package.json -Raw | ConvertFrom-Json).version
+          function Test-Launch([string]$exePath, [string]$label) {
+            $p = Start-Process -FilePath $exePath -PassThru
+            $ok = $false
+            for ($i = 0; $i -lt 60; $i++) {
+              Start-Sleep -Milliseconds 500
+              if ($p.HasExited) { break }
+              if ($p.MainWindowHandle -ne 0) { $ok = $true; break }
+            }
+            if (-not $ok) {
+              if (-not $p.HasExited) { Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue }
+              throw "$label failed to show a main window"
+            }
+            $title = $p.MainWindowTitle
+            Write-Host "${label} launched: $title"
+            if ($title -notlike "*v$ver*") { throw "$label title missing version v$ver ($title)" }
+            $null = $p.CloseMainWindow()
+            if (-not $p.WaitForExit(8000)) { Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue }
+          }
+          Test-Launch (Resolve-Path "release-assets\yonghe-srt-doublekiller.exe").Path "portable exe"
+          $setup = (Resolve-Path ("release-assets\YongHe-SRT-DoubleKiller_${ver}_x64-setup.exe")).Path
+          $inst = Start-Process -FilePath $setup -ArgumentList "/S" -PassThru -Wait
+          if ($inst.ExitCode -ne 0) { throw "NSIS silent install failed: $($inst.ExitCode)" }
+          Start-Sleep -Seconds 3
+          $cands = @(
+            (Join-Path $env:LOCALAPPDATA "YongHe-SRT-DoubleKiller"),
+            (Join-Path $env:LOCALAPPDATA "Programs\YongHe-SRT-DoubleKiller")
+          ) | Where-Object { Test-Path $_ }
+          $installed = $null
+          foreach ($d in $cands) {
+            $installed = Get-ChildItem $d -Filter "*.exe" -Recurse -ErrorAction SilentlyContinue | Select-Object -First 1
+            if ($installed) { break }
+          }
+          if (-not $installed) { throw "installed exe not found after silent NSIS install" }
+          Test-Launch $installed.FullName "installed app"
+
+      - name: Upload Windows assets
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-assets
+          path: release-assets/*
+          if-no-files-found: error
+
+  build-linux:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Node 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+
+      - name: Setup Rust stable
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Rust cache
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: ". -> target"
+
+      - name: Install Linux dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential curl wget file libwebkit2gtk-4.1-dev libgtk-3-dev \
+            libayatana-appindicator3-dev librsvg2-dev libxdo-dev libssl-dev patchelf libfuse2 xvfb
+
+      - name: Install npm deps
+        run: npm ci
+
+      - name: Build Linux bundles (.deb + .AppImage)
+        env:
+          APPIMAGE_EXTRACT_AND_RUN: "1"
+        run: npm run tauri build
+
+      - name: Build CLI, presets bundle and collect Linux assets
+        shell: bash
+        run: |
+          set -euo pipefail
+          VER=$(node -p "require('./package.json').version")
+          cargo build -p srtkiller-cli --bin srtkiller --release --locked
+          ./target/release/srtkiller --version
+          if ldd target/release/srtkiller | grep -Eiq 'webkit|gtk'; then
+            echo "::error::CLI release binary depends on webkit/gtk"
+            exit 1
+          fi
+          mkdir -p release-assets "release/pkg/srtkiller-v${VER}-linux-x64"
+          cp target/release/srtkiller "release/pkg/srtkiller-v${VER}-linux-x64/"
+          cp -r presets "release/pkg/srtkiller-v${VER}-linux-x64/"
+          cp LICENSE THIRD_PARTY_NOTICES.md "release/pkg/srtkiller-v${VER}-linux-x64/"
+          tar -C release/pkg -czf "release-assets/srtkiller-v${VER}-linux-x64.tar.gz" "srtkiller-v${VER}-linux-x64"
+          tar -czf "release-assets/YongHe-SRT-DoubleKiller-presets-v${VER}.tar.gz" presets
+          DEB=$(ls target/release/bundle/deb/*.deb | head -n1)
+          APP=$(ls target/release/bundle/appimage/*.AppImage | head -n1)
+          cp "$DEB" "release-assets/YongHe-SRT-DoubleKiller_${VER}_amd64.deb"
+          cp "$APP" "release-assets/YongHe-SRT-DoubleKiller_${VER}_amd64.AppImage"
+          ls -l release-assets
+
+      - name: Smoke test Linux bundles (ubuntu-22.04, xvfb)
+        shell: bash
+        env:
+          APPIMAGE_EXTRACT_AND_RUN: "1"
+        run: |
+          set -euo pipefail
+          DEB=$(ls release-assets/*.deb | head -n1)
+          APP=$(ls release-assets/*.AppImage | head -n1)
+          sudo apt-get install -y "$PWD/$DEB"
+          BIN=$(dpkg -L yonghe-srt-doublekiller | grep -E '^/usr/bin/' | head -n1 || true)
+          if [ -z "$BIN" ]; then echo "::error::installed binary not found"; exit 1; fi
+          chmod +x "$APP"
+          run_gui_smoke() {
+            local exe="$1" label="$2" log="$PWD/smoke-${label}.log"
+            set +e
+            timeout 20s xvfb-run -a env WEBKIT_DISABLE_COMPOSITING_MODE=1 WEBKIT_DISABLE_DMABUF_RENDERER=1 "$exe" >"$log" 2>&1
+            local rc=$?
+            set -e
+            echo "$label exit=$rc"
+            if [ "$rc" -ne 124 ]; then
+              cat "$log" || true
+              echo "::error::$label did not stay running (expected timeout 124)"
+              exit 1
+            fi
+          }
+          run_gui_smoke "$BIN" deb
+          run_gui_smoke "$APP" appimage
+
+      - name: Upload Linux assets
+        uses: actions/upload-artifact@v4
+        with:
+          name: linux-assets
+          path: release-assets/*
+          if-no-files-found: error
+
+  verify-linux-24:
+    needs: build-linux
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Download Linux assets
+        uses: actions/download-artifact@v4
+        with:
+          name: linux-assets
+          path: release-assets
+
+      - name: Install xvfb and FUSE
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y xvfb libfuse2
+
+      - name: Smoke test .deb and AppImage on ubuntu-24.04
+        shell: bash
+        env:
+          APPIMAGE_EXTRACT_AND_RUN: "1"
+        run: |
+          set -euo pipefail
+          DEB=$(ls release-assets/*.deb | head -n1)
+          APP=$(ls release-assets/*.AppImage | head -n1)
+          sudo apt-get install -y "$PWD/$DEB"
+          BIN=$(dpkg -L yonghe-srt-doublekiller | grep -E '^/usr/bin/' | head -n1 || true)
+          if [ -z "$BIN" ]; then echo "::error::installed binary not found"; exit 1; fi
+          chmod +x "$APP"
+          run_gui_smoke() {
+            local exe="$1" label="$2" log="$PWD/smoke-${label}.log"
+            set +e
+            timeout 20s xvfb-run -a env WEBKIT_DISABLE_COMPOSITING_MODE=1 WEBKIT_DISABLE_DMABUF_RENDERER=1 "$exe" >"$log" 2>&1
+            local rc=$?
+            set -e
+            echo "$label exit=$rc"
+            if [ "$rc" -ne 124 ]; then
+              cat "$log" || true
+              echo "::error::$label did not stay running on ubuntu-24.04 (expected timeout 124)"
+              exit 1
+            fi
+          }
+          run_gui_smoke "$BIN" deb
+          run_gui_smoke "$APP" appimage
+
+  release:
+    needs: [build-windows, build-linux, verify-linux-24]
+    runs-on: ubuntu-22.04
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Node 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Setup Rust stable
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Verify tag matches package version
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: |
+          VER=$(node -p "require('./package.json').version")
+          if [ "${GITHUB_REF_NAME}" != "v${VER}" ]; then
+            echo "::error::tag ${GITHUB_REF_NAME} does not match package version v${VER}"
+            exit 1
+          fi
+
+      - name: Download build assets
+        uses: actions/download-artifact@v4
+        with:
+          pattern: "*-assets"
+          path: downloaded
+          merge-multiple: true
+
+      - name: Prepare release assets, SBOM, notes and checksums
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p release-assets
+          cp downloaded/* release-assets/
+          rm -f release-assets/SHA256SUMS
+          node scripts/make_sbom.mjs release-assets/sbom.cdx.json
+          node scripts/release_notes.mjs release-notes.md
+          (cd release-assets && sha256sum * | LC_ALL=C sort -k2 > ../SHA256SUMS)
+          cp SHA256SUMS release-assets/SHA256SUMS
+          (cd release-assets && sha256sum -c SHA256SUMS)
+          ls -l release-assets
+
+      - name: Attest build provenance
+        uses: actions/attest-build-provenance@v2
+        with:
+          subject-path: "release-assets/*"
+
+      - name: Upload release bundle artifact (dry-run & audit)
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-bundle
+          path: |
+            release-assets/*
+            release-notes.md
+          if-no-files-found: error
+
+      - name: Publish GitHub Release (tag pushes only)
+        if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          TAG="${GITHUB_REF_NAME}"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" release-assets/* --clobber
+          else
+            gh release create "$TAG" --title "YongHe-SRT-DoubleKiller ${TAG}" --notes-file release-notes.md release-assets/*
+          fi

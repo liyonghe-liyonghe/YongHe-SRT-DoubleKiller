@@ -21,7 +21,7 @@
 - **输入处理**：字幕文件以不可信输入对待（解析器状态机 + 坏块计数 + 单文件 50 MB 上限 + 长行/重复压缩预算 500,000 次比较）；核心库不执行字幕文本中的任何代码或命令。
 - **配置与预设**：配置 `schema_version=3.0.0` 带边界校验与修复；预设 `rules` 仅允许 CleanRules 字段（`deny_unknown_fields` + 字段级校验），`minAppVersion` 门槛拒绝过高要求；非法预设拒绝加载。
 - **脚本与 CI**：`scripts/*.mjs` 与 `bench/*.py` 仅使用本地文件与标准库/仓库依赖；CI 中 Secrets 不入库；GitHub Actions 使用固定主版本 action。
-- **第三方组件**：当前 25 项直接依赖（Rust 18、前端 npm 7），清单见 `LICENSE` 的 Third-party components 与 `licenses/`；新增依赖须在 PR 中说明来源、许可与必要性。
+- **第三方组件**：当前 25 项直接依赖（Rust 18、前端 npm 7），清单见 `THIRD_PARTY_NOTICES.md` 与 `licenses/`；新增依赖须在 PR 中说明来源、许可与必要性。
 
 ## 不在范围内的示例
 

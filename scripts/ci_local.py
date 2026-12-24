@@ -67,6 +67,8 @@ def main():
         ["cargo", "clippy", "--workspace", "--all-targets", *cargo_flags, "--", "-D", "warnings"],
     )
     run("bump version check", ["node", "scripts/bump_version.mjs", "--check"])
+    run("release metadata gate", ["node", "scripts/check_release_meta.mjs"])
+    run("release notes check", ["node", "scripts/release_notes.mjs", "--check"])
 
     # 3/4) CLI 与阶段一无头入口
     run("cargo build srtkiller", ["cargo", "build", "-p", "srtkiller-cli", "--bin", "srtkiller", *cargo_flags])

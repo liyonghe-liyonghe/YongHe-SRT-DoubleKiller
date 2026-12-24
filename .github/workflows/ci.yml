@@ -69,6 +69,12 @@ jobs:
       - name: Version consistency self-check
         run: node scripts/bump_version.mjs --check
 
+      - name: Release metadata gate (license / notices / docs / screenshots)
+        run: node scripts/check_release_meta.mjs
+
+      - name: Release notes extraction check
+        run: node scripts/release_notes.mjs --check
+
       - name: Benchmark regression gate
         run: python bench/run_benchmark.py --gate
 
