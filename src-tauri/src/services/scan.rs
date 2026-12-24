@@ -45,17 +45,19 @@ fn is_system_or_internal_dir(path: &str) -> bool {
 
 /// 递归遍历子目录时的排除规则（非 Windows 额外跳过隐藏目录，避免误扫 ~/.cache 等）
 pub fn should_exclude_dir(path: &str) -> bool {
-    if is_system_or_internal_dir(path) {
-        return true;
-    }
-    #[cfg(not(windows))]
-    {
-        if let Some(name) = Path::new(path).file_name().and_then(|s| s.to_str()) {
-            if name.starts_with('.') {
-                return true;
-            }
-        }
-    }
+    is_system_or_internal_dir(path) || is_hidden_dir(path)
+}
+
+#[cfg(not(windows))]
+fn is_hidden_dir(path: &str) -> bool {
+    Path::new(path)
+        .file_name()
+        .and_then(|s| s.to_str())
+        .is_some_and(|name| name.starts_with('.'))
+}
+
+#[cfg(windows)]
+fn is_hidden_dir(_path: &str) -> bool {
     false
 }
 
