@@ -36,7 +36,7 @@ node scripts/bump_version.mjs --check      # 再次确认
 - [ ] `cargo test --workspace` 全绿（当前 95 项：core 66 / CLI 20（14 集成 + 6 单元）/ src-tauri 9）
 - [ ] `npm ci && npm run build` 通过；`npm run test:unit`（vitest 20 项）通过
 - [ ] Windows E2E：`node e2e/cdp/build_config.mjs` → `npx tauri build --debug --no-bundle --config e2e/cdp/.tauri.e2e.gen.json` → 启动应用 → `node e2e/cdp/run_e2e.mjs` → `E2E-CDP: PASS（7 步）`
-- [ ] 覆盖率：运行 `pwsh -File scripts/coverage_e2e.ps1`（Rust 单测/集成测试 + coverage-hook 插桩应用跑 CDP E2E，profraw 合并报告）；当前核心模块 `srtkiller-core` 行覆盖 **93.52%**（≥85% 达标）、全 Rust 行覆盖 **73.12%**（≥70% 达标），报告见 `bench/results/coverage-v0.13.0-20261224.txt`
+- [ ] 覆盖率：运行 `pwsh -File scripts/coverage_e2e.ps1`（Rust 单测/集成测试 + coverage-hook 插桩应用跑 CDP E2E，profraw 合并报告）；当前核心模块 `srtkiller-core` 行覆盖 **93.52%**（≥85% 达标）、全 Rust 行覆盖 **73.49%**（≥70% 达标），报告见 `bench/results/coverage-v0.13.0-20261224.txt`
 - [ ] `node scripts/check_locales.mjs` → `LOCALE-CHECK: PASS（15 语缺键 0）`
 - [ ] `python bench/run_benchmark.py --gate` → `BENCH-GATE: PASS`
 - [ ] `python bench/tune_presets.py --gate` → `PRESET-TUNING: PASS`（内置预设与网格搜索一致）
@@ -61,7 +61,7 @@ node scripts/bump_version.mjs --check      # 再次确认
 
 - 触发：`push` / `pull_request`；矩阵：`windows-latest`、`ubuntu-22.04`。
 - 步骤：Node 22 + Rust stable 缓存 → Ubuntu 安装 WebKitGTK 依赖 → `cargo fmt --check` → `cargo clippy --workspace --all-targets -- -D warnings` → `cargo test --workspace` → 构建 CLI → `npm ci && npm run build` → `npm run test:unit`（vitest）→ `node scripts/check_locales.mjs` → `node scripts/bump_version.mjs --check` → benchmark/preset/golden 三道闸门 → `cargo llvm-cov --workspace --summary-only --lcov` 工件上传。
-- Windows 追加作业（`e2e-windows`）：安装 `llvm-tools-preview` 与 `cargo-llvm-cov` 后执行 `pwsh -File scripts/coverage_e2e.ps1`（`cargo llvm-cov --workspace --no-report` → 以 `RUSTFLAGS=-C instrument-coverage` + `TAURI_CONFIG` 覆盖 + `coverage-hook` feature 构建应用 → 本地静态服务器 + 预置配置运行 `e2e/cdp/run_e2e.mjs` 7 步 → 合并 E2E profraw 生成 `target/coverage-summary.txt` 与 `coverage-full.lcov`）并上传 `coverage-e2e-windows` 工件。实测：本机 Windows 桌面会话 `E2E-CDP: PASS（7 步）`，合并覆盖率核心 93.52% / 全 Rust 73.12%。
+- Windows 追加作业（`e2e-windows`）：安装 `llvm-tools-preview` 与 `cargo-llvm-cov` 后执行 `pwsh -File scripts/coverage_e2e.ps1`（`cargo llvm-cov --workspace --no-report` → 以 `RUSTFLAGS=-C instrument-coverage` + `TAURI_CONFIG` 覆盖 + `coverage-hook` feature 构建应用 → 本地静态服务器 + 预置配置运行 `e2e/cdp/run_e2e.mjs` 7 步 → 合并 E2E profraw 生成 `target/coverage-summary.txt` 与 `coverage-full.lcov`）并上传 `coverage-e2e-windows` 工件。实测：本机 Windows 桌面会话 `E2E-CDP: PASS（7 步）`，合并覆盖率核心 93.52% / 全 Rust 73.49%。
 - 社区预设校验：`.github/workflows/preset-validate.yml`（PR 修改 `presets/**/*.srtpreset.json` 时逐个 `srtkiller presets validate`）。
 
 ## 5. 交接与 bus factor 措施

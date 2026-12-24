@@ -149,11 +149,11 @@ async function main() {
     }
     mark("启动", title);
 
-    // 2) 目录就绪
+    // 2) 目录就绪（等待真实目录标签 .dir-tag 渲染，不能把空列表占位文字当成已就绪）
     const dirText = await cdp.waitFor(
-      `(() => { const t = (document.querySelector('#dirTagContainer')?.textContent || '').trim(); return t.length > 0 ? t : false; })()`,
+      `(() => { const tags = Array.from(document.querySelectorAll('#dirTagContainer .dir-tag')); if (tags.length === 0) return false; return tags.map((e) => e.textContent || '').join(' ').trim(); })()`,
       "目录标签出现（需预置 config.json dirs）",
-      15000,
+      30000,
     );
     if (EXPECT_DIR && !dirText.includes(EXPECT_DIR)) {
       throw new Error(`目录标签不含期望目录 ${EXPECT_DIR}：${dirText}`);

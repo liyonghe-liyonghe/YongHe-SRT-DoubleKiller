@@ -34,7 +34,7 @@
 - **工具已补齐安装**：`rustup component add llvm-tools-preview`（经 rsproxy 镜像）；`cargo install cargo-llvm-cov --locked`（0.9.4）；`npm install -D vitest`（4.1.12，package.json 增 `test:unit` 脚本，lock 内解析地址统一回 `registry.npmjs.org`）。
 - **覆盖率实测**（`cargo llvm-cov --workspace --summary-only`，报告存 `bench/results/coverage-v0.13.0-20261224.txt`）：
   - 核心模块 `srtkiller-core`：行覆盖 **93.28%**（regions 94.70% / functions 93.62%）→ ≥85% 达标；
-  - 二轮时全 Rust（含 src-tauri 薄壳与 CLI）行覆盖 44.50%，未达 70%；三轮通过 CLI 进程内单元测试 + 插桩 E2E（coverage-hook）合并后达 **73.12%**，达标（详见下方「三轮补强」）。
+  - 二轮时全 Rust（含 src-tauri 薄壳与 CLI）行覆盖 44.50%，未达 70%；三轮通过 CLI 进程内单元测试 + 插桩 E2E（coverage-hook）合并后达 **73.49%**，达标（详见下方「三轮补强」）。
 - **前端 vitest 单测 20 项**：新增 `src/logic.ts`（审阅切换 `reviewToggleAction` 接入 `preview.ts`、文件筛选 `filterRows`、统计 `summarize`）与 `src/__tests__/logic.test.ts`（12 项）、`src/__tests__/presets.test.ts`（8 项：预设校验/差异/导出往返）；`ci_local.py` 与 `ci.yml` 均已加入 `npm run test:unit`。
 - **Windows E2E 实跑并修复真实缺陷**：`E2E-CDP: PASS（7 步）`（启动 → 目录就绪 → 扫描分析 → 批量另存成功=1 失败=0 → 删除/Ctrl+Z/Ctrl+Y/Ctrl+Z → 帮助含场景预设 → 内置自检通过 24 / 失败 0）。
   - 新增 `e2e/cdp/build_config.mjs`：读取 `tauri.conf.json` 生成仅含 `additionalBrowserArgs=--remote-debugging-port=9222` 的临时覆盖配置，经 `npx tauri build --debug --no-bundle --config e2e/cdp/.tauri.e2e.gen.json` 构建，不污染正式配置；`ci.yml` 的 `e2e-windows` 作业与 `e2e/cdp/README.md` 同步更新。
@@ -44,11 +44,11 @@
 
 ### 覆盖率达标补强（v0.13.0 三轮）
 
-- **CLI 进程内单元测试**：`crates/srtkiller-cli/src/main.rs` 增 6 项单元测试（参数解析全分支、编码/符号/预设加载与退出码映射、输出模式/CSV 报告/汇总、`cmd_scan`/`cmd_clean`/`cmd_presets` 全分支、`watch --once` 与忽略规则、watch 致命路径），CLI 行覆盖由 0% 提升至 main 82.98% / presets 80.00% / watch 51.63%；Rust 测试总数 89 → **95 项**（core 66 / CLI 20 / src-tauri 9）。
+- **CLI 进程内单元测试**：`crates/srtkiller-cli/src/main.rs` 增 6 项单元测试（参数解析全分支、编码/符号/预设加载与退出码映射、输出模式/CSV 报告/汇总、`cmd_scan`/`cmd_clean`/`cmd_presets` 全分支、`watch --once` 与忽略规则、watch 致命路径），CLI 行覆盖由 0% 提升至 main 86.22% / presets 80.00% / watch 47.41%；Rust 测试总数 89 → **95 项**（core 66 / CLI 20 / src-tauri 9）。
 - **E2E 插桩覆盖率合并**：`src-tauri` 增可选 feature `coverage-hook`（仅插桩构建启用：`RunEvent::Exit` 调用 `__llvm_profile_write_file()`，正式构建无额外符号）；`lib.rs` 改用 `build().run(callback)`（行为等价）；新增 `scripts/coverage_e2e.ps1`：`cargo llvm-cov --workspace --no-report` + `RUSTFLAGS=-C instrument-coverage --cfg=coverage` + `TAURI_CONFIG` 调试覆盖 + `coverage-hook` 构建 → 本地静态服务器 + 预置配置运行 7 步 CDP E2E → profraw 并入 `target/llvm-cov-target` → `cargo llvm-cov report --object <app.exe>`。
 - **覆盖率实测（合并后，未排除任何文件）**：
   - 核心模块 `srtkiller-core`：行覆盖 **93.52%**（2743/2933；regions 94.97% / functions 94.68%）→ ≥85% **达标**；
-  - 全 Rust（含 src-tauri 薄壳与 CLI）：行覆盖 **73.12%**（6228/8517；regions 74.88% / functions 76.77%）→ ≥70% **达标**；
+  - 全 Rust（含 src-tauri 薄壳与 CLI）：行覆盖 **73.49%**（6427/8745；regions 74.61% / functions 76.56%）→ ≥70% **达标**；
   - 报告：`bench/results/coverage-v0.13.0-20261224.txt`；复现：`pwsh -File scripts/coverage_e2e.ps1 -Offline`。
 - **CI 同步**：`ci.yml` 的 `e2e-windows` 作业改为安装 `llvm-tools-preview` + `cargo-llvm-cov` 后执行 `scripts/coverage_e2e.ps1`，上传 `coverage-summary.txt` / `coverage-full.lcov` 工件；test 矩阵保持双平台 95 测试 + vitest + 三道闸门。
 - **Linux 与远端**：GitHub 仓库（public，token 具 admin 权限）经本地代理完成 `main` 与标签推送；`ci.yml` 由 GitHub Actions 在 Windows + Ubuntu-22.04 实跑（实跑结论与本机 WSL `yonghe-ubuntu` 的 Linux `cargo test --workspace` 结果见进度记录）；`main` 分支保护启用（要求双平台检查通过方可合并）。

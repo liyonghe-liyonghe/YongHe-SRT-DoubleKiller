@@ -149,5 +149,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: e2e-windows-logs
-          path: ${{ env.APPDATA }}/com.srtcleaner.tauri/logs
+          path: |
+            ~/AppData/Local/com.srtcleaner.tauri/logs
+            ~/AppData/Roaming/com.srtcleaner.tauri/logs
           if-no-files-found: ignore

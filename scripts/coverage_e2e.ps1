@@ -39,6 +39,7 @@ $cfgFile = Join-Path $cfgDir "config.json"
 $cfgBackup = Join-Path $cfgDir "config.json.bak_cov"
 if (Test-Path $cfgFile) { Copy-Item $cfgFile $cfgBackup -Force }
 @{ schema_version = "3.0.0"; dirs = @($fixture); lang = "zh-CN" } | ConvertTo-Json -Depth 5 | Set-Content $cfgFile -Encoding UTF8
+Write-Host ("[cov] preset config -> " + $cfgFile + " (dirs=" + $fixture + ")")
 
 $srv = $null
 $app = $null
@@ -46,9 +47,13 @@ $oldRf = $env:RUSTFLAGS
 $oldTc = $env:TAURI_CONFIG
 $oldTd = $env:CARGO_TARGET_DIR
 $oldPf = $env:LLVM_PROFILE_FILE
+$oldCi = $env:CARGO_INCREMENTAL
 try {
     Push-Location $Root
     Write-Host "[cov] 1/4 cargo llvm-cov --workspace --no-report"
+    # 清掉上一次覆盖率构建残留对象：cargo llvm-cov report 会自动把 target/llvm-cov-target 里所有旧测试二进制一并传入，
+    # 旧/新源码行号不一致时同一文件会被计两次（行数虚增、覆盖率被稀释）
+    & cargo llvm-cov clean --workspace 2>&1 | Out-Null
     & cargo llvm-cov --workspace --no-report @cargoNet
     if ($LASTEXITCODE -ne 0) { throw "cargo llvm-cov --no-report failed" }
 
@@ -58,6 +63,8 @@ try {
     $env:TAURI_CONFIG = Get-Content "e2e/cdp/.tauri.e2e.gen.json" -Raw
     $env:RUSTFLAGS = "-C instrument-coverage --cfg=coverage"
     $env:CARGO_TARGET_DIR = (Join-Path $Root "target\e2e-cov")
+    # 插桩构建必须关闭增量编译，否则复用增量缓存可能产生重复覆盖率映射（行数/区域数虚增）
+    $env:CARGO_INCREMENTAL = "0"
     & cargo build -p yonghe-srt-doublekiller --bin yonghe-srt-doublekiller --features coverage-hook @cargoNet
     if ($LASTEXITCODE -ne 0) { throw "instrumented app build failed" }
 
@@ -71,12 +78,26 @@ try {
     Start-Sleep -Seconds 6
     $env:E2E_EXPECT_DIR = "subs"
     & node e2e/cdp/run_e2e.mjs
-    if ($LASTEXITCODE -ne 0) { throw "E2E failed" }
-    $app.CloseMainWindow() | Out-Null
-    if (-not $app.WaitForExit(8000)) { Stop-Process -Id $app.Id -Force -ErrorAction SilentlyContinue }
+    if ($LASTEXITCODE -ne 0) {
+        $logDir = Join-Path $env:LOCALAPPDATA "com.srtcleaner.tauri\logs"
+        if (Test-Path $logDir) {
+            Get-ChildItem $logDir -File | Sort-Object LastWriteTime -Descending | Select-Object -First 1 | ForEach-Object {
+                Write-Host ("[cov] app log: " + $_.FullName)
+                Get-Content $_.FullName -Tail 40 -ErrorAction SilentlyContinue | ForEach-Object { Write-Host ("  " + $_) }
+            }
+        }
+        throw "E2E failed"
+    }
+    $closed = $app.CloseMainWindow()
+    $exited = $app.WaitForExit(8000)
+    Write-Host ("[cov] close window=$closed exited=$exited profile=" + $env:LLVM_PROFILE_FILE)
+    if (-not $exited) { Stop-Process -Id $app.Id -Force -ErrorAction SilentlyContinue }
     Start-Sleep -Seconds 1
     $profiles = Get-ChildItem $tmp -Filter "e2e_*.profraw" | Sort-Object Length -Descending
-    if (-not $profiles -or $profiles.Count -lt 1) { throw "E2E profraw not generated" }
+    if (-not $profiles -or $profiles.Count -lt 1) {
+        Write-Host ("[cov] files under tmp: " + ((Get-ChildItem $tmp -Force -ErrorAction SilentlyContinue | ForEach-Object { $_.Name }) -join ', '))
+        throw "E2E profraw not generated"
+    }
     $covTarget = Join-Path $Root "target\llvm-cov-target"
     Get-ChildItem $covTarget -Filter "e2e*.profraw" -ErrorAction SilentlyContinue | Remove-Item -Force
     Copy-Item $profiles[0].FullName (Join-Path $covTarget "e2e.profraw") -Force
@@ -87,6 +108,7 @@ try {
     $env:CARGO_TARGET_DIR = $null
     $env:RUSTFLAGS = $null
     $env:TAURI_CONFIG = $null
+    $env:CARGO_INCREMENTAL = $null
     $instrExe = Join-Path $Root "target\e2e-cov\debug\yonghe-srt-doublekiller.exe"
     $summary = & cargo llvm-cov report --summary-only --object $instrExe 2>&1
     if ($LASTEXITCODE -ne 0) { throw "cargo llvm-cov report failed: $summary" }
@@ -103,5 +125,6 @@ try {
     $env:TAURI_CONFIG = $oldTc
     $env:CARGO_TARGET_DIR = $oldTd
     $env:LLVM_PROFILE_FILE = $oldPf
+    $env:CARGO_INCREMENTAL = $oldCi
     Pop-Location -ErrorAction SilentlyContinue
 }
