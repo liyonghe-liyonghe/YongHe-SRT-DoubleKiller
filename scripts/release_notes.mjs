@@ -62,6 +62,7 @@ ${zh.body}
 
 - Checksums: \`sha256sum -c SHA256SUMS\` (Linux) or compare against \`Get-FileHash -Algorithm SHA256\` (Windows).
 - GitHub build provenance: \`gh attestation verify <file> -R liyonghe-liyonghe/YongHe-SRT-DoubleKiller\`.
+- Code signing policy / 代码签名政策: \`CODE_SIGNING_POLICY.md\` / \`CODE_SIGNING_POLICY.zh.md\` (free code signing provided by SignPath.io, certificate by SignPath Foundation once approved).
 - Windows builds are currently **unsigned** (SignPath Foundation open-source signing application pending / not approved); see \`docs/VERIFYING_RELEASES.md\` for SmartScreen guidance and full verification steps.
 - 详细校验步骤（含签名状态说明）见仓库 \`docs/VERIFYING_RELEASES.md\`。
 `;

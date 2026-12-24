@@ -125,6 +125,10 @@ CHANGELOG.zh.md      变更日志（中文）
 
 本项目 MIT 许可，详见 `LICENSE`。第三方组件共 25 项（Rust 直接依赖 18 项、前端 npm 直接依赖 7 项），清单见 `THIRD_PARTY_NOTICES.md`，许可全文归档于 `licenses/` 目录。其中 encoding_rs 含 BSD-3-Clause 附加条款（`licenses/encoding_rs-LICENSE.txt`），notify 采用 CC0-1.0（`licenses/notify-LICENSE.txt`），walkdir 为 Unlicense/MIT 双许可（`licenses/walkdir-LICENSE.txt`）；版本号取自 `src-tauri/Cargo.lock` 与 `package-lock.json` 的锁定版本（核对日期 2026-12-24）；内置帮助中心 15 种语言的「开源组件致谢」表已按同一清单逐项列出全部 25 个组件（含 `tauri-build`、`rand` 与 `@tauri-apps/*` 各包）。
 
+### 代码签名政策（Code signing policy）
+
+本项目的 Windows 发布产物计划通过 SignPath Foundation 提供的免费代码签名（Free code signing provided by [SignPath.io](https://about.signpath.io/), certificate by [SignPath Foundation](https://signpath.org/)）；申请待审批，v0.14.0 当前为未签名发布（校验方式与 SmartScreen 提示见 `docs/VERIFYING_RELEASES.md`）。完整角色职责、安全要求与隐私政策见 [CODE_SIGNING_POLICY.zh.md](CODE_SIGNING_POLICY.zh.md)（English: [CODE_SIGNING_POLICY.md](CODE_SIGNING_POLICY.md)）。
+
 ### 维护说明
 
 - 双件同增同改：任一件新增或修改章节，另一件同位同步；二级节结构与顺序保持 7 节镜像（特性 / 运行 / 从源码构建 / 测试 / 效果基准（Benchmark） / 目录结构 / 许可）。

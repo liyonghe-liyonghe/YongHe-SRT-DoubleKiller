@@ -97,6 +97,30 @@ for (const [name, t] of [
   check(!/[A-Za-z]:\\/.test(t.replace(/`[A-Za-z]:\\[^`]*`/g, (m) => m)), `${name} 无绝对盘符路径`, `${name} 出现绝对盘符路径`);
 }
 
+// 4b) SignPath Foundation 要求的公开代码签名政策（仓库侧前置件）
+for (const rel of ["CODE_SIGNING_POLICY.md", "CODE_SIGNING_POLICY.zh.md"]) {
+  check(exists(rel), `存在 ${rel}`, `缺少 ${rel}`);
+}
+if (exists("CODE_SIGNING_POLICY.md")) {
+  const csp = read("CODE_SIGNING_POLICY.md");
+  for (const [needle, desc] of [
+    ["Code signing policy", "Code signing policy 标题用词"],
+    ["Free code signing provided by [SignPath.io](https://about.signpath.io/), certificate by [SignPath Foundation](https://signpath.org/)", "SignPath 规定声明原文"],
+    ["Authors", "Authors 角色"],
+    ["Reviewers", "Reviewers 角色"],
+    ["Approvers", "Approvers 角色"],
+    ["multi-factor authentication", "MFA 要求"],
+    ["This program will not transfer any information to other networked systems unless specifically requested by the user or the person installing or operating it.", "规定的隐私声明原文"],
+  ]) {
+    check(csp.includes(needle), `CODE_SIGNING_POLICY 含 ${desc}`, `CODE_SIGNING_POLICY 缺 ${needle}`);
+  }
+}
+check(readmeEn.includes("CODE_SIGNING_POLICY.md"), "README.md 链接代码签名政策", "README.md 缺 CODE_SIGNING_POLICY.md 链接");
+check(readmeZh.includes("CODE_SIGNING_POLICY"), "README.zh.md 链接代码签名政策", "README.zh.md 缺 CODE_SIGNING_POLICY 链接");
+if (exists("docs/VERIFYING_RELEASES.md")) {
+  check(read("docs/VERIFYING_RELEASES.md").includes("CODE_SIGNING_POLICY.md"), "VERIFYING_RELEASES 链接代码签名政策", "VERIFYING_RELEASES 缺 CODE_SIGNING_POLICY.md 链接");
+}
+
 // 5) 帮助中心 15 语致谢/许可表述
 const help = read("src/generated/help_i18n.ts");
 const noticeMentions = help.split("THIRD_PARTY_NOTICES.md").length - 1;

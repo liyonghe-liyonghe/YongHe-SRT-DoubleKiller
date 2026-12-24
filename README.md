@@ -125,6 +125,10 @@ For the shipped scope, see `.gitignore` (`node_modules/`, `dist/`, `src-tauri/ta
 
 This project is MIT licensed; see `LICENSE` for details. There are 25 third-party components in total (18 direct Rust dependencies and 7 direct frontend npm dependencies); the full list is in `THIRD_PARTY_NOTICES.md`, and full license texts are archived in the `licenses/` directory. Among them, encoding_rs includes an additional BSD-3-Clause clause (`licenses/encoding_rs-LICENSE.txt`), notify is CC0-1.0 (`licenses/notify-LICENSE.txt`), and walkdir is dual-licensed under Unlicense/MIT (`licenses/walkdir-LICENSE.txt`). Version numbers are the locked versions in `src-tauri/Cargo.lock` and `package-lock.json` (verified 2026-12-24); the built-in Help Center's Open-Source Acknowledgments tables in all 15 languages list the same 25 components item by item, including `tauri-build`, `rand`, and the `@tauri-apps/*` packages.
 
+### Code signing policy
+
+Windows release artifacts are intended to be code-signed through SignPath Foundation's free code signing for open-source projects (Free code signing provided by [SignPath.io](https://about.signpath.io/), certificate by [SignPath Foundation](https://signpath.org/)); the application is pending approval, and v0.14.0 is currently released unsigned (see `docs/VERIFYING_RELEASES.md` for verification and SmartScreen guidance). Full team roles, security requirements, and privacy policy are in [CODE_SIGNING_POLICY.md](CODE_SIGNING_POLICY.md) (中文: [CODE_SIGNING_POLICY.zh.md](CODE_SIGNING_POLICY.zh.md)).
+
 ### Maintenance notes
 
 - Both README files change together: when either file adds or edits a section, mirror it in the other at the same position; the seven level-2 sections stay mirrored in structure and order (Features / Running / Building from Source / Testing / Benchmark / Directory Structure / License).
