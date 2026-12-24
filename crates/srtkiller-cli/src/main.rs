@@ -1391,8 +1391,9 @@ mod stage4_tests {
 
     #[test]
     fn watch_run_fatal_paths() {
+        let dir = tmp("watch_fatal");
         let base = WatchConfig {
-            inputs: vec![PathBuf::from("Z:\\definitely-missing-dir-xyz")],
+            inputs: vec![dir.join("definitely-missing-dir-xyz")],
             out_mode: OutMode::Copy,
             rules: CleanRules::default(),
             debounce_ms: 50,
@@ -1400,7 +1401,6 @@ mod stage4_tests {
             log_file: None,
         };
         assert_eq!(crate::watch::run(base), EXIT_WATCH_FATAL);
-        let dir = tmp("watch_fatal");
         let ow = WatchConfig {
             inputs: vec![dir.clone()],
             out_mode: OutMode::Overwrite,
@@ -1410,9 +1410,11 @@ mod stage4_tests {
             log_file: None,
         };
         assert_eq!(crate::watch::run(ow), EXIT_WATCH_FATAL);
+        let blocker = dir.join("blocker.txt");
+        fs::write(&blocker, "x").unwrap();
         let bad_out = WatchConfig {
             inputs: vec![dir.clone()],
-            out_mode: OutMode::OutDir(PathBuf::from("Z:\\no-such-drive-xyz\\out")),
+            out_mode: OutMode::OutDir(blocker.join("out")),
             rules: CleanRules::default(),
             debounce_ms: 50,
             once: true,
